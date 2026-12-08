@@ -6038,16 +6038,19 @@
             function renderProducts() {
                 const grid = document.getElementById('products-grid');
 
+                const storeSection = document.querySelector('main.products-section');
                 if (products.length === 0) {
                     grid.innerHTML = '';
                     grid.style.display = 'none';
                     const fc = document.querySelector('.filter-container');
                     if (fc) fc.style.display = 'none';
+                    if (storeSection) storeSection.style.display = 'none';
                     return;
                 }
                 grid.style.display = '';
                 const fc2 = document.querySelector('.filter-container');
                 if (fc2) fc2.style.display = '';
+                if (storeSection) storeSection.style.display = '';
 
                 if (filteredProducts.length === 0) {
                     grid.innerHTML = `
