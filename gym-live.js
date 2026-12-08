@@ -47,6 +47,10 @@
     else if (cfg === true) mode = 'show';
     else if (cfg && typeof cfg === 'object') { mode = cfg.mode || 'show'; url = cfg.url || ''; }
 
+    /* ثلج الهيدر يتبع نفس مفتاح الصورة */
+    var snow = document.querySelectorAll('.snow-stream');
+    for (var si = 0; si < snow.length; si++) snow[si].style.display = (mode === 'show') ? '' : 'none';
+
     function findEls() {
       var list = Array.prototype.slice.call(document.querySelectorAll('[data-gym-decor]'));
       if (!list.length) list = Array.prototype.slice.call(document.querySelectorAll('img[src*="t.jpg"]')).slice(0, 1);
