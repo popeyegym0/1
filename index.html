@@ -5671,6 +5671,11 @@
             border: 1px solid rgba(255,255,255,.8) !important; }
         .header-bottom .nav-row .direct-nav-btn:hover { background: rgba(255,255,255,.16) !important; }
         .banner-slider { margin-top: 0 !important; }
+        /* أزرار الهيدر هادية: مفيش لمعة ولا أنيميشن ولا ظل */
+        .header-bottom .nav-row .direct-nav-btn,
+        .header-bottom .nav-row .direct-nav-btn:hover { animation: none !important; box-shadow: none !important; transform: none !important; }
+        .header-bottom .nav-row .direct-nav-btn::before,
+        .header-bottom .nav-row .direct-nav-btn::after { content: none !important; display: none !important; animation: none !important; }
         /* لو صورة الزينة ظاهرة، نخلي خانة البحث بعيد عنها */
         @media (min-width: 701px) { html.decor-photo-on .header-top-right { margin-left: 168px; } }
         @media (max-width: 700px) {
