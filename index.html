@@ -5893,7 +5893,7 @@
 
         <script>
             // بيانات المنتجات
-            const products = [
+            var products = [ [
 
                 {
                     id: '5',
@@ -11827,6 +11827,22 @@
                 }
             }
         </script>
-    </body>
+        <script src="gym-config.js"></script>
+    <script src="gym-live.js"></script>
+    <script>
+        (function () {
+            function sync(GYM) {
+                if (!GYM.products || !GYM.products.length) return;
+                try {
+                    products.length = 0;
+                    GYM.products.forEach(function (p) { products.push(p); });
+                    filteredProducts = products.slice();
+                    if (typeof renderProducts === 'function') renderProducts();
+                } catch (e) { console.warn('products sync', e); }
+            }
+            if (window.GYM && window.GYM.onProducts) GYM.onProducts(sync);
+        })();
+    </script>
+</body>
 </html>
 
