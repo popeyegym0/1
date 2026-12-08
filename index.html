@@ -5637,7 +5637,7 @@
             <!-- AC LEFT -->
             <div class="ac-side ac-left">
                 <div class="ac-img-wrap">
-                    <img src="images/t.jpg" alt="تكييف">
+                    <img data-gym-decor src="images/t.jpg" alt="تكييف">
                 </div>
                 <div class="snow-stream">
                     <div class="flake"></div><div class="flake"></div><div class="flake"></div>
@@ -11841,6 +11841,7 @@
                 } catch (e) { console.warn('products sync', e); }
             }
             if (window.GYM && window.GYM.onProducts) GYM.onProducts(sync);
+            if (window.GYM && window.GYM.onData) GYM.onData(function (G) { G.applyDecor('index'); });
         })();
     </script>
 </body>
