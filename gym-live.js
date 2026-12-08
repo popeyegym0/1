@@ -15,12 +15,31 @@
 
   GYM.branches = {};
   GYM.settings = null;
+  GYM.products = [];
+  GYM.decor = {};
   GYM.ready = false;
   var listeners = [];
 
   GYM.onData = function (fn) {
     listeners.push(fn);
     if (GYM.ready) { try { fn(GYM); } catch (e) { console.warn(e); } }
+  };
+  var prodListeners = [];
+  GYM.onProducts = function (fn) {
+    prodListeners.push(fn);
+    if (GYM.products.length) { try { fn(GYM); } catch (e) { console.warn(e); } }
+  };
+  function emitProducts() {
+    prodListeners.forEach(function (f) { try { f(GYM); } catch (e) { console.warn(e); } });
+  }
+  /* إظهار/إخفاء صورة الهيدر (صور وزينة الصفحات) */
+  GYM.applyDecor = function (page) {
+    var d = GYM.decor || {};
+    var v = d[page];
+    if (v === undefined) return;
+    document.querySelectorAll('[data-gym-decor]').forEach(function (el) {
+      el.style.display = (v === false) ? 'none' : '';
+    });
   };
   function emit() {
     GYM.ready = true;
@@ -162,7 +181,7 @@
   }
   function cacheSet() {
     try {
-      localStorage.setItem('gymCache', JSON.stringify({ branches: GYM.branches, settings: GYM.settings }));
+      localStorage.setItem('gymCache', JSON.stringify({ branches: GYM.branches, settings: GYM.settings, products: GYM.products, decor: GYM.decor }));
     } catch (e) {}
   }
 
@@ -170,6 +189,8 @@
   if (cached) {
     if (cached.branches) GYM.branches = cached.branches;
     if (cached.settings) GYM.settings = cached.settings;
+    if (cached.products) GYM.products = cached.products;
+    if (cached.decor) GYM.decor = cached.decor;
     GYM.ready = true;
   }
   if (GYM.ready) setTimeout(emit, 0);
@@ -189,8 +210,16 @@
       cacheSet(); emit();
     }, function (e) { console.warn('gym data: branches', e && e.code); });
     db.collection('settings').doc('main').onSnapshot(function (d) {
-      if (d.exists) GYM.settings = d.data();
+      if (d.exists) { GYM.settings = d.data(); if (GYM.settings && GYM.settings.decor) GYM.decor = GYM.settings.decor; }
       cacheSet(); emit();
     }, function (e) { console.warn('gym data: settings', e && e.code); });
+    db.collection('products').onSnapshot(function (sn) {
+      GYM.products = sn.docs.map(function (d) {
+        var o = d.data() || {};
+        if (!o.id) o.id = d.id;
+        return o;
+      });
+      cacheSet(); emitProducts();
+    }, function (e) { console.warn('gym data: products', e && e.code); });
   }).catch(function (e) { console.warn('gym data: sdk', e); });
 })();
