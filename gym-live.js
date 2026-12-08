@@ -37,9 +37,17 @@
     var d = GYM.decor || {};
     var v = d[page];
     if (v === undefined) return;
-    document.querySelectorAll('[data-gym-decor]').forEach(function (el) {
+    var els = Array.prototype.slice.call(document.querySelectorAll('[data-gym-decor]'));
+    if (!els.length) {
+      /* صفحات قديمة متخزنة في الكاش من غير العلامة */
+      els = Array.prototype.slice.call(document.querySelectorAll('img[src*="t.jpg"]')).slice(0, 1);
+    }
+    els.forEach(function (el) {
       el.style.display = (v === false) ? 'none' : '';
+      var wrap = el.closest ? el.closest('.ac-img-wrap') : null;
+      if (wrap) wrap.style.display = (v === false) ? 'none' : '';
     });
+    document.documentElement.setAttribute('data-gym-decor-' + page, v === false ? 'off' : 'on');
   };
   function emit() {
     GYM.ready = true;
