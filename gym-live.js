@@ -33,7 +33,6 @@
     prodListeners.forEach(function (f) { try { f(GYM); } catch (e) { console.warn(e); } });
   }
   /* إظهار/إخفاء صورة الهيدر (صور وزينة الصفحات) */
-  /* صور وزينة الصفحات: إظهار / إخفاء / مسح / استبدال */
   GYM.applyDecor = function (page) {
     var d = GYM.decor || {};
     var cfg = d[page];
@@ -55,6 +54,25 @@
       var want = url || el.getAttribute('data-gym-orig');
       if (want && el.getAttribute('src') !== want) el.setAttribute('src', want);
     });
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  GYM.esc = esc;
+
+  /* 14:00 -> 2:00 مساءً */
+  GYM.fmtTime = function (t) {
+    if (!t || typeof t !== 'string' || t.indexOf(':') < 0) return t || '';
+    var p = t.split(':'), h = parseInt(p[0], 10), m = (p[1] || '00').slice(0, 2);
+    if (isNaN(h)) return t;
+    var suffix = 'صباحاً';
+    if (h === 12) suffix = 'ظهراً';
+    else if (h > 12) suffix = 'مساءً';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + m + ' ' + suffix;
   };
 
   /* بناء باقات صفحة الدفع من الأسعار */
