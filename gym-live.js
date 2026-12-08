@@ -32,6 +32,10 @@
   function emitProducts() {
     prodListeners.forEach(function (f) { try { f(GYM); } catch (e) { console.warn(e); } });
   }
+
+  function emit() {
+    listeners.forEach(function (f) { try { f(GYM); } catch (e) { console.warn(e); } });
+  }
   /* إظهار/إخفاء صورة الهيدر (صور وزينة الصفحات) */
   var decorStash = [];
   GYM.applyDecor = function (page) {
