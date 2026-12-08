@@ -130,6 +130,7 @@
     <button class="tab active" data-tab="branches">الأسعار والمواعيد</button>
     <button class="tab" data-tab="settings">بيانات الموقع</button>
     <button class="tab" data-tab="products">المنتجات</button>
+    <button class="tab" data-tab="decor">صور وزينة الصفحات</button>
   </div>
 
   <main>
@@ -177,6 +178,14 @@
         </div>
       </div>
     </div>
+    <div id="tab-decor" hidden>
+      <div class="card">
+        <h2>صور وزينة الصفحات</h2>
+        <p class="hint">الصورة الكبيرة اللي فوق في كل صفحة. اقفلها لو مش عايزها تظهر.</p>
+        <div id="decor-list"></div>
+      </div>
+    </div>
+
   </main>
 
   <div class="savebar">
@@ -254,7 +263,7 @@
   };
 
   var auth = null, db = null, currentTab = 'branches', currentBranch = 'kurdy';
-  var live = { branches: {}, settings: null, products: {} };   /* آخر نسخة في الداتابيز */
+  var live = { branches: {}, settings: null, products: {}, decor: {} };   /* آخر نسخة في الداتابيز */
   var editingProduct = null;
   var drafts = {};                               /* التعديلات الجارية */
 
@@ -342,6 +351,10 @@
         live.settings = d.exists ? d.data() : null;
         if (!drafts.settings) renderSettings();
       });
+      db.collection('settings').doc('decor').onSnapshot(function (d) {
+        live.decor = d.exists ? d.data() : {};
+        renderDecor();
+      }, function (e) { toast('مشكلة في قراءة الزينة: ' + (e.code || '')); });
       db.collection('products').onSnapshot(function (sn) {
         live.products = {};
         sn.docs.forEach(function (d) { live.products[d.id] = d.data(); });
@@ -360,7 +373,8 @@
     $('#tab-branches').hidden = name !== 'branches';
     $('#tab-settings').hidden = name !== 'settings';
     $('#tab-products').hidden = name !== 'products';
-    $('#save-btn').hidden = name === 'products';
+    $('#tab-decor').hidden = name !== 'decor';
+    $('#save-btn').hidden = (name === 'products' || name === 'decor');
     $('#save-state').textContent = '';
   }
   $$('.tab').forEach(function (b) {
@@ -688,6 +702,40 @@
   $('#prod-new').addEventListener('click', function () { openProduct(null); });
   $('#prod-save').addEventListener('click', saveProduct);
   $('#prod-cancel').addEventListener('click', function () { editingProduct = null; $('#prod-editor-card').hidden = true; });
+
+  /* ---------------- صور وزينة الصفحات ---------------- */
+  var DECOR_PAGES = [
+    { id: 'kurdy', name: 'صفحة فرع الكردي' },
+    { id: 'elgmalia', name: 'صفحة فرع الجمالية' },
+    { id: 'index', name: 'الصفحة الرئيسية (المتجر)' }
+  ];
+
+  function renderDecor() {
+    var box = $('#decor-list');
+    if (!box) return;
+    box.innerHTML = DECOR_PAGES.map(function (p) {
+      var on = live.decor[p.id] !== false;
+      return '<div class="prod-row">' +
+        '<div class="prod-meta"><b>' + esc(p.name) + '</b><small>' + (on ? 'الصورة ظاهرة' : 'الصورة مخفية') + '</small></div>' +
+        '<span class="pill ' + (on ? 'on' : 'off') + '">' + (on ? 'ظاهرة' : 'مخفية') + '</span>' +
+        '<button class="btn small" data-decor="' + p.id + '">' + (on ? 'إخفاء' : 'إظهار') + '</button>' +
+        '</div>';
+    }).join('');
+    $$('[data-decor]', box).forEach(function (b) {
+      b.addEventListener('click', function () { toggleDecor(b.getAttribute('data-decor')); });
+    });
+  }
+
+  function toggleDecor(id) {
+    var next = live.decor[id] === false;   /* لو مخفية نخليها ظاهرة */
+    var patch = {};
+    patch[id] = next;
+    db.collection('settings').doc('decor').set(patch, { merge: true }).then(function () {
+      toast(next ? 'الصورة رجعت تظهر' : 'الصورة اتخفت');
+    }).catch(function (e) {
+      toast('مش عارف أحفظ: ' + (e.code || e.message || ''));
+    });
+  }
 
   /* ---------------- الحفظ ---------------- */
   $('#save-btn').addEventListener('click', function () {
