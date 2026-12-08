@@ -12218,7 +12218,7 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
 (function () {
     function inject() {
         if (document.querySelector('.winter-fringe')) return;
-        fetch('rain-effect.html?v=2', { cache: 'force-cache' })
+        fetch('rain-effect.html?v=3', { cache: 'no-store' })
             .then(function (r) { return r.text(); })
             .then(function (txt) {
                 var doc = new DOMParser().parseFromString(txt, 'text/html');
