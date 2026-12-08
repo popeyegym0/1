@@ -5687,7 +5687,26 @@
             .bs-viewport { border-radius: 12px; }
             .filter-container { margin-top: 1.8rem; }
         }
-    </style>
+    
+        /* ===== هيدر أقصر: اللوجو والبحث في سطر واحد، والأربع أزرار في سطر واحد ===== */
+        header.header { padding-bottom: 0 !important; }
+        .header-top { padding: .35rem 1rem .25rem !important; align-items: center; }
+        html.decor-photo-on .header-top-right { margin-left: 0 !important; }
+        .header-bottom { padding: 0 0 .55rem !important; }
+        .header-bottom-container { display: flex !important; flex-direction: row !important; flex-wrap: wrap !important;
+            justify-content: center !important; align-items: center !important; gap: .55rem !important; }
+        .header-bottom-container .nav-row { display: contents !important; }
+        .banner-slider { margin-top: 0 !important; }
+        .filter-container { margin-top: 1.4rem !important; }
+        @media (max-width: 700px) {
+            .header-top { flex-direction: row !important; flex-wrap: nowrap !important; padding: .4rem .6rem .3rem !important; gap: .5rem !important; }
+            .header-top-right { width: auto !important; flex: 1 1 auto !important; margin: 0 !important; }
+            .hdr-search { width: 100% !important; }
+            .header-bottom { padding: 0 0 .45rem !important; }
+            .header-bottom-container { gap: .4rem !important; padding: 0 .35rem !important; }
+            .header-bottom .nav-row .direct-nav-btn { padding: .42rem .5rem !important; font-size: .78rem !important; }
+        }
+</style>
 
     </head>
     <body>
