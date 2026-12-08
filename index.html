@@ -5661,6 +5661,11 @@
         .hdr-res:hover { background: #fdf2f2; color: var(--primary-color, #c8102e); }
         .hdr-nores { padding: .7rem .8rem; font-size: .8rem; color: #888; text-align: right; }
         .product-card.hdr-hit { outline: 3px solid var(--primary-color, #c8102e); outline-offset: 4px; }
+        /* مفيش فلاش: الصورة والتأثير مش بيظهروا غير لما حالة الزينة تيجي من الداتابيز */
+        [data-gym-decor] { visibility: hidden; }
+        html.decor-ready [data-gym-decor] { visibility: visible; }
+        .winter-fringe, .winter-bank, .winter-snow { visibility: hidden; }
+        html.decor-ready .winter-fringe, html.decor-ready .winter-bank, html.decor-ready .winter-snow { visibility: visible; }
         /* أزرار الهيدر مربعة بدل الشكل البيضاوي */
         .header-bottom .nav-row .direct-nav-btn { border-radius: 0 !important; background: transparent !important;
             border: 1px solid rgba(255,255,255,.8) !important; }
@@ -12182,8 +12187,9 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
     }, function (e) { console.warn('gym data: branches', e && e.code); });
     db.collection('settings').doc('decor').onSnapshot(function (d) {
       GYM.decor = d.exists ? (d.data() || {}) : {};
+      document.documentElement.classList.add('decor-ready');
       cacheSet(); emit();
-    }, function (e) { console.warn('gym data: decor', e && e.code); });
+    }, function (e) { console.warn('gym data: decor', e && e.code); document.documentElement.classList.add('decor-ready'); });
     db.collection('settings').doc('main').onSnapshot(function (d) {
       if (d.exists) { GYM.settings = d.data(); }
       cacheSet(); emit();
