@@ -33,6 +33,7 @@
     prodListeners.forEach(function (f) { try { f(GYM); } catch (e) { console.warn(e); } });
   }
   /* إظهار/إخفاء صورة الهيدر (صور وزينة الصفحات) */
+  var decorStash = [];
   GYM.applyDecor = function (page) {
     var d = GYM.decor || {};
     var cfg = d[page];
@@ -42,12 +43,41 @@
     else if (cfg === true) mode = 'show';
     else if (cfg && typeof cfg === 'object') { mode = cfg.mode || 'show'; url = cfg.url || ''; }
 
-    var els = Array.prototype.slice.call(document.querySelectorAll('[data-gym-decor]'));
-    if (!els.length) els = Array.prototype.slice.call(document.querySelectorAll('img[src*="t.jpg"]')).slice(0, 1);
+    function findEls() {
+      var list = Array.prototype.slice.call(document.querySelectorAll('[data-gym-decor]'));
+      if (!list.length) list = Array.prototype.slice.call(document.querySelectorAll('img[src*="t.jpg"]')).slice(0, 1);
+      return list;
+    }
+    var els = findEls();
+
+    if (mode === 'remove') {
+      els.forEach(function (el) {
+        var wrap = el.closest ? el.closest('.ac-img-wrap') : null;
+        var node = wrap || el;
+        if (!node.parentNode) return;
+        decorStash.push({ html: node.outerHTML, parent: node.parentNode, next: node.nextSibling });
+        node.parentNode.removeChild(node);
+      });
+      return;
+    }
+
+    if (!els.length && decorStash.length) {
+      var back = decorStash;
+      decorStash = [];
+      back.forEach(function (s) {
+        if (!s.parent || !s.parent.isConnected) return;
+        var tmp = document.createElement('div');
+        tmp.innerHTML = s.html;
+        var node = tmp.firstElementChild;
+        if (!node) return;
+        if (s.next && s.next.parentNode === s.parent) s.parent.insertBefore(node, s.next);
+        else s.parent.appendChild(node);
+      });
+      els = findEls();
+    }
 
     els.forEach(function (el) {
       var wrap = el.closest ? el.closest('.ac-img-wrap') : null;
-      if (mode === 'remove') { (wrap || el).remove(); return; }
       if (!el.getAttribute('data-gym-orig')) el.setAttribute('data-gym-orig', el.getAttribute('src') || '');
       el.style.display = (mode === 'hide') ? 'none' : '';
       if (wrap) wrap.style.display = (mode === 'hide') ? 'none' : '';
