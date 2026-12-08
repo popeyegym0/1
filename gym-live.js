@@ -209,8 +209,12 @@
       sn.docs.forEach(function (d) { GYM.branches[d.id] = d.data(); });
       cacheSet(); emit();
     }, function (e) { console.warn('gym data: branches', e && e.code); });
+    db.collection('settings').doc('decor').onSnapshot(function (d) {
+      GYM.decor = d.exists ? (d.data() || {}) : {};
+      cacheSet(); emit();
+    }, function (e) { console.warn('gym data: decor', e && e.code); });
     db.collection('settings').doc('main').onSnapshot(function (d) {
-      if (d.exists) { GYM.settings = d.data(); if (GYM.settings && GYM.settings.decor) GYM.decor = GYM.settings.decor; }
+      if (d.exists) { GYM.settings = d.data(); }
       cacheSet(); emit();
     }, function (e) { console.warn('gym data: settings', e && e.code); });
     db.collection('products').onSnapshot(function (sn) {
