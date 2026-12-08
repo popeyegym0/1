@@ -5673,37 +5673,7 @@
             .filter-container { margin-top: 1.8rem; }
         }
     </style>
-<style id="winter-header">
-  .header { position: relative; }
-  .header .header-top { position: relative; z-index: 2; }
-  .header .header-bottom { position: relative; z-index: 2; background: transparent; }
-  .winter-fringe { position: absolute; top: 0; left: 0; width: 100%; z-index: 1;
-    pointer-events: none; background-repeat: no-repeat; background-position: top center;
-    background-size: 100% auto; padding-top: 2.4%;
-    background-image: url('images/winter-fringe.png'); }
-  .winter-bank { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
-    pointer-events: none; background-repeat: no-repeat; background-position: bottom center;
-    background-size: 100% auto; padding-bottom: 2.2%;
-    background-image: url('images/winter-bank.png'); }
-  .winter-snow { position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-    overflow: hidden; pointer-events: none; z-index: 1; }
-  .winter-snow i { position: absolute; top: 0; display: block; border-radius: 50%;
-    background: #fff; animation-name: winterFall; animation-timing-function: linear;
-    animation-iteration-count: infinite; }
-  @keyframes winterFall {
-    0%   { transform: translate3d(0, -14px, 0); opacity: 0; }
-    7%   { opacity: 1; }
-    88%  { opacity: 1; }
-    100% { transform: translate3d(var(--drift, 0px), var(--fall, 400px), 0); opacity: 0; }
-  }
-  @media (max-width: 700px) {
-    .winter-fringe { padding-top: 0; height: 22px; background-size: 100% 100%; }
-    .winter-bank { padding-bottom: 0; height: 20px; background-size: 100% 100%; }
-  }
-  .header.winter-off .winter-fringe,
-  .header.winter-off .winter-bank,
-  .header.winter-off .winter-snow { display: none; }
-</style>
+
     </head>
     <body>
         <header class="header">
@@ -12242,66 +12212,30 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
         })();
     </script>
 <script>
-(function(){
-  var KEY = 'index';
-  var FROZEN = (location.search.match(/[?&]t=([0-9.]+)/) || [])[1];
-  var FORCED = /[?&]decor=on/.test(location.search) ? 'show'
-             : (/[?&]decor=off/.test(location.search) ? 'hide' : null);
-  var header = document.querySelector('header.header');
-  if (!header) return;
-  function mk(c){ var d=document.createElement('div'); d.className=c; return d; }
-  var fringe = mk('winter-fringe'), bank = mk('winter-bank'), field = mk('winter-snow');
-  header.insertBefore(field, header.firstChild);
-  header.insertBefore(bank, field);
-  header.insertBefore(fringe, bank);
-
-  function build(){
-    field.innerHTML = '';
-    var H = header.offsetHeight || 400;
-    var n = Math.max(30, Math.round(window.innerWidth / 32));
-    for (var i=0;i<n;i++){
-      var f = document.createElement('i');
-      var s = 1.6 + Math.random()*3.4;
-      f.style.width = s.toFixed(1)+'px'; f.style.height = s.toFixed(1)+'px';
-      f.style.left = (Math.random()*100).toFixed(2)+'%';
-      f.style.opacity = (0.35 + Math.random()*0.55).toFixed(2);
-      var dur = 4 + Math.random()*5;
-      f.style.animationDuration = dur.toFixed(2)+'s';
-      f.style.setProperty('--fall', (H+18)+'px');
-      f.style.setProperty('--drift', (Math.random()*70-35).toFixed(0)+'px');
-      var off = Math.random()*dur;
-      f.style.animationDelay = '-'+off.toFixed(2)+'s';
-      if (FROZEN) {
-        var t = parseFloat(FROZEN);
-        f.style.animationPlayState = 'paused';
-        f.style.animationDelay = '-'+(((t+off)%dur)).toFixed(2)+'s';
-      }
-      field.appendChild(f);
+/* كود تأثير الشتاء موجود في rain-effect.html وبيتحمّل من هناك */
+(function () {
+    function inject() {
+        if (document.querySelector('.winter-fringe')) return;
+        fetch('rain-effect.html?v=2', { cache: 'force-cache' })
+            .then(function (r) { return r.text(); })
+            .then(function (txt) {
+                var doc = new DOMParser().parseFromString(txt, 'text/html');
+                var st = doc.querySelector('#winter-header');
+                if (st && !document.getElementById('winter-header')) {
+                    document.head.appendChild(document.adoptNode(st));
+                }
+                var sc = doc.querySelector('#winter-effect');
+                if (sc && !document.getElementById('winter-effect-js')) {
+                    var el = document.createElement('script');
+                    el.id = 'winter-effect-js';
+                    el.textContent = sc.textContent;
+                    document.body.appendChild(el);
+                }
+            })
+            .catch(function (e) { console.warn('winter effect', e && e.message); });
     }
-  }
-  build();
-  window.addEventListener('resize', build);
-
-  function mode(){
-    if (FORCED) return FORCED;
-    var cfg = (window.GYM && GYM.decor) ? GYM.decor['winter'] : undefined;
-    if (cfg === undefined) return 'show';
-    if (cfg === false) return 'hide';
-    if (cfg === true) return 'show';
-    if (cfg && typeof cfg === 'object') return cfg.mode || 'show';
-    return 'show';
-  }
-  function sync(){
-    var m = mode(), on = (m !== 'hide' && m !== 'remove');
-    header.classList.toggle('winter-off', !on);
-  }
-  if (window.GYM && typeof GYM.applyDecor === 'function') {
-    var _a = GYM.applyDecor;
-    GYM.applyDecor = function(p){ _a.apply(GYM, arguments); if (p === KEY) sync(); };
-  }
-  if (window.GYM && typeof GYM.onData === 'function') GYM.onData(function(){ sync(); });
-  window.addEventListener('load', function(){ build(); sync(); });
-  sync();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+    else inject();
 })();
 </script>
 <script>

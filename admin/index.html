@@ -182,6 +182,12 @@
       <div class="card">
         <h2>صور وزينة الصفحات</h2>
         <p class="hint">الصورة الكبيرة اللي فوق في كل صفحة. اقفلها لو مش عايزها تظهر.</p>
+        <div class="prod-row" style="background:#fafafa;margin-bottom:.6rem">
+          <div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#f0f0f0;border-radius:8px">&#10052;</div>
+          <div class="prod-meta"><b>تأثيرات الزينة (الشتاء والمطر)</b><small id="effects-state">—</small></div>
+          <button class="btn small" id="effects-on">تشغيل</button>
+          <button class="btn small ghost" id="effects-off">إيقاف</button>
+        </div>
         <div id="decor-list"></div>
       </div>
     </div>
@@ -748,6 +754,10 @@
         '</div>';
     }).join('');
 
+    var fx = decorCfg('effects');
+    var es = document.getElementById('effects-state');
+    if (es) es.textContent = (fx.mode === 'hide') ? 'متوقفة' : 'شغالة';
+
     $$('[data-dshow]', box).forEach(function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-dshow'), { mode: 'show' }); }); });
     $$('[data-dhide]', box).forEach(function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-dhide'), { mode: 'hide' }); }); });
     $$('[data-drm]', box).forEach(function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-drm'), { mode: 'remove' }); }); });
@@ -755,6 +765,15 @@
       inp.addEventListener('change', function () { uploadDecor(inp.getAttribute('data-dup'), inp.files && inp.files[0]); });
     });
   }
+
+  function setEffects(mode) {
+    setDecor('effects', { mode: mode }).then(function () {
+      toast(mode === 'hide' ? 'تأثيرات الزينة اتوقفت' : 'تأثيرات الزينة شغالة');
+    }).catch(function (e) { toast('مش عارف أحفظ: ' + (e.code || e.message || '')); });
+  }
+  var _eo = document.getElementById('effects-on'), _ef = document.getElementById('effects-off');
+  if (_eo) _eo.addEventListener('click', function () { setEffects('show'); });
+  if (_ef) _ef.addEventListener('click', function () { setEffects('hide'); });
 
   function act(id, patch) {
     setDecor(id, patch).then(function () {
