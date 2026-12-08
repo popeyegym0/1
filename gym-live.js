@@ -33,43 +33,28 @@
     prodListeners.forEach(function (f) { try { f(GYM); } catch (e) { console.warn(e); } });
   }
   /* إظهار/إخفاء صورة الهيدر (صور وزينة الصفحات) */
+  /* صور وزينة الصفحات: إظهار / إخفاء / مسح / استبدال */
   GYM.applyDecor = function (page) {
     var d = GYM.decor || {};
-    var v = d[page];
-    if (v === undefined) return;
-    var els = Array.prototype.slice.call(document.querySelectorAll('[data-gym-decor]'));
-    if (!els.length) {
-      /* صفحات قديمة متخزنة في الكاش من غير العلامة */
-      els = Array.prototype.slice.call(document.querySelectorAll('img[src*="t.jpg"]')).slice(0, 1);
-    }
-    els.forEach(function (el) {
-      el.style.display = (v === false) ? 'none' : '';
-      var wrap = el.closest ? el.closest('.ac-img-wrap') : null;
-      if (wrap) wrap.style.display = (v === false) ? 'none' : '';
-    });
-    document.documentElement.setAttribute('data-gym-decor-' + page, v === false ? 'off' : 'on');
-  };
-  function emit() {
-    GYM.ready = true;
-    listeners.forEach(function (f) { try { f(GYM); } catch (e) { console.warn(e); } });
-  }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
-    });
-  }
-  GYM.esc = esc;
+    var cfg = d[page];
+    if (cfg === undefined) return;
+    var mode = 'show', url = '';
+    if (cfg === false) mode = 'hide';
+    else if (cfg === true) mode = 'show';
+    else if (cfg && typeof cfg === 'object') { mode = cfg.mode || 'show'; url = cfg.url || ''; }
 
-  /* 14:00 -> 2:00 مساءً */
-  GYM.fmtTime = function (t) {
-    if (!t || typeof t !== 'string' || t.indexOf(':') < 0) return t || '';
-    var p = t.split(':'), h = parseInt(p[0], 10), m = (p[1] || '00').slice(0, 2);
-    if (isNaN(h)) return t;
-    var suffix = 'صباحاً';
-    if (h === 12) suffix = 'ظهراً';
-    else if (h > 12) suffix = 'مساءً';
-    var h12 = h % 12; if (h12 === 0) h12 = 12;
-    return h12 + ':' + m + ' ' + suffix;
+    var els = Array.prototype.slice.call(document.querySelectorAll('[data-gym-decor]'));
+    if (!els.length) els = Array.prototype.slice.call(document.querySelectorAll('img[src*="t.jpg"]')).slice(0, 1);
+
+    els.forEach(function (el) {
+      var wrap = el.closest ? el.closest('.ac-img-wrap') : null;
+      if (mode === 'remove') { (wrap || el).remove(); return; }
+      if (!el.getAttribute('data-gym-orig')) el.setAttribute('data-gym-orig', el.getAttribute('src') || '');
+      el.style.display = (mode === 'hide') ? 'none' : '';
+      if (wrap) wrap.style.display = (mode === 'hide') ? 'none' : '';
+      var want = url || el.getAttribute('data-gym-orig');
+      if (want && el.getAttribute('src') !== want) el.setAttribute('src', want);
+    });
   };
 
   /* بناء باقات صفحة الدفع من الأسعار */
