@@ -73,6 +73,17 @@
   .savebar{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 18px;display:flex;gap:12px;align-items:center;justify-content:center;z-index:30}
   .savebar .inner{max-width:900px;width:100%;display:flex;gap:12px;align-items:center}
   .savebar .state{flex:1;font-size:.8rem;color:var(--muted);font-weight:700}
+  .prod-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .prod-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .prod-row img{width:46px;height:46px;object-fit:cover;border-radius:10px;background:#f2f4f7}
+  .prod-meta{flex:1;min-width:120px}
+  .prod-meta b{display:block;font-size:.9rem}
+  .prod-meta small{color:var(--muted);font-size:.75rem}
+  .pill{font-size:.7rem;font-weight:800;padding:3px 8px;border-radius:20px}
+  .pill.on{background:#e8f7ee;color:#12813f}
+  .pill.off{background:#fdecef;color:#b01030}
+  .prod-actions{display:flex;gap:10px;margin-top:14px}
+  .switch{display:flex;align-items:center;gap:8px;font-size:.85rem;font-weight:700}
   .toast{position:fixed;bottom:86px;inset-inline:0;display:flex;justify-content:center;pointer-events:none;z-index:40}
   .toast span{background:#22262b;color:#fff;font-weight:700;font-size:.85rem;padding:11px 20px;border-radius:999px;opacity:0;transform:translateY(10px);transition:.25s}
   .toast.show span{opacity:1;transform:translateY(0)}
@@ -133,8 +144,37 @@
 
     <div id="tab-products" hidden>
       <div class="card">
-        <h2>المنتجات</h2>
-        <p class="hint">إضافة وتعديل المنتجات وصورها هي المرحلة اللي بعد الأسعار والمواعيد. لما نخلص الاتنين نبدأ فيها.</p>
+        <div class="prod-head">
+          <h2>المنتجات</h2>
+          <button class="btn small" id="prod-new">+ منتج جديد</button>
+        </div>
+        <p class="hint">أي منتج تقفله هيظهر على الموقع "غير متوفر" من غير ما بياناته تتمسح، ولما تفتحه تاني يرجع زي ما كان.</p>
+        <div id="prod-list"></div>
+      </div>
+
+      <div class="card" id="prod-editor-card" hidden>
+        <h2 id="prod-editor-title">تعديل منتج</h2>
+        <div class="field"><label>الاسم</label><input id="pf-name" type="text"></div>
+        <div class="row">
+          <div class="field"><label>القسم</label><input id="pf-cat" type="text" placeholder="بروتين / كرياتين ..."></div>
+          <div class="field"><label>رابط الصورة</label><input id="pf-img" type="text" placeholder="images/xxx.jpg"></div>
+        </div>
+        <div class="field"><label>الوصف</label><textarea id="pf-desc" rows="3"></textarea></div>
+        <div class="row">
+          <div class="field"><label>السعر</label><input id="pf-price" type="number" inputmode="decimal"></div>
+          <div class="field"><label>السعر قبل الخصم</label><input id="pf-orig" type="number" inputmode="decimal"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label>الخصم %</label><input id="pf-disc" type="number" inputmode="decimal"></div>
+          <div class="field"><label>الحالة</label>
+            <label class="switch"><input type="checkbox" id="pf-stock"> <span>متوفر للبيع</span></label>
+          </div>
+        </div>
+        <div class="field"><label>المميزات (كل ميزة في سطر)</label><textarea id="pf-feat" rows="5"></textarea></div>
+        <div class="prod-actions">
+          <button class="btn" id="prod-save">حفظ المنتج</button>
+          <button class="btn ghost" id="prod-cancel">إلغاء</button>
+        </div>
       </div>
     </div>
   </main>
@@ -214,7 +254,8 @@
   };
 
   var auth = null, db = null, currentTab = 'branches', currentBranch = 'kurdy';
-  var live = { branches: {}, settings: null };   /* آخر نسخة في الداتابيز */
+  var live = { branches: {}, settings: null, products: {} };   /* آخر نسخة في الداتابيز */
+  var editingProduct = null;
   var drafts = {};                               /* التعديلات الجارية */
 
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -228,6 +269,7 @@
     toast._t = setTimeout(function () { t.classList.remove('show'); }, 2200);
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function num(v) { var n = parseFloat(v); return isNaN(n) ? '' : n; }
 
   /* ---------------- Firebase ---------------- */
@@ -300,6 +342,11 @@
         live.settings = d.exists ? d.data() : null;
         if (!drafts.settings) renderSettings();
       });
+      db.collection('products').onSnapshot(function (sn) {
+        live.products = {};
+        sn.docs.forEach(function (d) { live.products[d.id] = d.data(); });
+        renderProducts();
+      }, function (e) { toast('مشكلة في قراءة المنتجات: ' + (e.code || '')); });
     }
     renderChips();
     renderBranch();
@@ -545,6 +592,102 @@
       updatedAt: Date.now()
     };
   }
+
+  /* ---------------- المنتجات ---------------- */
+  function productDoc(id) { return db.collection('products').doc(id); }
+
+  function renderProducts() {
+    var box = $('#prod-list');
+    if (!box) return;
+    var ids = Object.keys(live.products);
+    if (!ids.length) {
+      box.innerHTML = '<p class="hint" id="prod-empty">مفيش منتجات في الداتابيز لسه.</p>';
+      return;
+    }
+    ids.sort(function (a, b) {
+      return String((live.products[a] || {}).name || '').localeCompare(String((live.products[b] || {}).name || ''), 'ar');
+    });
+    box.innerHTML = ids.map(function (id) {
+      var p = live.products[id] || {};
+      var img = p.image ? (String(p.image).indexOf('http') === 0 ? p.image : '../' + p.image) : '../images/logo.png';
+      var on = p.inStock === true;
+      return '<div class="prod-row" data-id="' + id + '">' +
+        '<img src="' + esc(img) + '" alt="" onerror="this.src=\'../images/logo.png\'">' +
+        '<div class="prod-meta"><b>' + esc(p.name || '(بدون اسم)') + '</b>' +
+        '<small>' + esc(p.category || '') + (p.currentPrice != null && p.currentPrice !== '' ? ' · ' + esc(p.currentPrice) + ' جنيه' : '') + '</small></div>' +
+        '<span class="pill ' + (on ? 'on' : 'off') + '">' + (on ? 'متوفر' : 'غير متوفر') + '</span>' +
+        '<button class="btn small ghost" data-edit="' + id + '">تعديل</button>' +
+        '<button class="btn small" data-toggle="' + id + '">' + (on ? 'إيقاف' : 'تشغيل') + '</button>' +
+        '</div>';
+    }).join('');
+    $$('[data-edit]', box).forEach(function (b) {
+      b.addEventListener('click', function () { openProduct(b.getAttribute('data-edit')); });
+    });
+    $$('[data-toggle]', box).forEach(function (b) {
+      b.addEventListener('click', function () { toggleProduct(b.getAttribute('data-toggle')); });
+    });
+  }
+
+  function toggleProduct(id) {
+    var p = live.products[id] || {};
+    var next = !(p.inStock === true);
+    productDoc(id).set({ inStock: next }, { merge: true }).then(function () {
+      toast(next ? 'المنتج بقى متوفر' : 'المنتج اتقفل — هيظهر غير متوفر');
+    }).catch(function (e) {
+      toast('مش عارف أحفظ: ' + (e.code || e.message || ''));
+    });
+  }
+
+  function openProduct(id) {
+    editingProduct = id || 'new';
+    var p = id ? (live.products[id] || {}) : {};
+    $('#prod-editor-title').textContent = id ? 'تعديل منتج' : 'منتج جديد';
+    $('#pf-name').value = p.name || '';
+    $('#pf-cat').value = p.category || '';
+    $('#pf-desc').value = p.description || '';
+    $('#pf-price').value = p.currentPrice != null ? p.currentPrice : '';
+    $('#pf-orig').value = p.originalPrice != null ? p.originalPrice : '';
+    $('#pf-disc').value = p.discount != null ? p.discount : '';
+    $('#pf-img').value = p.image || '';
+    $('#pf-feat').value = (p.features || []).join('\n');
+    $('#pf-stock').checked = p.inStock === true;
+    $('#prod-editor-card').hidden = false;
+    try { $('#prod-editor-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  }
+
+  function saveProduct() {
+    var name = $('#pf-name').value.trim();
+    if (!name) { toast('اكتب اسم المنتج'); return; }
+    var id = editingProduct === 'new' ? 'p' + Date.now() : editingProduct;
+    if (!id) return;
+    var feats = $('#pf-feat').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+    var data = {
+      name: name,
+      category: $('#pf-cat').value.trim(),
+      description: $('#pf-desc').value.trim(),
+      currentPrice: num($('#pf-price').value),
+      originalPrice: num($('#pf-orig').value),
+      discount: num($('#pf-disc').value),
+      image: $('#pf-img').value.trim(),
+      features: feats,
+      inStock: $('#pf-stock').checked,
+      updatedAt: Date.now()
+    };
+    if (editingProduct === 'new') data.shipping = { available: true, cost: 30, estimatedDays: '2-3 أيام' };
+    var btn = $('#prod-save');
+    btn.disabled = true;
+    productDoc(id).set(data, { merge: true }).then(function () {
+      toast('المنتج اتحفظ');
+      $('#prod-editor-card').hidden = true;
+      editingProduct = null;
+    }).catch(function (e) {
+      toast('الحفظ فشل: ' + (e.code || e.message || ''));
+    }).then(function () { btn.disabled = false; });
+  }
+
+  $('#prod-new').addEventListener('click', function () { openProduct(null); });
+  $('#prod-save').addEventListener('click', saveProduct);
+  $('#prod-cancel').addEventListener('click', function () { editingProduct = null; $('#prod-editor-card').hidden = true; });
 
   /* ---------------- الحفظ ---------------- */
   $('#save-btn').addEventListener('click', function () {
