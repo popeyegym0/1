@@ -710,31 +710,78 @@
     { id: 'index', name: 'الصفحة الرئيسية (المتجر)' }
   ];
 
+  function decorCfg(id) {
+    var c = live.decor[id];
+    if (c === false) return { mode: 'hide', url: '' };
+    if (c === true || c === undefined) return { mode: 'show', url: '' };
+    return { mode: c.mode || 'show', url: c.url || '' };
+  }
+
+  function setDecor(id, patch) {
+    var cur = decorCfg(id);
+    var next = { mode: patch.mode || cur.mode, url: (patch.url !== undefined ? patch.url : cur.url) };
+    var p = {}; p[id] = next;
+    return db.collection('settings').doc('decor').set(p, { merge: true });
+  }
+
+  function decorStateText(mode) {
+    return mode === 'hide' ? 'مخفية' : (mode === 'remove' ? 'متشالة' : 'ظاهرة');
+  }
+
   function renderDecor() {
     var box = $('#decor-list');
     if (!box) return;
     box.innerHTML = DECOR_PAGES.map(function (p) {
-      var on = live.decor[p.id] !== false;
+      var cfg = decorCfg(p.id);
+      var src = cfg.url || '../images/t.jpg';
+      var on = cfg.mode === 'show';
       return '<div class="prod-row">' +
-        '<div class="prod-meta"><b>' + esc(p.name) + '</b><small>' + (on ? 'الصورة ظاهرة' : 'الصورة مخفية') + '</small></div>' +
-        '<span class="pill ' + (on ? 'on' : 'off') + '">' + (on ? 'ظاهرة' : 'مخفية') + '</span>' +
-        '<button class="btn small" data-decor="' + p.id + '">' + (on ? 'إخفاء' : 'إظهار') + '</button>' +
+        '<img src="' + esc(src) + '" alt="" style="width:52px;height:52px;object-fit:cover">' +
+        '<div class="prod-meta"><b>' + esc(p.name) + '</b><small>' + decorStateText(cfg.mode) + (cfg.url ? ' · صورة مخصصة' : '') + '</small></div>' +
+        '<span class="pill ' + (on ? 'on' : 'off') + '">' + decorStateText(cfg.mode) + '</span>' +
+        '<button class="btn small" data-dshow="' + p.id + '">إظهار</button>' +
+        '<button class="btn small ghost" data-dhide="' + p.id + '">إخفاء</button>' +
+        '<button class="btn small ghost" data-drm="' + p.id + '">مسح</button>' +
+        '<label class="btn small ghost" style="cursor:pointer;margin:0">صورة جديدة<input type="file" accept="image/*" data-dup="' + p.id + '" style="display:none"></label>' +
         '</div>';
     }).join('');
-    $$('[data-decor]', box).forEach(function (b) {
-      b.addEventListener('click', function () { toggleDecor(b.getAttribute('data-decor')); });
+
+    $$('[data-dshow]', box).forEach(function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-dshow'), { mode: 'show' }); }); });
+    $$('[data-dhide]', box).forEach(function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-dhide'), { mode: 'hide' }); }); });
+    $$('[data-drm]', box).forEach(function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-drm'), { mode: 'remove' }); }); });
+    $$('[data-dup]', box).forEach(function (inp) {
+      inp.addEventListener('change', function () { uploadDecor(inp.getAttribute('data-dup'), inp.files && inp.files[0]); });
     });
   }
 
-  function toggleDecor(id) {
-    var next = live.decor[id] === false;   /* لو مخفية نخليها ظاهرة */
-    var patch = {};
-    patch[id] = next;
-    db.collection('settings').doc('decor').set(patch, { merge: true }).then(function () {
-      toast(next ? 'الصورة رجعت تظهر' : 'الصورة اتخفت');
-    }).catch(function (e) {
-      toast('مش عارف أحفظ: ' + (e.code || e.message || ''));
-    });
+  function act(id, patch) {
+    setDecor(id, patch).then(function () {
+      toast(patch.mode === 'remove' ? 'الصورة اتشالت من الصفحة' : (patch.mode === 'hide' ? 'الصورة اتخفت' : 'الصورة ظاهرة'));
+    }).catch(function (e) { toast('مش عارف أحفظ: ' + (e.code || e.message || '')); });
+  }
+
+  function uploadDecor(id, file) {
+    if (!file) return;
+    toast('جاري تجهيز الصورة...');
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1400;
+        var w = img.width, h = img.height;
+        if (w > max || h > max) { var r = Math.min(max / w, max / h); w = Math.round(w * r); h = Math.round(h * r); }
+        var cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        cv.getContext('2d').drawImage(img, 0, 0, w, h);
+        var dataUrl = cv.toDataURL('image/jpeg', 0.82);
+        setDecor(id, { mode: 'show', url: dataUrl }).then(function () {
+          toast('الصورة اتغيرت');
+        }).catch(function (e) { toast('مش عارف أحفظ الصورة: ' + (e.code || e.message || '')); });
+      };
+      img.onerror = function () { toast('الصورة مش مقروءة'); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   /* ---------------- الحفظ ---------------- */
