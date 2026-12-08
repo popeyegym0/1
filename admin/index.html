@@ -786,6 +786,8 @@
         }).catch(function (e) { toast('مش عارف أحفظ: ' + (e.code || e.message || '')); });
       });
     });
+    var es = document.getElementById('effects-state');
+    if (es) es.textContent = (fx.mode === 'hide') ? 'متوقفة' : 'شغالة';
     var pu = document.getElementById('photo-upload');
     if (pu) pu.addEventListener('change', function () {
       var f = pu.files && pu.files[0];
