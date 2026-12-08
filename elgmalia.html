@@ -476,28 +476,28 @@
                     <ul class="price-list">
                         <li class="price-item">
                             <div class="price-duration"><i class="fas fa-calendar-day"></i>يومي</div>
-                            <div class="price-value">40 <span>جنيه</span></div>
+                            <div class="price-value" data-gym-price="men.day">40 <span>جنيه</span></div>
                         </li>
                         <li class="price-item">
                             <div class="price-duration"><i class="fas fa-calendar-week"></i>شهر</div>
-                            <div class="price-value">400 <span>جنيه</span></div>
+                            <div class="price-value" data-gym-price="men.month">400 <span>جنيه</span></div>
                         </li>
                         <li class="price-item">
                             <div class="price-duration"><i class="fas fa-calendar-alt"></i>شهرين</div>
-                            <div class="price-value">700 <span>جنيه</span></div>
+                            <div class="price-value" data-gym-price="men.twoMonths">700 <span>جنيه</span></div>
                         </li>
                     </ul>
                 </div>
             </div>
 
             <div class="note-section">
-                <p><i class="fas fa-info-circle"></i> يُرجى العلم أن صلاحية الاشتراكات مرتبطة بالفترة المحددة فقط، ولا يُرحَّل المتبقي منها بعد انتهاء المدة. كما يُسمح بتجميد الاشتراك مرة واحدة مجاناً لمدة لا تقل عن أسبوع، وأي تجميد إضافي يكون برسوم.</p>
+                <p data-gym-note="note"><i class="fas fa-info-circle"></i> <span>يُرجى العلم أن صلاحية الاشتراكات مرتبطة بالفترة المحددة فقط، ولا يُرحَّل المتبقي منها بعد انتهاء المدة. كما يُسمح بتجميد الاشتراك مرة واحدة مجاناً لمدة لا تقل عن أسبوع، وأي تجميد إضافي يكون برسوم.</span></p>
             </div>
         </section>
 
         <section class="section">
             <h2 class="section-title"><i class="fas fa-clock"></i>مواعيد التدريب</h2>
-            <div class="schedule-grid">
+            <div class="schedule-grid" data-gym-schedule>
                 <div class="schedule-card">
                     <h3><i class="fas fa-male"></i>مواعيد الرجال</h3>
                     <div class="schedule-time">24 ساعة — باستثناء مواعيد السيدات</div>
@@ -512,5 +512,11 @@
             </div>
         </section>
     </div>
+
+    <script src="gym-config.js"></script>
+    <script src="gym-live.js"></script>
+    <script>
+        GYM.onData(function () { GYM.applyBranch("elgmalia"); });
+    </script>
 </body>
 </html>
