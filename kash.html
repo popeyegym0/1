@@ -715,6 +715,9 @@
 
     </main>
 
+    
+    <script src="gym-config.js"></script>
+    <script src="gym-live.js"></script>
     <script>
         /* ── PARTICLE BACKGROUND ── */
         (function() {
@@ -749,24 +752,13 @@
         /* ── APP STATE ── */
         let selectedBranch = '', selectedAction = '', selectedMethod = '', selectedPackage = null;
 
-        const packages = {
-            kurdy: [
-                { id: 'k1', name: 'يومي رجال/نساء', price: '40 جنيه', num: 40 },
-                { id: 'k2', name: 'شهر رجال', price: '400 جنيه', num: 400 },
-                { id: 'k3', name: 'شهرين رجال', price: '700 جنيه', num: 700 },
-                { id: 'k4', name: 'شهر نساء', price: '300 جنيه', num: 300 },
-                { id: 'k5', name: 'شهرين نساء', price: '500 جنيه', num: 500 }
-            ],
-            elgmalia: [
-                { id: 'g1', name: 'يومي رجال/نساء', price: '40 جنيه', num: 40 },
-                { id: 'g2', name: 'شهر رجال', price: '400 جنيه', num: 400 },
-                { id: 'g3', name: 'شهرين رجال', price: '700 جنيه', num: 700 },
-                { id: 'g4', name: 'شهر نساء (3 أيام/أسبوع)', price: '300 جنيه', num: 300 },
-                { id: 'g5', name: 'شهرين نساء (3 أيام/أسبوع)', price: '500 جنيه', num: 500 },
-                { id: 'g6', name: 'شهر نساء (6 أيام/أسبوع)', price: '400 جنيه', num: 400 },
-                { id: 'g7', name: 'شهرين نساء (6 أيام/أسبوع)', price: '700 جنيه', num: 700 }
-            ]
-        };
+        const packages = { kurdy: [], elgmalia: [] };
+
+        /* الأسعار بتيجي من قاعدة البيانات، ولو مش متاحة بنستخدم الافتراضي */
+        function rebuildPackages() {
+            packages.kurdy = GYM.buildPackages('kurdy');
+            packages.elgmalia = GYM.buildPackages('elgmalia');
+        }
 
         /* ── PROGRESS ── */
         function setProgress(step) {
@@ -966,12 +958,21 @@
                 `📱 الرقم المحول منه: ${senderNum}\n` +
                 `━━━━━━━━━━━━━━━━━━━━━`;
 
-            window.open('https://wa.me/201065278069?text=' + encodeURIComponent(text), '_blank');
+            window.open(('https://wa.me/' + GYM.paymentWa() + '?text=') + encodeURIComponent(text), '_blank');
         }
 
         function shakeAlert(msg) {
             alert(msg);
         }
+    </script>
+    <script>
+        rebuildPackages();
+        GYM.applyKashPayment();
+        GYM.onData(function () {
+            rebuildPackages();
+            GYM.applyKashPayment();
+            if (selectedBranch && document.getElementById('package-list')) updatePackageList();
+        });
     </script>
 </body>
 </html>
