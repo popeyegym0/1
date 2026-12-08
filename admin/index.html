@@ -182,13 +182,13 @@
       <div class="card">
         <h2>صور وزينة الصفحات</h2>
         <p class="hint">الصورة الكبيرة اللي فوق في كل صفحة. اقفلها لو مش عايزها تظهر.</p>
-        <div class="prod-row" style="background:#fafafa;margin-bottom:.6rem">
-          <div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#f0f0f0;border-radius:8px">&#10052;</div>
-          <div class="prod-meta"><b>تأثيرات الزينة (الشتاء والمطر)</b><small id="effects-state">—</small></div>
+        <div id="decor-list"></div>
+        <div class="prod-row" style="background:#fff5f5;margin-top:.8rem">
+          <div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#ffe8e8;border-radius:8px">&#9888;</div>
+          <div class="prod-meta"><b>إيقاف كل تأثيرات الزينة (الشتاء والمطر)</b><small id="effects-state">—</small></div>
           <button class="btn small" id="effects-on">تشغيل</button>
           <button class="btn small ghost" id="effects-off">إيقاف</button>
         </div>
-        <div id="decor-list"></div>
       </div>
     </div>
 
@@ -710,12 +710,7 @@
   $('#prod-cancel').addEventListener('click', function () { editingProduct = null; $('#prod-editor-card').hidden = true; });
 
   /* ---------------- صور وزينة الصفحات ---------------- */
-  var DECOR_PAGES = [
-    { id: 'kurdy', name: 'صفحة فرع الكردي' },
-    { id: 'elgmalia', name: 'صفحة فرع الجمالية' },
-    { id: 'index', name: 'الصفحة الرئيسية (المتجر)' },
-    { id: 'winter', name: 'زينة الشتاء (الصفحة الرئيسية)', fixed: true }
-  ];
+  var DECOR_PAGES = ['kurdy', 'elgmalia', 'index'];
 
   function decorCfg(id) {
     var c = live.decor[id];
@@ -735,34 +730,66 @@
     return mode === 'hide' ? 'مخفية' : (mode === 'remove' ? 'متشالة' : 'ظاهرة');
   }
 
+  function setDecorAll(patch) {
+    var p = {};
+    DECOR_PAGES.forEach(function (id) {
+      var cur = decorCfg(id);
+      p[id] = { mode: patch.mode || cur.mode, url: (patch.url !== undefined ? patch.url : cur.url) };
+    });
+    return db.collection('settings').doc('decor').set(p, { merge: true });
+  }
+
   function renderDecor() {
     var box = $('#decor-list');
     if (!box) return;
-    box.innerHTML = DECOR_PAGES.map(function (p) {
-      var cfg = decorCfg(p.id);
-      var src = p.fixed ? null : (cfg.url || '../images/t.jpg');
-      var on = cfg.mode === 'show';
-      return '<div class="prod-row">' +
-        (src ? '<img src="' + esc(src) + '" alt="" style="width:52px;height:52px;object-fit:cover">'
-             : '<div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#f4f4f4;border-radius:8px">&#10052;</div>') +
-        '<div class="prod-meta"><b>' + esc(p.name) + '</b><small>' + decorStateText(cfg.mode) + (cfg.url ? ' · صورة مخصصة' : '') + '</small></div>' +
-        '<span class="pill ' + (on ? 'on' : 'off') + '">' + decorStateText(cfg.mode) + '</span>' +
-        '<button class="btn small" data-dshow="' + p.id + '">إظهار</button>' +
-        '<button class="btn small ghost" data-dhide="' + p.id + '">إخفاء</button>' +
-        '<button class="btn small ghost" data-drm="' + p.id + '">مسح</button>' +
-        (p.fixed ? '' : '<label class="btn small ghost" style="cursor:pointer;margin:0">صورة جديدة<input type="file" accept="image/*" data-dup="' + p.id + '" style="display:none"></label>') +
-        '</div>';
-    }).join('');
-
+    var modes = DECOR_PAGES.map(function (id) { return decorCfg(id).mode; });
+    var same = modes.every(function (m) { return m === modes[0]; });
+    var photoLabel = same ? decorStateText(modes[0]) : 'مختلفة بين الصفحات';
+    var photoOn = modes.some(function (m) { return m !== 'hide' && m !== 'remove'; });
+    var urls = DECOR_PAGES.map(function (id) { return decorCfg(id).url; }).filter(Boolean);
     var fx = decorCfg('effects');
-    var es = document.getElementById('effects-state');
-    if (es) es.textContent = (fx.mode === 'hide') ? 'متوقفة' : 'شغالة';
+    var winter = decorCfg('winter');
+    var winterOn = (winter.mode !== 'hide' && winter.mode !== 'remove');
+    var winterLabel = (fx.mode === 'hide') ? 'متوقفة (كل التأثيرات متوقفة)' : (winterOn ? 'شغالة' : 'متوقفة');
 
-    $$('[data-dshow]', box).forEach(function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-dshow'), { mode: 'show' }); }); });
-    $$('[data-dhide]', box).forEach(function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-dhide'), { mode: 'hide' }); }); });
-    $$('[data-drm]', box).forEach(function (b) { b.addEventListener('click', function () { act(b.getAttribute('data-drm'), { mode: 'remove' }); }); });
-    $$('[data-dup]', box).forEach(function (inp) {
-      inp.addEventListener('change', function () { uploadDecor(inp.getAttribute('data-dup'), inp.files && inp.files[0]); });
+    box.innerHTML =
+      '<div class="prod-row">' +
+        '<img src="' + esc(urls[0] || '../images/t.jpg') + '" alt="" style="width:52px;height:52px;object-fit:cover">' +
+        '<div class="prod-meta"><b>صورة الزينة في كل الصفحات</b><small>' + photoLabel + (urls.length ? ' · صورة مخصصة' : '') + '</small></div>' +
+        '<span class="pill ' + (photoOn ? 'on' : 'off') + '">' + photoLabel + '</span>' +
+        '<button class="btn small" data-photo="show">إظهار</button>' +
+        '<button class="btn small ghost" data-photo="hide">إخفاء</button>' +
+        '<button class="btn small ghost" data-photo="remove">مسح</button>' +
+        '<label class="btn small ghost" style="cursor:pointer;margin:0">صورة جديدة<input type="file" accept="image/*" id="photo-upload" style="display:none"></label>' +
+      '</div>' +
+      '<div class="prod-row" style="background:#fafafa;margin-inline-start:1.6rem">' +
+        '<div style="width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#f0f0f0;border-radius:8px">&#10052;</div>' +
+        '<div class="prod-meta"><b>تأثير الشتاء (الصفحة الرئيسية)</b><small>' + winterLabel + '</small></div>' +
+        '<span class="pill ' + (winterOn && fx.mode !== 'hide' ? 'on' : 'off') + '">' + winterLabel + '</span>' +
+        '<button class="btn small" data-winter="show">تشغيل</button>' +
+        '<button class="btn small ghost" data-winter="hide">إيقاف</button>' +
+      '</div>';
+
+    $$('[data-photo]', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = b.getAttribute('data-photo');
+        setDecorAll({ mode: m }).then(function () {
+          toast(m === 'remove' ? 'الصورة اتشالت من كل الصفحات' : (m === 'hide' ? 'الصورة اتخفت في كل الصفحات' : 'الصورة ظاهرة في كل الصفحات'));
+        }).catch(function (e) { toast('مش عارف أحفظ: ' + (e.code || e.message || '')); });
+      });
+    });
+    $$('[data-winter]', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = b.getAttribute('data-winter');
+        setDecor('winter', { mode: m }).then(function () {
+          toast(m === 'hide' ? 'تأثير الشتاء اتوقف' : 'تأثير الشتاء شغال');
+        }).catch(function (e) { toast('مش عارف أحفظ: ' + (e.code || e.message || '')); });
+      });
+    });
+    var pu = document.getElementById('photo-upload');
+    if (pu) pu.addEventListener('change', function () {
+      var f = pu.files && pu.files[0];
+      if (f) DECOR_PAGES.forEach(function (id) { uploadDecor(id, f); });
     });
   }
 
