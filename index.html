@@ -5630,6 +5630,80 @@
 
             }
         </style>
+
+    <style id="home-banner-search">
+        /* ===== شريط إعلانات الفروع ===== */
+        .banner-slider { max-width: 1200px; margin: 1.2rem auto 0; padding: 0 1rem; box-sizing: border-box; }
+        .bs-viewport { position: relative; overflow: hidden; border-radius: 18px; box-shadow: 0 10px 28px rgba(0,0,0,.18); background: #1a1a1a; border: 1px solid rgba(0,0,0,.06); }
+        .bs-track { display: flex; direction: ltr; transition: transform .75s cubic-bezier(.4,0,.2,1); will-change: transform; }
+        .bs-slide { flex: 0 0 88%; margin-inline-end: 12px; display: block; line-height: 0; border-radius: 14px; overflow: hidden; }
+        .bs-slide img { width: 100%; height: auto; display: block; }
+        .bs-dots { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: .75rem 0 0; }
+        .bs-dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: #cfcfcf; cursor: pointer; transition: width .3s, background .3s; }
+        .bs-dot.active { width: 26px; border-radius: 5px; background: var(--primary-color, #c8102e); }
+        .filter-container { margin-top: 2.4rem; }
+
+        /* ===== خانة البحث الدائمة في الهيدر ===== */
+        .header-top-right { display: flex; align-items: center; }
+        .hdr-search { position: relative; display: flex; align-items: center; gap: .45rem;
+            background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+            border-radius: 22px; padding: .38rem .8rem; width: 235px; transition: background .25s, border-color .25s; }
+        .hdr-search:focus-within { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.55); }
+        .hdr-search > i { color: #fff; font-size: .85rem; opacity: .9; }
+        .hdr-search input { flex: 1 1 auto; min-width: 0; background: transparent; border: 0; outline: 0;
+            color: #fff; font-size: .85rem; font-family: inherit; padding: 0; }
+        .hdr-search input::placeholder { color: rgba(255,255,255,.78); }
+        .hdr-search-results { display: none; position: absolute; top: calc(100% + 6px); right: 0; left: 0;
+            background: #fff; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,.22); overflow: hidden; z-index: 60; }
+        .hdr-res { display: block; width: 100%; text-align: right; background: #fff; border: 0; border-bottom: 1px solid #f0f0f0;
+            padding: .6rem .8rem; font-family: inherit; font-size: .85rem; color: #222; cursor: pointer; }
+        .hdr-res:last-child { border-bottom: 0; }
+        .hdr-res:hover { background: #fdf2f2; color: var(--primary-color, #c8102e); }
+        .hdr-nores { padding: .7rem .8rem; font-size: .8rem; color: #888; text-align: right; }
+        .product-card.hdr-hit { outline: 3px solid var(--primary-color, #c8102e); outline-offset: 4px; }
+        /* لو صورة الزينة ظاهرة، نخلي خانة البحث بعيد عنها */
+        @media (min-width: 701px) { html.decor-photo-on .header-top-right { margin-left: 168px; } }
+        @media (max-width: 700px) {
+            .header-top { flex-wrap: wrap; gap: .6rem; }
+            .header-top-right { width: 100%; }
+            .hdr-search { width: 100%; }
+            .banner-slider { margin-top: .9rem; padding: 0 .5rem; }
+            .bs-slide { flex: 0 0 90%; margin-inline-end: 10px; border-radius: 10px; }
+            .bs-viewport { border-radius: 12px; }
+            .filter-container { margin-top: 1.8rem; }
+        }
+    </style>
+<style id="winter-header">
+  .header { position: relative; }
+  .header .header-top { position: relative; z-index: 2; }
+  .header .header-bottom { position: relative; z-index: 2; background: transparent; }
+  .winter-fringe { position: absolute; top: 0; left: 0; width: 100%; z-index: 1;
+    pointer-events: none; background-repeat: no-repeat; background-position: top center;
+    background-size: 100% auto; padding-top: 2.4%;
+    background-image: url('images/winter-fringe.png'); }
+  .winter-bank { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+    pointer-events: none; background-repeat: no-repeat; background-position: bottom center;
+    background-size: 100% auto; padding-bottom: 2.2%;
+    background-image: url('images/winter-bank.png'); }
+  .winter-snow { position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    overflow: hidden; pointer-events: none; z-index: 1; }
+  .winter-snow i { position: absolute; top: 0; display: block; border-radius: 50%;
+    background: #fff; animation-name: winterFall; animation-timing-function: linear;
+    animation-iteration-count: infinite; }
+  @keyframes winterFall {
+    0%   { transform: translate3d(0, -14px, 0); opacity: 0; }
+    7%   { opacity: 1; }
+    88%  { opacity: 1; }
+    100% { transform: translate3d(var(--drift, 0px), var(--fall, 400px), 0); opacity: 0; }
+  }
+  @media (max-width: 700px) {
+    .winter-fringe { padding-top: 0; height: 22px; background-size: 100% 100%; }
+    .winter-bank { padding-bottom: 0; height: 20px; background-size: 100% 100%; }
+  }
+  .header.winter-off .winter-fringe,
+  .header.winter-off .winter-bank,
+  .header.winter-off .winter-snow { display: none; }
+</style>
     </head>
     <body>
         <header class="header">
@@ -5639,14 +5713,7 @@
                 <div class="ac-img-wrap">
                     <img data-gym-decor src="images/t.jpg" alt="تكييف">
                 </div>
-                <div class="snow-stream">
-                    <div class="flake"></div><div class="flake"></div><div class="flake"></div>
-                    <div class="flake"></div><div class="flake"></div><div class="flake"></div>
-                    <div class="flake"></div><div class="flake"></div><div class="flake"></div>
-                    <div class="flake"></div><div class="flake"></div><div class="flake"></div>
-                    <div class="flake"></div><div class="flake"></div><div class="flake"></div>
                 </div>
-            </div>
 
 
             <!-- Header Top Section -->
@@ -5662,26 +5729,16 @@
                     </div>
                 </div>
                 <div class="header-top-right">
-                    <button class="search-trigger-btn" onclick="toggleSearch()" title="بحث">
+                    <div class="hdr-search">
                         <i class="fas fa-search"></i>
-                    </button>
+                        <input type="text" id="hdrSearchInput" placeholder="ابحث عن منتج..." autocomplete="off"
+                               oninput="hdrSearch(this.value)" onfocus="hdrSearch(this.value)">
+                        <div class="hdr-search-results" id="hdrSearchResults"></div>
+                    </div>
                 </div>
             </div>
 
-            <!-- Search Overlay -->
-            <div id="searchOverlay" class="search-overlay">
-                <div class="search-container">
-                    <input type="text" id="searchInput" placeholder="ابحث عن منتج..." onkeyup="handleSearch(event)">
-                    <button class="close-search" onclick="toggleSearch()">
-                        <i class="fas fa-times"></i>
-                    </button>
-                </div>
-            </div>
-
-
-
-
-            <!-- Header Bottom Section - Navigation Rows -->
+<!-- Header Bottom Section - Navigation Rows -->
             <div class="header-bottom">
                 <div class="header-bottom-container">
                     <!-- Row 1: Branches and Subscription -->
@@ -5722,6 +5779,57 @@
 
 
 
+
+        <!-- ===== شريط إعلانات الفروع ===== -->
+        <section class="banner-slider" aria-label="عروض الفروع">
+            <div class="bs-viewport">
+                <div class="bs-track" id="bsTrack">
+                    <a class="bs-slide" href="elgmalia.html"><img src="images/hdr-elgmalia.jpg" alt="فرع الجمالية"></a>
+                    <a class="bs-slide" href="kurdy.html"><img src="images/hdr-kurdy.jpg" alt="فرع الكردي"></a>
+                </div>
+            </div>
+            <div class="bs-dots" id="bsDots"></div>
+        </section>
+        <script>
+        (function () {
+            var track = document.getElementById('bsTrack');
+            var dots = document.getElementById('bsDots');
+            if (!track || !dots) return;
+            var n = track.children.length, i = 0, timer = null;
+            var first = track.children[0].cloneNode(true);
+            first.setAttribute('aria-hidden', 'true');
+            first.setAttribute('tabindex', '-1');
+            track.appendChild(first);
+            var vp = document.querySelector('.bs-viewport');
+            function paint() {
+                var d = dots.children;
+                for (var j = 0; j < d.length; j++) d[j].className = 'bs-dot' + (j === i ? ' active' : '');
+                var s = track.children[i];
+                track.style.transform = 'translateX(' + (-s.offsetLeft) + 'px)';
+            }
+            for (var k = 0; k < n; k++) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'bs-dot' + (k === 0 ? ' active' : '');
+                b.setAttribute('aria-label', 'شريحة ' + (k + 1));
+                b.onclick = (function (idx) { return function () { i = idx; paint(); restart(); }; })(k);
+                dots.appendChild(b);
+            }
+            function restart() { if (timer) clearInterval(timer); timer = setInterval(function () { i = (i + 1) % n; paint(); }, 4500); }
+            vp.addEventListener('mouseenter', function () { if (timer) clearInterval(timer); });
+            vp.addEventListener('mouseleave', restart);
+            var sx = null;
+            vp.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; if (timer) clearInterval(timer); }, { passive: true });
+            vp.addEventListener('touchend', function (e) {
+                if (sx === null) return;
+                var dx = e.changedTouches[0].clientX - sx;
+                if (Math.abs(dx) > 35) { i = (i + (dx < 0 ? 1 : -1) + n) % n; paint(); }
+                sx = null; restart();
+            }, { passive: true });
+            paint();
+            restart();
+        })();
+        </script>
 
         <!-- Filter Buttons -->
         <div class="filter-container">
@@ -12140,6 +12248,140 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
             if (window.GYM && window.GYM.onData) GYM.onData(function (G) { G.applyDecor('index'); });
         })();
     </script>
+<script>
+(function(){
+  var KEY = 'index';
+  var FROZEN = (location.search.match(/[?&]t=([0-9.]+)/) || [])[1];
+  var FORCED = /[?&]decor=on/.test(location.search) ? 'show'
+             : (/[?&]decor=off/.test(location.search) ? 'hide' : null);
+  var header = document.querySelector('header.header');
+  if (!header) return;
+  function mk(c){ var d=document.createElement('div'); d.className=c; return d; }
+  var fringe = mk('winter-fringe'), bank = mk('winter-bank'), field = mk('winter-snow');
+  header.insertBefore(field, header.firstChild);
+  header.insertBefore(bank, field);
+  header.insertBefore(fringe, bank);
+
+  function build(){
+    field.innerHTML = '';
+    var H = header.offsetHeight || 400;
+    var n = Math.max(30, Math.round(window.innerWidth / 32));
+    for (var i=0;i<n;i++){
+      var f = document.createElement('i');
+      var s = 1.6 + Math.random()*3.4;
+      f.style.width = s.toFixed(1)+'px'; f.style.height = s.toFixed(1)+'px';
+      f.style.left = (Math.random()*100).toFixed(2)+'%';
+      f.style.opacity = (0.35 + Math.random()*0.55).toFixed(2);
+      var dur = 4 + Math.random()*5;
+      f.style.animationDuration = dur.toFixed(2)+'s';
+      f.style.setProperty('--fall', (H+18)+'px');
+      f.style.setProperty('--drift', (Math.random()*70-35).toFixed(0)+'px');
+      var off = Math.random()*dur;
+      f.style.animationDelay = '-'+off.toFixed(2)+'s';
+      if (FROZEN) {
+        var t = parseFloat(FROZEN);
+        f.style.animationPlayState = 'paused';
+        f.style.animationDelay = '-'+(((t+off)%dur)).toFixed(2)+'s';
+      }
+      field.appendChild(f);
+    }
+  }
+  build();
+  window.addEventListener('resize', build);
+
+  function mode(){
+    if (FORCED) return FORCED;
+    var cfg = (window.GYM && GYM.decor) ? GYM.decor[KEY] : undefined;
+    if (cfg === undefined) return 'show';
+    if (cfg === false) return 'hide';
+    if (cfg === true) return 'show';
+    if (cfg && typeof cfg === 'object') return cfg.mode || 'show';
+    return 'show';
+  }
+  function sync(){
+    var m = mode(), on = (m !== 'hide' && m !== 'remove');
+    header.classList.toggle('winter-off', !on);
+    var streams = document.querySelectorAll('.snow-stream');
+    for (var j=0;j<streams.length;j++) streams[j].style.display = on ? '' : 'none';
+    if (FORCED) {
+      var els = document.querySelectorAll('[data-gym-decor]');
+      for (var i=0;i<els.length;i++){
+        var el = els[i], wrap = el.closest ? el.closest('.ac-img-wrap') : null;
+        el.style.display = on ? '' : 'none';
+        if (wrap) wrap.style.display = on ? '' : 'none';
+      }
+    }
+  }
+  if (window.GYM && typeof GYM.applyDecor === 'function') {
+    var _a = GYM.applyDecor;
+    GYM.applyDecor = function(p){ _a.apply(GYM, arguments); if (p === KEY) sync(); };
+  }
+  window.addEventListener('load', function(){ build(); sync(); });
+  sync();
+})();
+</script>
+<script>
+function hdrSearch(q) {
+    q = (q || '').trim().toLowerCase();
+    var box = document.getElementById('hdrSearchResults');
+    var input = document.getElementById('hdrSearchInput');
+    if (!box || !input) return;
+    var cards = document.querySelectorAll('.product-card');
+    var hits = [];
+    for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var h = c.querySelector('h3');
+        var name = h ? h.innerText.trim() : '';
+        var d = c.querySelector('.product-description');
+        var desc = d ? d.innerText.trim() : '';
+        var match = !q || name.toLowerCase().indexOf(q) > -1 || desc.toLowerCase().indexOf(q) > -1;
+        c.style.display = match ? '' : 'none';
+        if (q && match) hits.push({ card: c, name: name });
+    }
+    if (!q) { box.style.display = 'none'; box.innerHTML = ''; return; }
+    box.style.display = 'block';
+    if (!hits.length) { box.innerHTML = '<div class="hdr-nores">لا يوجد منتج بهذا الاسم</div>'; return; }
+    box.innerHTML = '';
+    hits.slice(0, 6).forEach(function (hit) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hdr-res';
+        b.textContent = hit.name;
+        b.onclick = function () {
+            box.style.display = 'none';
+            input.value = '';
+            hdrSearch('');
+            hit.card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            hit.card.classList.add('hdr-hit');
+            setTimeout(function () { hit.card.classList.remove('hdr-hit'); }, 1800);
+        };
+        box.appendChild(b);
+    });
+}
+function syncDecorGap() {
+    var img = document.querySelector('[data-gym-decor]');
+    var on = !!(img && img.style.display !== 'none');
+    document.documentElement.classList.toggle('decor-photo-on', on);
+}
+syncDecorGap();
+document.addEventListener('DOMContentLoaded', syncDecorGap);
+window.addEventListener('load', syncDecorGap);
+(function () {
+    var img = document.querySelector('[data-gym-decor]');
+    if (img && window.MutationObserver) {
+        new MutationObserver(syncDecorGap).observe(img, { attributes: true, attributeFilter: ['style'] });
+    }
+    if (window.GYM && typeof GYM.applyDecor === 'function') {
+        var _a = GYM.applyDecor;
+        GYM.applyDecor = function () { _a.apply(GYM, arguments); syncDecorGap(); };
+    }
+})();
+document.addEventListener('click', function (e) {
+    var box = document.getElementById('hdrSearchResults');
+    var wrap = e.target.closest ? e.target.closest('.hdr-search') : null;
+    if (!wrap && box) box.style.display = 'none';
+});
+</script>
 </body>
 </html>
 
