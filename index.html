@@ -11874,7 +11874,7 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
     <script>
         (function () {
             function sync(GYM) {
-                if (!GYM.products || !GYM.products.length) return;
+                if (!GYM.products) return;
                 try {
                     products.length = 0;
                     GYM.products.forEach(function (p) { products.push(p); });
