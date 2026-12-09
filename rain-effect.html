@@ -58,27 +58,32 @@
         }
     </style>
 <style id="winter-header">
-  .header { position: relative; }
-  .header .header-top { position: relative; z-index: 2; }
-  .header .header-bottom { position: relative; z-index: 2; background: transparent; }
-  .winter-fringe { position: absolute; top: 0; left: 0; width: 100%; z-index: 1;
+  .header { position: relative; isolation: isolate; }
+  .header .header-top, .header .header-bottom,
+  .header .logo-section, .header .header-top-right { position: relative; z-index: 3; }
+  .winter-fringe { position: absolute; top: 0; left: 0; width: 100%; z-index: 2;
     pointer-events: none; background-repeat: no-repeat; background-position: top center;
     background-size: 100% auto; padding-top: 2.4%;
     background-image: url('images/winter-fringe.png'); }
-  .winter-bank { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
+  .winter-bank { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
     pointer-events: none; background-repeat: no-repeat; background-position: bottom center;
     background-size: 100% auto; padding-bottom: 2.2%;
     background-image: url('images/winter-bank.png'); }
+  /* التلج ورا المحتوى والأزرار: z-index أقل من الهيدر */
   .winter-snow { position: absolute; top: 0; left: 0; right: 0; bottom: 0;
     overflow: hidden; pointer-events: none; z-index: 1; }
   .winter-snow i { position: absolute; top: 0; display: block; border-radius: 50%;
-    background: #fff; animation-name: winterFall; animation-timing-function: linear;
-    animation-iteration-count: infinite; }
+    background: radial-gradient(circle at 34% 30%, #ffffff 0%, #ffffff 46%, rgba(255,255,255,.7) 100%);
+    box-shadow: 0 0 5px rgba(255,255,255,.45);
+    animation-name: winterFall; animation-timing-function: linear; animation-iteration-count: infinite;
+    will-change: transform, opacity; }
   @keyframes winterFall {
-    0%   { transform: translate3d(0, -14px, 0); opacity: 0; }
-    7%   { opacity: 1; }
-    88%  { opacity: 1; }
-    100% { transform: translate3d(var(--drift, 0px), var(--fall, 400px), 0); opacity: 0; }
+    0%   { transform: translate3d(0, -16px, 0) scale(.9); opacity: 0; }
+    9%   { opacity: var(--o, .5); }
+    30%  { transform: translate3d(calc(var(--drift, 0px) * 0.45), calc(var(--fall, 400px) * 0.3), 0) scale(1); }
+    55%  { transform: translate3d(calc(var(--drift, 0px) * -0.35), calc(var(--fall, 400px) * 0.55), 0) scale(1); }
+    80%  { transform: translate3d(calc(var(--drift, 0px) * 0.7), calc(var(--fall, 400px) * 0.8), 0) scale(.95); }
+    100% { transform: translate3d(var(--drift, 0px), var(--fall, 400px), 0) scale(.9); opacity: 0; }
   }
   @media (max-width: 700px) {
     .winter-fringe { padding-top: 0; height: 22px; background-size: 100% 100%; }
@@ -371,17 +376,19 @@
   function build(){
     field.innerHTML = '';
     var H = header.offsetHeight || 400;
-    var n = Math.max(30, Math.round(window.innerWidth / 32));
+    var n = Math.max(26, Math.round(window.innerWidth / 40));
     for (var i=0;i<n;i++){
       var f = document.createElement('i');
-      var s = 1.6 + Math.random()*3.4;
+      var s = 1.4 + Math.random()*3.2;
       f.style.width = s.toFixed(1)+'px'; f.style.height = s.toFixed(1)+'px';
       f.style.left = (Math.random()*100).toFixed(2)+'%';
-      f.style.opacity = (0.35 + Math.random()*0.55).toFixed(2);
-      var dur = 4 + Math.random()*5;
+      f.style.setProperty('--o', (0.18 + Math.random()*0.42).toFixed(2));
+      var far = Math.random() < 0.45;
+      f.style.filter = far ? 'blur(' + (0.4 + Math.random()*0.7).toFixed(2) + 'px)' : 'none';
+      var dur = (far ? 10 : 7) + Math.random()*6;
       f.style.animationDuration = dur.toFixed(2)+'s';
       f.style.setProperty('--fall', (H+18)+'px');
-      f.style.setProperty('--drift', (Math.random()*70-35).toFixed(0)+'px');
+      f.style.setProperty('--drift', (Math.random()*90-45).toFixed(0)+'px');
       var off = Math.random()*dur;
       f.style.animationDelay = '-'+off.toFixed(2)+'s';
       if (FROZEN) {

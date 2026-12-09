@@ -4,136 +4,175 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>حساب السعرات الذكي - Popeye Gym</title>
-<meta name="description" content="صوّر أكلك أو اختار الأكلة واعرف السعرات والبروتين والكارب والدهون - Popeye Gym">
+<meta name="description" content="صوّر أكلك أو اختار الأكلة من ١٦٠ أكلة واعرف السعرات والبروتين والكارب والدهون - Popeye Gym">
 <meta property="og:title" content="حساب السعرات الذكي - Popeye Gym">
 <meta property="og:type" content="website">
 <meta property="og:image" content="images/logo.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
 <style>
-:root{--red:#c8102e}
+:root{--red:#c8102e;--ink:#1b1919;--muted:#9a9494;--line:#f4e4e7}
 *{box-sizing:border-box}
-body{margin:0;background:#fdf8f6}
-#sc{--red:#c8102e;min-height:100vh;color:#1b1919;font-family:Arial,'Segoe UI',Tahoma,sans-serif;
- background:radial-gradient(110% 80% at 100% 0%,#fff1f2 0%,#fdf8f6 42%,#f6f3f1 100%);padding-bottom:2.2rem}
-#sc .top{display:flex;align-items:center;gap:.7rem;padding:.85rem 1rem;position:sticky;top:0;z-index:9;
- background:rgba(253,248,246,.85);backdrop-filter:blur(14px);border-bottom:1px solid rgba(240,224,228,.7)}
-#sc .back{width:40px;height:40px;border-radius:14px;border:1px solid #f0dfe2;background:#fff;display:flex;align-items:center;
- justify-content:center;color:#3a3a3a;box-shadow:0 8px 18px rgba(0,0,0,.05);font-size:.85rem;text-decoration:none}
-#sc .title{font-weight:800;font-size:.95rem}
-#sc .wrap{max-width:1020px;margin:0 auto;padding:1.2rem 1rem 0}
+body{margin:0;background:#fdf7f5;color:var(--ink);font-family:Arial,'Segoe UI',Tahoma,'Noto Color Emoji',sans-serif}
+#sc{min-height:100vh;padding-bottom:2.4rem;
+ background:
+  radial-gradient(90% 60% at 100% 0%,#ffe9ee 0%,rgba(255,233,238,0) 60%),
+  radial-gradient(80% 50% at 0% 10%,#fff3ea 0%,rgba(255,243,234,0) 55%),
+  linear-gradient(180deg,#fdf7f5 0%,#f7f2f0 100%)}
+#sc .top{display:flex;align-items:center;gap:.65rem;padding:.7rem 1rem;position:sticky;top:0;z-index:9;
+ background:rgba(253,247,245,.82);backdrop-filter:blur(16px);border-bottom:1px solid rgba(240,224,228,.75)}
+#sc .back{width:42px;height:42px;border-radius:15px;border:1px solid #f2dfe3;background:#fff;display:flex;align-items:center;
+ justify-content:center;color:#3a3a3a;box-shadow:0 10px 22px rgba(0,0,0,.06);font-size:.85rem;text-decoration:none}
+#sc .top .ttl{font-weight:800;font-size:.95rem}
+#sc .top .pill{margin-inline-start:auto;display:flex;align-items:center;gap:.35rem;background:#fff;border:1px solid #f3dfe3;
+ color:#b3132b;font-size:.68rem;font-weight:800;padding:.34rem .7rem;border-radius:999px}
+#sc .wrap{max-width:1040px;margin:0 auto;padding:1.1rem 1rem 0}
+#sc .hero{position:relative;overflow:hidden;border-radius:30px;padding:1.15rem 1.15rem 1.3rem;
+ background:linear-gradient(150deg,#fff 0%,#fff6f7 55%,#ffeef1 100%);border:1px solid #f8e5e9;
+ box-shadow:0 26px 60px -30px rgba(200,16,46,.35)}
+#sc .hero:after{content:'';position:absolute;width:230px;height:230px;border-radius:50%;left:-70px;top:-90px;
+ background:radial-gradient(circle,#ffd9e1 0%,rgba(255,217,225,0) 70%)}
 #sc .eyebrow{display:inline-flex;align-items:center;gap:.4rem;background:#fff;border:1px solid #f3dfe3;color:#b3132b;
- font-size:.72rem;font-weight:700;padding:.38rem .75rem;border-radius:999px;box-shadow:0 8px 18px rgba(200,16,46,.07)}
-#sc h1{font-size:1.72rem;line-height:1.3;font-weight:800;margin:.8rem 0 .35rem;letter-spacing:-.3px}
-#sc h1 span{background:linear-gradient(115deg,#e0374f,#8d0f22);-webkit-background-clip:text;background-clip:text;color:transparent}
-#sc .lead{color:#9a9494;font-size:.86rem;margin:0 0 1.1rem}
-#sc .cols{display:grid;gap:.95rem}
-#sc .card{background:#fff;border:1px solid #f6e7ea;border-radius:26px;padding:1.05rem;box-shadow:0 22px 50px rgba(200,16,46,.09)}
+ font-size:.72rem;font-weight:800;padding:.38rem .78rem;border-radius:999px;box-shadow:0 10px 22px rgba(200,16,46,.08)}
+#sc h1{font-size:1.78rem;line-height:1.28;font-weight:800;margin:.75rem 0 .4rem;letter-spacing:-.4px}
+#sc h1 em{font-style:normal;background:linear-gradient(115deg,#ef4358,#8d0f22);-webkit-background-clip:text;background-clip:text;color:transparent}
+#sc .lead{color:#8f8a8a;font-size:.86rem;margin:0;max-width:34rem}
+#sc .stats{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.95rem}
+#sc .stat{background:#fff;border:1px solid #f6e7ea;border-radius:16px;padding:.45rem .7rem;font-size:.74rem;
+ color:#6f6a6a;font-weight:700;display:flex;align-items:center;gap:.35rem;box-shadow:0 10px 22px -14px rgba(200,16,46,.5)}
+#sc .stat b{color:#b3132b}
+#sc .cols{display:grid;gap:.95rem;margin-top:.95rem}
+#sc .card{background:#fff;border:1px solid #f6e7ea;border-radius:26px;padding:1.05rem;
+ box-shadow:0 26px 55px -34px rgba(200,16,46,.45)}
 #sc .card h3{font-size:.88rem;font-weight:800;margin:0 0 .8rem;display:flex;align-items:center;gap:.45rem;color:#3a3a3a}
-#sc .frame{position:relative;border-radius:20px;overflow:hidden;background:#f7f0ee;border:1px solid #f0dfe2;height:230px;margin-bottom:.9rem}
-#sc .ph{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.45rem}
-#sc .ph i{font-size:22px;color:#e6b3bd}
-#sc .ph .t2{color:#a8a2a2;font-size:.76rem}
-#sc .frame img{display:block;width:100%;height:230px;object-fit:cover}
-#sc .frame .ov{position:absolute;inset:auto 0 0 0;height:56%;background:linear-gradient(to top,rgba(0,0,0,.62),rgba(0,0,0,0))}
-#sc .frame .ok{position:absolute;top:.6rem;inset-inline-start:.6rem;background:rgba(255,255,255,.92);color:#1e7d43;
- font-size:.7rem;font-weight:800;padding:.28rem .6rem;border-radius:999px;display:flex;align-items:center;gap:.3rem}
-#sc .frame .chg{position:absolute;bottom:.6rem;inset-inline-start:.6rem;background:rgba(255,255,255,.94);color:#3a3a3a;
- font-size:.72rem;font-weight:700;padding:.34rem .7rem;border-radius:999px;display:flex;align-items:center;gap:.35rem;
- box-shadow:0 6px 14px rgba(0,0,0,.18);border:0;cursor:pointer;font-family:inherit}
-#sc .cta{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:999px;
- padding:.6rem 1.1rem;font-family:inherit;font-weight:800;font-size:.96rem;letter-spacing:.2px;color:#fff;
- background:linear-gradient(135deg,#ef4358 0%,#b3122b 58%,#8d0f22 100%);
- box-shadow:0 18px 34px -12px rgba(200,16,46,.62), inset 0 1px 0 rgba(255,255,255,.35);cursor:pointer}
-#sc .alt{display:flex;align-items:center;justify-content:center;gap:.45rem;margin-top:.65rem;color:#a8a2a2;font-size:.78rem}
-#sc .alt i{font-size:.8rem}
-#sc .ainote{display:flex;align-items:center;justify-content:center;gap:.4rem;flex-wrap:wrap;margin-top:.75rem;
- background:#fdf7f6;border:1px solid #f2e3e6;border-radius:14px;padding:.5rem .6rem;color:#8b8b8b;font-size:.72rem}
-#sc .ainote i{color:#c39aa2}
+#sc .card h3 .em{font-size:1.2rem}
+#sc .frame{position:relative;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#fdf1f3,#f6ece8);
+ border:1px dashed #eccdd3;height:236px;margin-bottom:.9rem}
+#sc .ph{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem}
+#sc .ph .big{font-size:2.5rem;filter:drop-shadow(0 8px 12px rgba(200,16,46,.18))}
+#sc .ph .t2{color:#a8a2a2;font-size:.78rem}
+#sc .frame img{display:block;width:100%;height:236px;object-fit:cover}
+#sc .frame .ov{position:absolute;inset:auto 0 0 0;height:58%;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0))}
+#sc .frame .ok{position:absolute;top:.6rem;inset-inline-start:.6rem;background:rgba(255,255,255,.94);color:#1e7d43;
+ font-size:.7rem;font-weight:800;padding:.3rem .62rem;border-radius:999px;display:flex;align-items:center;gap:.3rem}
+#sc .frame .chg{position:absolute;bottom:.6rem;inset-inline-start:.6rem;background:rgba(255,255,255,.95);color:#3a3a3a;
+ font-size:.72rem;font-weight:800;padding:.36rem .72rem;border-radius:999px;display:flex;align-items:center;gap:.35rem;
+ box-shadow:0 8px 18px rgba(0,0,0,.2);border:0;cursor:pointer;font-family:inherit}
+#sc .cta{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;border:0;border-radius:20px;
+ padding:.85rem 1rem;font-family:inherit;font-weight:800;font-size:1rem;color:#fff;cursor:pointer;
+ background:linear-gradient(135deg,#ff5a6e 0%,#d0122f 55%,#8d0f22 100%);
+ box-shadow:0 20px 34px -16px rgba(200,16,46,.75), inset 0 1px 0 rgba(255,255,255,.4);transition:transform .15s}
+#sc .cta:active{transform:scale(.985)}
+#sc .cta .em{font-size:1.35rem;line-height:1}
+#sc .alt{display:flex;align-items:center;justify-content:center;gap:.4rem;margin-top:.6rem;color:#a8a2a2;font-size:.78rem}
+#sc .ainote{display:flex;align-items:center;justify-content:center;gap:.4rem;flex-wrap:wrap;margin-top:.7rem;
+ background:#fdf7f6;border:1px solid #f2e3e6;border-radius:16px;padding:.5rem .6rem;color:#8b8b8b;font-size:.72rem}
 #sc .ainote .soon{background:#fff;border:1px solid #f0dfe2;color:#b3132b;font-weight:800;font-size:.64rem;
  padding:.14rem .5rem;border-radius:999px}
 #sc .note{text-align:center;color:#b3adad;font-size:.72rem;margin-top:.55rem}
-#sc .searchbox{display:flex;align-items:center;gap:.6rem;background:#fdf7f6;border:1px solid #f2e3e6;border-radius:16px;padding:.7rem .85rem}
-#sc .searchbox i{color:#c39aa2;font-size:.9rem}
-#sc .searchbox input{border:0;background:transparent;font-family:inherit;font-size:.9rem;flex:1;outline:0;color:#2b2b2b;min-width:0}
-#sc .flist{max-height:290px;overflow:auto}
-#sc .frow{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.62rem .1rem;
- border-bottom:1px solid #f7eff0;font-size:.86rem;cursor:pointer;background:none;border-inline:0;border-top:0;
- width:100%;font-family:inherit;text-align:right;color:inherit}
-#sc .frow:last-of-type{border-bottom:0}
-#sc .frow:hover{background:#fdf7f6}
-#sc .frow.sel .nm{color:#b3132b}
-#sc .frow .nm{font-weight:600}
-#sc .frow .k{color:#a8a2a2;font-size:.74rem;white-space:nowrap}
-#sc .fempty{color:#b3adad;font-size:.8rem;text-align:center;padding:1rem .5rem}
-#sc .chips2{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap}
-#sc .pchip{border:1px solid #f0dfe2;background:#fff;border-radius:999px;padding:.34rem .72rem;font-size:.76rem;
- font-weight:700;color:#6f6a6a;font-family:inherit;cursor:pointer}
-#sc .pchip.on{background:#fdeef1;border-color:#f3c2cb;color:#b3132b}
-#sc .rhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:.85rem}
+#sc .rhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem}
 #sc .rhead b{font-size:.88rem}
-#sc .badge{background:#fdeef1;color:#b3132b;font-size:.68rem;font-weight:800;padding:.26rem .6rem;border-radius:999px}
-#sc .dish{display:flex;align-items:center;gap:.75rem}
-#sc .thumb{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#f8f0ea,#eee2db);display:flex;
- align-items:center;justify-content:center;flex:0 0 auto}
-#sc .thumb i{font-size:22px;color:#bb9c90}
-#sc .dname{font-weight:800;font-size:.95rem}
-#sc .dmeta{color:#9a9494;font-size:.74rem;margin-top:.12rem}
-#sc .kcal{margin-inline-start:auto;text-align:center}
-#sc .kcal b{font-size:1.4rem;font-weight:800;color:#b3132b;display:block;line-height:1}
-#sc .kcal span{color:#aaa4a4;font-size:.66rem}
-#sc .wrow{display:flex;align-items:center;gap:.5rem;background:#fdf7f6;border:1px solid #f2e3e6;border-radius:16px;
- padding:.5rem .6rem;margin-top:.9rem;flex-wrap:wrap}
-#sc .wrow label{font-size:.76rem;color:#8b8b8b;font-weight:600}
-#sc .wrow input{width:76px;border:0;background:#fff;border-radius:10px;padding:.42rem .4rem;font-family:inherit;
+#sc .badge{background:#fdeef1;color:#b3132b;font-size:.66rem;font-weight:800;padding:.26rem .6rem;border-radius:999px}
+#sc .dish{display:flex;align-items:center;gap:.7rem}
+#sc .thumb{width:62px;height:62px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+ font-size:1.9rem;flex:0 0 auto;background:linear-gradient(150deg,#fff1f3,#ffe3e8);box-shadow:inset 0 0 0 1px #f8dfe4}
+#sc .dname{font-weight:800;font-size:.95rem;line-height:1.35}
+#sc .dmeta{color:#9a9494;font-size:.74rem;margin-top:.15rem}
+#sc .kcal{margin-inline-start:auto;text-align:center;background:linear-gradient(160deg,#fff5f6,#ffe9ed);
+ border-radius:18px;padding:.4rem .7rem;box-shadow:inset 0 0 0 1px #f7dde2}
+#sc .kcal b{font-size:1.35rem;font-weight:800;color:#b3132b;display:block;line-height:1.05}
+#sc .kcal span{color:#aa8d92;font-size:.62rem;font-weight:700}
+#sc .wrow{display:flex;align-items:center;gap:.45rem;background:#fdf7f6;border:1px solid #f2e3e6;border-radius:18px;
+ padding:.5rem .6rem;margin-top:.85rem;flex-wrap:wrap}
+#sc .wrow label{font-size:.76rem;color:#8b8b8b;font-weight:700}
+#sc .wrow input{width:74px;border:0;background:#fff;border-radius:12px;padding:.42rem .3rem;font-family:inherit;
  font-weight:800;text-align:center;font-size:.92rem;color:#b3132b;box-shadow:inset 0 0 0 1px #f0dfe2;outline:0}
-#sc .wrow .est{font-size:.72rem;color:#a8a2a2;margin-inline-start:auto}
-#sc .mrow{display:flex;align-items:center;gap:.6rem;margin-top:.6rem;font-size:.76rem}
-#sc .mname{width:46px;color:#6f6a6a;font-weight:600}
-#sc .bar{flex:1;height:7px;border-radius:999px;background:#f4ecec;overflow:hidden}
-#sc .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e0374f,#b3132b);transition:width .25s;width:0}
-#sc .mval{width:56px;text-align:left;color:#3a3a3a;font-weight:700}
-@media(min-width:820px){
- #sc .cols{grid-template-columns:1.02fr .98fr;align-items:start}
- #sc h1{font-size:2.4rem}
- #sc .wrap{padding-top:1.9rem}
+#sc .wrow .est{font-size:.7rem;color:#a8a2a2;margin-inline-start:auto}
+#sc .mrow{display:flex;align-items:center;gap:.6rem;margin-top:.55rem;font-size:.76rem}
+#sc .mname{width:52px;color:#6f6a6a;font-weight:700;display:flex;align-items:center;gap:.25rem}
+#sc .bar{flex:1;height:8px;border-radius:999px;background:#f4ecec;overflow:hidden}
+#sc .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ff6b7d,#b3132b);
+ transition:width .25s;width:0}
+#sc .mval{width:58px;text-align:left;color:#3a3a3a;font-weight:800}
+#sc .searchbox{display:flex;align-items:center;gap:.55rem;background:#fdf7f6;border:1px solid #f2e3e6;border-radius:18px;padding:.7rem .85rem}
+#sc .searchbox .em{font-size:1rem}
+#sc .searchbox input{border:0;background:transparent;font-family:inherit;font-size:.92rem;flex:1;outline:0;color:#2b2b2b;min-width:0}
+#sc .cats{display:flex;gap:.4rem;flex-wrap:wrap;margin:.7rem 0 .2rem}
+#sc .cat{border:1px solid #f0dfe2;background:#fff;border-radius:999px;padding:.45rem .78rem;font-size:.8rem;
+ font-weight:800;color:#6f6a6a;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:.3rem;transition:transform .12s}
+#sc .cat:active{transform:scale(.96)}
+#sc .cat.on{background:#fdeef1;border-color:#f3c2cb;color:#b3132b;box-shadow:0 10px 20px -14px rgba(200,16,46,.8)}
+#sc .chips2{display:flex;gap:.4rem;margin-top:.6rem;flex-wrap:wrap}
+#sc .pchip{border:1px solid #f0dfe2;background:#fff;border-radius:999px;padding:.45rem .8rem;font-size:.8rem;
+ font-weight:800;color:#6f6a6a;font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:.28rem}
+#sc .pchip.on{background:#fdeef1;border-color:#f3c2cb;color:#b3132b}
+#sc .listhead{display:flex;align-items:center;justify-content:space-between;margin-top:.75rem;font-size:.74rem;color:#a8a2a2}
+#sc .flist{max-height:360px;overflow:auto;margin-top:.35rem;padding-inline-end:.15rem}
+#sc .frow{display:flex;align-items:center;gap:.55rem;padding:.58rem .1rem;border-bottom:1px solid #f7eff0;
+ font-size:.86rem;cursor:pointer;background:none;border-inline:0;border-top:0;width:100%;font-family:inherit;
+ text-align:right;color:inherit;border-radius:12px}
+#sc .frow:hover{background:#fdf7f6}
+#sc .frow .fe{font-size:1.25rem;width:1.6rem;text-align:center}
+#sc .frow .nm{font-weight:700}
+#sc .frow .k{color:#a8a2a2;font-size:.73rem;white-space:nowrap;margin-inline-start:auto}
+#sc .frow.sel{background:#fff3f5}
+#sc .frow.sel .nm{color:#b3132b}
+#sc .fempty{color:#b3adad;font-size:.8rem;text-align:center;padding:1rem .5rem}
+@media(min-width:840px){
+ #sc .cols{grid-template-columns:1fr 1fr;align-items:start}
+ #sc h1{font-size:2.35rem}
+ #sc .wrap{padding-top:1.6rem}
+ #sc .hero{padding:1.6rem 1.6rem 1.7rem}
+ #sc .frame,#sc .frame img{height:268px}
 }
 </style>
 </head>
 <body>
 <div id="sc">
   <div class="top">
-    <a class="back" href="index.html" aria-label="رجوع"><i class="fas fa-arrow-right"></i></a>
-    <div class="title">حساب السعرات الذكي</div>
+    <a class="back" href="index.html" aria-label="رجوع">→</a>
+    <div class="ttl">حساب السعرات الذكي</div>
+    <div class="pill">⚡ Popeye Gym AI</div>
   </div>
   <div class="wrap">
-    <div class="eyebrow"><i class="fas fa-bolt"></i> مدعوم بـ Popeye Gym AI</div>
-    <h1>صوّر أكلك<br><span>واعرف كل حاجة عنه</span></h1>
-    <p class="lead">صورة واحدة تكفي — أو دوّر على الأكلة واختار الوزن.</p>
+    <div class="hero">
+      <div class="eyebrow">⚡ مدعوم بـ Popeye Gym AI</div>
+      <h1>صوّر أكلك<br><em>واعرف كل حاجة عنه</em></h1>
+      <p class="lead">صورة واحدة تكفي — أو دوّر على الأكلة، اختار الوزن، وشوف السعرات على طول.</p>
+      <div class="stats">
+        <div class="stat">🍽️ <b>١٦٠</b> أكلة في القاعدة</div>
+        <div class="stat">📸 قراءة الصورة <b>قريبًا</b></div>
+        <div class="stat">⚖️ حساب فوري للوزن</div>
+      </div>
+    </div>
+
     <div class="cols">
       <div>
         <div class="card">
-          <h3><i class="fas fa-camera"></i> صورة</h3>
+          <h3><span class="em">📸</span> صورة</h3>
           <div class="frame" id="frame">
-            <div class="ph" id="ph"><i class="fas fa-image"></i><div class="t2">صورة واضحة في نور كويس</div></div>
+            <div class="ph" id="ph"><div class="big">🍽️</div><div class="t2">صورة واضحة في نور كويس</div></div>
             <img id="shot" alt="صورة الأكل" style="display:none">
             <div class="ov" id="ov" style="display:none"></div>
-            <div class="ok" id="ok" style="display:none"><i class="fas fa-check"></i> الصورة جاهزة</div>
-            <button class="chg" id="chg" type="button" style="display:none"><i class="fas fa-rotate-right"></i> تغيير الصورة</button>
+            <div class="ok" id="ok" style="display:none">✅ الصورة جاهزة</div>
+            <button class="chg" id="chg" type="button" style="display:none">🔄 تغيير الصورة</button>
           </div>
-          <button class="cta" id="pick" type="button"><span class="lbl">صوّر أو اختار صورة</span></button>
+          <button class="cta" id="pick" type="button"><span class="em">📸</span> صوّر أو اختار صورة</button>
           <input type="file" id="file" accept="image/*" hidden>
-          <div class="alt"><i class="fas fa-images"></i> أو اختار من معرض الصور</div>
-          <div class="ainote"><i class="fas fa-wand-magic-sparkles"></i> تحليل الصورة بالذكاء الاصطناعي <span class="soon">قريبًا</span></div>
+          <div class="alt">🖼️ أو اختار من معرض الصور</div>
+          <div class="ainote">✨ تحليل الصورة بالذكاء الاصطناعي <span class="soon">قريبًا</span></div>
         </div>
       </div>
       <div>
         <div class="card">
           <div class="rhead"><b>نتيجة التحليل</b><span class="badge">Popeye Gym AI</span></div>
           <div class="dish">
-            <div class="thumb"><i class="fas fa-utensils" id="thumbIcon"></i></div>
+            <div class="thumb" id="thumb">🍽️</div>
             <div>
               <div class="dname" id="dname">لسه مفيش أكلة مختارة</div>
-              <div class="dmeta" id="portion">اختار من البحث تحت</div>
+              <div class="dmeta" id="portion">اختار من القائمة تحت</div>
             </div>
             <div class="kcal"><b id="kc">—</b><span>سعرة</span></div>
           </div>
@@ -143,31 +182,32 @@ body{margin:0;background:#fdf8f6}
             <span style="font-size:.76rem;color:#8b8b8b">جم</span>
             <span class="est" id="est">التقدير من الصورة: قريبًا</span>
           </div>
-          <div class="mrow"><span class="mname">بروتين</span><span class="bar"><i id="bp"></i></span><span class="mval" id="vp">—</span></div>
-          <div class="mrow"><span class="mname">كارب</span><span class="bar"><i id="bc"></i></span><span class="mval" id="vc">—</span></div>
-          <div class="mrow"><span class="mname">دهون</span><span class="bar"><i id="bf"></i></span><span class="mval" id="vf">—</span></div>
+          <div class="chips2" id="chips"></div>
+          <div class="mrow"><span class="mname">🥩 بروتين</span><span class="bar"><i id="bp"></i></span><span class="mval" id="vp">—</span></div>
+          <div class="mrow"><span class="mname">🍚 كارب</span><span class="bar"><i id="bc"></i></span><span class="mval" id="vc">—</span></div>
+          <div class="mrow"><span class="mname">🥑 دهون</span><span class="bar"><i id="bf"></i></span><span class="mval" id="vf">—</span></div>
           <div class="note">القيم من قاعدة بيانات سعرات الطعام في الموقع، مضروبة في الوزن</div>
         </div>
       </div>
     </div>
+
     <div class="card" style="margin-top:.95rem">
-      <h3><i class="fas fa-magnifying-glass"></i> أو دوّر على الأكلة</h3>
-      <div class="searchbox"><i class="fas fa-magnifying-glass"></i><input id="q" placeholder="اكتب اسم الأكلة…" autocomplete="off"></div>
+      <h3><span class="em">🔍</span> كل الأكلات</h3>
+      <div class="searchbox"><span class="em">🔍</span><input id="q" placeholder="اكتب اسم الأكلة…" autocomplete="off"></div>
+      <div class="cats" id="cats"></div>
+      <div class="listhead"><span id="lcount">—</span><span>الأسعار لكل ١٠٠ جم</span></div>
       <div class="flist" id="list"></div>
-      <div class="chips2" id="chips"></div>
     </div>
   </div>
 </div>
 <script>
-/* ====== بيانات سعرات الطعام (نفس قاعدة بيانات صفحة سعرات الطعام) — لكل 100 جرام ====== */
+/* ====== بيانات سعرات الطعام (كل الأكلات من صفحة سعرات الطعام) — لكل 100 جرام ====== */
 var FOOD_DB = [{"name": "صدر دجاج مشوي", "en": "Grilled Chicken Breast", "cat": "بروتينات", "calories": 165.0, "protein": 31.0, "carbs": 0.0, "fats": 3.6, "fiber": 0.0}, {"name": "صدر دجاج مسلوق", "en": "Boiled Chicken Breast", "cat": "بروتينات", "calories": 150.0, "protein": 29.0, "carbs": 0.0, "fats": 3.0, "fiber": 0.0}, {"name": "دجاج مقلي", "en": "Fried Chicken", "cat": "بروتينات", "calories": 260.0, "protein": 26.0, "carbs": 9.0, "fats": 14.0, "fiber": 0.3}, {"name": "دجاج كامل مشوي", "en": "Grilled Whole Chicken", "cat": "بروتينات", "calories": 215.0, "protein": 25.0, "carbs": 0.0, "fats": 12.0, "fiber": 0.0}, {"name": "فخذ دجاج بدون جلد", "en": "Chicken Thigh Skinless", "cat": "بروتينات", "calories": 177.0, "protein": 24.0, "carbs": 0.0, "fats": 9.0, "fiber": 0.0}, {"name": "صدر ديك رومي", "en": "Turkey Breast", "cat": "بروتينات", "calories": 135.0, "protein": 30.0, "carbs": 0.0, "fats": 1.0, "fiber": 0.0}, {"name": "كبدة دجاج", "en": "Chicken Liver", "cat": "بروتينات", "calories": 172.0, "protein": 24.5, "carbs": 1.0, "fats": 7.5, "fiber": 0.0}, {"name": "لحم بقري مفروم 80%", "en": "Ground Beef 80%", "cat": "بروتينات", "calories": 254.0, "protein": 26.0, "carbs": 0.0, "fats": 17.0, "fiber": 0.0}, {"name": "لحم مفروم 90%", "en": "Ground Beef 90%", "cat": "بروتينات", "calories": 176.0, "protein": 20.0, "carbs": 0.0, "fats": 10.0, "fiber": 0.0}, {"name": "لحم بقري مشوي", "en": "Grilled Beef", "cat": "بروتينات", "calories": 215.0, "protein": 26.0, "carbs": 0.0, "fats": 12.0, "fiber": 0.0}, {"name": "ريشة لحم (ريب آي)", "en": "Ribeye Steak", "cat": "بروتينات", "calories": 291.0, "protein": 24.0, "carbs": 0.0, "fats": 21.0, "fiber": 0.0}, {"name": "فيليه لحم (تندرلوين)", "en": "Tenderloin", "cat": "بروتينات", "calories": 212.0, "protein": 29.0, "carbs": 0.0, "fats": 10.0, "fiber": 0.0}, {"name": "لحم غنم", "en": "Lamb Meat", "cat": "بروتينات", "calories": 294.0, "protein": 25.0, "carbs": 0.0, "fats": 21.0, "fiber": 0.0}, {"name": "كفتة", "en": "Kofta", "cat": "بروتينات", "calories": 275.0, "protein": 20.0, "carbs": 8.0, "fats": 18.0, "fiber": 0.5}, {"name": "كبدة بقري", "en": "Beef Liver", "cat": "بروتينات", "calories": 135.0, "protein": 20.4, "carbs": 3.9, "fats": 3.6, "fiber": 0.0}, {"name": "سجق", "en": "Sausage", "cat": "بروتينات", "calories": 332.0, "protein": 14.0, "carbs": 2.7, "fats": 29.0, "fiber": 0.0}, {"name": "مرتديلا", "en": "Mortadella", "cat": "بروتينات", "calories": 311.0, "protein": 12.0, "carbs": 4.0, "fats": 27.0, "fiber": 0.0}, {"name": "سمك سلمون مشوي", "en": "Grilled Salmon", "cat": "بروتينات", "calories": 208.0, "protein": 28.0, "carbs": 0.0, "fats": 10.0, "fiber": 0.0}, {"name": "سمك بلطي مشوي", "en": "Grilled Tilapia", "cat": "بروتينات", "calories": 128.0, "protein": 26.2, "carbs": 0.0, "fats": 2.7, "fiber": 0.0}, {"name": "سمك هامور مشوي", "en": "Grilled Grouper", "cat": "بروتينات", "calories": 118.0, "protein": 23.0, "carbs": 0.0, "fats": 2.5, "fiber": 0.0}, {"name": "فيليه سمك", "en": "Fish Fillet", "cat": "بروتينات", "calories": 148.0, "protein": 25.0, "carbs": 5.0, "fats": 3.5, "fiber": 0.0}, {"name": "تونا بالماء", "en": "Tuna in Water", "cat": "بروتينات", "calories": 116.0, "protein": 25.5, "carbs": 0.0, "fats": 1.0, "fiber": 0.0}, {"name": "تونا بالزيت", "en": "Tuna in Oil", "cat": "بروتينات", "calories": 198.0, "protein": 22.0, "carbs": 0.0, "fats": 12.0, "fiber": 0.0}, {"name": "ماكريل معلب", "en": "Canned Mackerel", "cat": "بروتينات", "calories": 190.0, "protein": 19.0, "carbs": 0.0, "fats": 13.0, "fiber": 0.0}, {"name": "سردين معلب", "en": "Canned Sardines", "cat": "بروتينات", "calories": 208.0, "protein": 24.6, "carbs": 0.0, "fats": 11.5, "fiber": 0.0}, {"name": "روبيان مشوي", "en": "Grilled Shrimp", "cat": "بروتينات", "calories": 99.0, "protein": 21.0, "carbs": 0.2, "fats": 1.1, "fiber": 0.0}, {"name": "قريدس مقلي", "en": "Fried Shrimp", "cat": "بروتينات", "calories": 190.0, "protein": 18.0, "carbs": 8.0, "fats": 10.0, "fiber": 0.0}, {"name": "بيضة كاملة", "en": "Whole Egg", "cat": "بروتينات", "calories": 155.0, "protein": 12.6, "carbs": 1.1, "fats": 11.3, "fiber": 0.0}, {"name": "بياض البيض", "en": "Egg White", "cat": "بروتينات", "calories": 52.0, "protein": 11.0, "carbs": 0.7, "fats": 0.2, "fiber": 0.0}, {"name": "صفار البيض", "en": "Egg Yolk", "cat": "بروتينات", "calories": 322.0, "protein": 15.9, "carbs": 3.6, "fats": 26.5, "fiber": 0.0}, {"name": "بروتين واي (مسحوق)", "en": "Whey Protein Powder", "cat": "بروتينات", "calories": 120.0, "protein": 24.0, "carbs": 3.0, "fats": 2.0, "fiber": 0.0}, {"name": "كريتين", "en": "Creatine", "cat": "بروتينات", "calories": 0.0, "protein": 0.0, "carbs": 0.0, "fats": 0.0, "fiber": 0.0}, {"name": "لبن زبادي يوناني", "en": "Greek Yogurt", "cat": "ألبان", "calories": 97.0, "protein": 9.0, "carbs": 3.6, "fats": 5.0, "fiber": 0.0}, {"name": "زبادي كامل الدسم", "en": "Full Fat Yogurt", "cat": "ألبان", "calories": 61.0, "protein": 3.5, "carbs": 4.7, "fats": 3.3, "fiber": 0.0}, {"name": "زبادي قليل الدسم", "en": "Low Fat Yogurt", "cat": "ألبان", "calories": 56.0, "protein": 5.7, "carbs": 6.8, "fats": 0.6, "fiber": 0.0}, {"name": "حليب كامل الدسم", "en": "Whole Milk", "cat": "ألبان", "calories": 61.0, "protein": 3.2, "carbs": 4.8, "fats": 3.3, "fiber": 0.0}, {"name": "حليب خالي الدسم", "en": "Skim Milk", "cat": "ألبان", "calories": 34.0, "protein": 3.4, "carbs": 5.0, "fats": 0.1, "fiber": 0.0}, {"name": "حليب مكثف", "en": "Condensed Milk", "cat": "ألبان", "calories": 321.0, "protein": 7.9, "carbs": 54.0, "fats": 8.7, "fiber": 0.0}, {"name": "كريمة طبخ", "en": "Cooking Cream", "cat": "ألبان", "calories": 195.0, "protein": 2.8, "carbs": 3.2, "fats": 20.0, "fiber": 0.0}, {"name": "قشطة", "en": "Cream", "cat": "ألبان", "calories": 195.0, "protein": 2.1, "carbs": 3.7, "fats": 19.0, "fiber": 0.0}, {"name": "جبن قريش", "en": "Cottage Cheese", "cat": "ألبان", "calories": 98.0, "protein": 11.0, "carbs": 3.4, "fats": 4.3, "fiber": 0.0}, {"name": "جبن شيدر", "en": "Cheddar Cheese", "cat": "ألبان", "calories": 402.0, "protein": 25.0, "carbs": 1.3, "fats": 33.0, "fiber": 0.0}, {"name": "جبن موزاريلا", "en": "Mozzarella", "cat": "ألبان", "calories": 300.0, "protein": 22.2, "carbs": 2.2, "fats": 22.4, "fiber": 0.0}, {"name": "جبن رومي", "en": "Romy Cheese", "cat": "ألبان", "calories": 353.0, "protein": 21.2, "carbs": 3.5, "fats": 28.2, "fiber": 0.0}, {"name": "جبن فيتا", "en": "Feta Cheese", "cat": "ألبان", "calories": 75.0, "protein": 4.0, "carbs": 1.2, "fats": 6.0, "fiber": 0.0}, {"name": "جبن مثلثات", "en": "Triangle Cheese", "cat": "ألبان", "calories": 280.0, "protein": 16.0, "carbs": 4.0, "fats": 23.0, "fiber": 0.0}, {"name": "جبن قديمة", "en": "Aged Cheese", "cat": "ألبان", "calories": 435.0, "protein": 28.0, "carbs": 2.1, "fats": 36.0, "fiber": 0.0}, {"name": "جبن بيضاء", "en": "White Cheese", "cat": "ألبان", "calories": 265.0, "protein": 17.9, "carbs": 4.1, "fats": 20.1, "fiber": 0.0}, {"name": "جبن دمياطي", "en": "Damietta Cheese", "cat": "ألبان", "calories": 334.0, "protein": 25.0, "carbs": 2.3, "fats": 25.0, "fiber": 0.0}, {"name": "جبن كريمي", "en": "Cream Cheese", "cat": "ألبان", "calories": 342.0, "protein": 5.9, "carbs": 4.1, "fats": 34.2, "fiber": 0.0}, {"name": "أرز أبيض مسلوق", "en": "White Rice", "cat": "كربوهيدرات", "calories": 130.0, "protein": 2.7, "carbs": 28.2, "fats": 0.3, "fiber": 0.4}, {"name": "أرز بني مسلوق", "en": "Brown Rice", "cat": "كربوهيدرات", "calories": 112.0, "protein": 2.6, "carbs": 23.5, "fats": 0.9, "fiber": 1.8}, {"name": "مكرونة مسلوقة", "en": "Pasta Cooked", "cat": "كربوهيدرات", "calories": 131.0, "protein": 5.0, "carbs": 25.0, "fats": 1.1, "fiber": 1.8}, {"name": "مكرونة قمح كامل", "en": "Whole Wheat Pasta", "cat": "كربوهيدرات", "calories": 149.0, "protein": 6.3, "carbs": 28.7, "fats": 1.3, "fiber": 4.0}, {"name": "كينوا مسلوقة", "en": "Quinoa", "cat": "كربوهيدرات", "calories": 120.0, "protein": 4.4, "carbs": 21.3, "fats": 1.9, "fiber": 2.8}, {"name": "قمح مطبوخ", "en": "Cooked Wheat", "cat": "كربوهيدرات", "calories": 137.0, "protein": 4.7, "carbs": 28.4, "fats": 0.8, "fiber": 4.1}, {"name": "شعير مطبوخ", "en": "Cooked Barley", "cat": "كربوهيدرات", "calories": 123.0, "protein": 2.3, "carbs": 28.0, "fats": 0.4, "fiber": 3.8}, {"name": "عيش بلدي", "en": "Baladi Bread", "cat": "كربوهيدرات", "calories": 273.0, "protein": 9.0, "carbs": 56.0, "fats": 1.2, "fiber": 4.8}, {"name": "عيش فينو", "en": "Fino Bread", "cat": "كربوهيدرات", "calories": 265.0, "protein": 8.5, "carbs": 53.0, "fats": 2.1, "fiber": 3.2}, {"name": "عيش شامي (بيتا)", "en": "Pita Bread", "cat": "كربوهيدرات", "calories": 275.0, "protein": 9.1, "carbs": 55.7, "fats": 1.2, "fiber": 2.2}, {"name": "خبز أسمر", "en": "Whole Wheat Bread", "cat": "كربوهيدرات", "calories": 247.0, "protein": 13.0, "carbs": 41.0, "fats": 4.2, "fiber": 7.0}, {"name": "خبز تست أبيض", "en": "Toast Bread", "cat": "كربوهيدرات", "calories": 265.0, "protein": 9.0, "carbs": 49.0, "fats": 3.2, "fiber": 2.7}, {"name": "تورتيلا قمح", "en": "Wheat Tortilla", "cat": "كربوهيدرات", "calories": 218.0, "protein": 6.3, "carbs": 36.0, "fats": 5.8, "fiber": 2.2}, {"name": "كروسان", "en": "Croissant", "cat": "كربوهيدرات", "calories": 406.0, "protein": 8.2, "carbs": 45.8, "fats": 21.0, "fiber": 2.6}, {"name": "مافن", "en": "Muffin", "cat": "كربوهيدرات", "calories": 377.0, "protein": 7.0, "carbs": 51.0, "fats": 17.0, "fiber": 1.8}, {"name": "شوفان خام", "en": "Dry Oats", "cat": "كربوهيدرات", "calories": 389.0, "protein": 17.0, "carbs": 66.0, "fats": 7.0, "fiber": 10.6}, {"name": "شوفان مطبوخ بالماء", "en": "Cooked Oats", "cat": "كربوهيدرات", "calories": 71.0, "protein": 2.5, "carbs": 12.0, "fats": 1.5, "fiber": 1.7}, {"name": "كورن فليكس", "en": "Corn Flakes", "cat": "كربوهيدرات", "calories": 357.0, "protein": 7.5, "carbs": 84.0, "fats": 0.4, "fiber": 1.2}, {"name": "بسكويت محشي", "en": "Stuffed Biscuits", "cat": "كربوهيدرات", "calories": 485.0, "protein": 8.2, "carbs": 62.0, "fats": 23.0, "fiber": 2.8}, {"name": "بطاطس مسلوقة", "en": "Boiled Potato", "cat": "كربوهيدرات", "calories": 87.0, "protein": 1.9, "carbs": 20.0, "fats": 0.1, "fiber": 1.8}, {"name": "بطاطس مشوية", "en": "Baked Potato", "cat": "كربوهيدرات", "calories": 93.0, "protein": 2.5, "carbs": 21.0, "fats": 0.1, "fiber": 2.2}, {"name": "بطاطس مقلية", "en": "French Fries", "cat": "كربوهيدرات", "calories": 312.0, "protein": 3.4, "carbs": 41.0, "fats": 15.0, "fiber": 3.8}, {"name": "بطاطس شيبس", "en": "Potato Chips", "cat": "كربوهيدرات", "calories": 547.0, "protein": 6.5, "carbs": 53.0, "fats": 35.0, "fiber": 4.8}, {"name": "بطاطا حلوة مسلوقة", "en": "Sweet Potato", "cat": "كربوهيدرات", "calories": 86.0, "protein": 1.6, "carbs": 20.1, "fats": 0.1, "fiber": 3.0}, {"name": "عدس مسلوق", "en": "Cooked Lentils", "cat": "كربوهيدرات", "calories": 116.0, "protein": 9.0, "carbs": 20.0, "fats": 0.4, "fiber": 7.9}, {"name": "حمص مسلوق", "en": "Chickpeas", "cat": "كربوهيدرات", "calories": 164.0, "protein": 9.0, "carbs": 27.0, "fats": 2.6, "fiber": 7.6}, {"name": "فاصوليا مطبوخة", "en": "Cooked Beans", "cat": "كربوهيدرات", "calories": 127.0, "protein": 8.7, "carbs": 22.8, "fats": 0.5, "fiber": 9.2}, {"name": "فاصوليا سوداء", "en": "Black Beans", "cat": "كربوهيدرات", "calories": 132.0, "protein": 9.0, "carbs": 24.0, "fats": 0.5, "fiber": 8.7}, {"name": "بسلة مطبوخة", "en": "Cooked Peas", "cat": "كربوهيدرات", "calories": 84.0, "protein": 5.4, "carbs": 15.0, "fats": 0.2, "fiber": 5.1}, {"name": "ذرة مسلوقة", "en": "Boiled Corn", "cat": "كربوهيدرات", "calories": 96.0, "protein": 3.4, "carbs": 21.0, "fats": 1.5, "fiber": 2.4}, {"name": "بروكلي مسلوق", "en": "Broccoli", "cat": "خضروات", "calories": 35.0, "protein": 2.4, "carbs": 7.2, "fats": 0.4, "fiber": 3.3}, {"name": "سبانخ مطبوخة", "en": "Cooked Spinach", "cat": "خضروات", "calories": 23.0, "protein": 3.0, "carbs": 3.8, "fats": 0.3, "fiber": 2.4}, {"name": "زهرة القرنبيط", "en": "Cauliflower", "cat": "خضروات", "calories": 25.0, "protein": 1.9, "carbs": 5.0, "fats": 0.3, "fiber": 2.0}, {"name": "ملوخية", "en": "Molokhia", "cat": "خضروات", "calories": 58.0, "protein": 5.6, "carbs": 10.0, "fats": 0.8, "fiber": 4.2}, {"name": "بامية", "en": "Okra", "cat": "خضروات", "calories": 33.0, "protein": 1.9, "carbs": 7.5, "fats": 0.2, "fiber": 3.2}, {"name": "خيار", "en": "Cucumber", "cat": "خضروات", "calories": 15.0, "protein": 0.7, "carbs": 3.6, "fats": 0.1, "fiber": 0.5}, {"name": "طماطم", "en": "Tomato", "cat": "خضروات", "calories": 18.0, "protein": 0.9, "carbs": 3.9, "fats": 0.2, "fiber": 1.2}, {"name": "جزر", "en": "Carrot", "cat": "خضروات", "calories": 41.0, "protein": 0.9, "carbs": 9.6, "fats": 0.2, "fiber": 2.8}, {"name": "فلفل رومي", "en": "Bell Pepper", "cat": "خضروات", "calories": 31.0, "protein": 1.0, "carbs": 6.0, "fats": 0.3, "fiber": 2.1}, {"name": "كوسة مطبوخة", "en": "Cooked Zucchini", "cat": "خضروات", "calories": 17.0, "protein": 1.2, "carbs": 3.5, "fats": 0.4, "fiber": 1.2}, {"name": "باذنجان مشوي", "en": "Grilled Eggplant", "cat": "خضروات", "calories": 35.0, "protein": 0.8, "carbs": 8.7, "fats": 0.2, "fiber": 2.5}, {"name": "بصل", "en": "Onion", "cat": "خضروات", "calories": 40.0, "protein": 1.1, "carbs": 9.3, "fats": 0.1, "fiber": 1.7}, {"name": "ثوم", "en": "Garlic", "cat": "خضروات", "calories": 149.0, "protein": 6.4, "carbs": 33.0, "fats": 0.5, "fiber": 2.1}, {"name": "خس", "en": "Lettuce", "cat": "خضروات", "calories": 15.0, "protein": 1.4, "carbs": 2.9, "fats": 0.2, "fiber": 1.3}, {"name": "فطر مطبوخ", "en": "Cooked Mushroom", "cat": "خضروات", "calories": 28.0, "protein": 2.2, "carbs": 5.3, "fats": 0.5, "fiber": 2.3}, {"name": "ملفوف أبيض", "en": "White Cabbage", "cat": "خضروات", "calories": 25.0, "protein": 1.3, "carbs": 5.8, "fats": 0.1, "fiber": 2.5}, {"name": "موز", "en": "Banana", "cat": "فواكه", "calories": 89.0, "protein": 1.1, "carbs": 23.0, "fats": 0.3, "fiber": 2.6}, {"name": "تفاح", "en": "Apple", "cat": "فواكه", "calories": 52.0, "protein": 0.3, "carbs": 14.0, "fats": 0.2, "fiber": 2.4}, {"name": "برتقال", "en": "Orange", "cat": "فواكه", "calories": 47.0, "protein": 0.9, "carbs": 12.0, "fats": 0.1, "fiber": 2.4}, {"name": "فراولة", "en": "Strawberry", "cat": "فواكه", "calories": 32.0, "protein": 0.7, "carbs": 7.7, "fats": 0.3, "fiber": 2.0}, {"name": "تمر", "en": "Dates", "cat": "فواكه", "calories": 282.0, "protein": 2.5, "carbs": 75.0, "fats": 0.4, "fiber": 8.0}, {"name": "زبيب", "en": "Raisins", "cat": "فواكه", "calories": 299.0, "protein": 3.1, "carbs": 79.0, "fats": 0.5, "fiber": 3.7}, {"name": "مانجو", "en": "Mango", "cat": "فواكه", "calories": 60.0, "protein": 0.8, "carbs": 15.0, "fats": 0.4, "fiber": 1.6}, {"name": "أناناس", "en": "Pineapple", "cat": "فواكه", "calories": 50.0, "protein": 0.5, "carbs": 13.0, "fats": 0.1, "fiber": 1.4}, {"name": "عنب", "en": "Grapes", "cat": "فواكه", "calories": 69.0, "protein": 0.7, "carbs": 18.0, "fats": 0.2, "fiber": 0.9}, {"name": "بطيخ", "en": "Watermelon", "cat": "فواكه", "calories": 30.0, "protein": 0.6, "carbs": 7.6, "fats": 0.2, "fiber": 0.4}, {"name": "أفوكادو", "en": "Avocado", "cat": "فواكه", "calories": 160.0, "protein": 2.0, "carbs": 9.0, "fats": 15.0, "fiber": 7.0}, {"name": "كيوي", "en": "Kiwi", "cat": "فواكه", "calories": 61.0, "protein": 1.1, "carbs": 15.0, "fats": 0.5, "fiber": 3.0}, {"name": "توت أزرق", "en": "Blueberry", "cat": "فواكه", "calories": 57.0, "protein": 0.7, "carbs": 14.0, "fats": 0.3, "fiber": 2.4}, {"name": "زيت زيتون", "en": "Olive Oil", "cat": "دهون", "calories": 884.0, "protein": 0.0, "carbs": 0.0, "fats": 100.0, "fiber": 0.0}, {"name": "زيت دوار الشمس", "en": "Sunflower Oil", "cat": "دهون", "calories": 884.0, "protein": 0.0, "carbs": 0.0, "fats": 100.0, "fiber": 0.0}, {"name": "زيت جوز الهند", "en": "Coconut Oil", "cat": "دهون", "calories": 862.0, "protein": 0.0, "carbs": 0.0, "fats": 100.0, "fiber": 0.0}, {"name": "زبدة", "en": "Butter", "cat": "دهون", "calories": 717.0, "protein": 0.9, "carbs": 0.1, "fats": 81.0, "fiber": 0.0}, {"name": "سمن بلدي", "en": "Ghee", "cat": "دهون", "calories": 900.0, "protein": 0.3, "carbs": 0.0, "fats": 99.0, "fiber": 0.0}, {"name": "لوز", "en": "Almonds", "cat": "دهون", "calories": 579.0, "protein": 21.2, "carbs": 21.7, "fats": 49.9, "fiber": 12.5}, {"name": "جوز", "en": "Walnuts", "cat": "دهون", "calories": 654.0, "protein": 15.2, "carbs": 13.7, "fats": 65.2, "fiber": 6.7}, {"name": "فستق", "en": "Pistachios", "cat": "دهون", "calories": 562.0, "protein": 20.6, "carbs": 28.0, "fats": 45.4, "fiber": 10.3}, {"name": "فول سوداني", "en": "Peanuts", "cat": "دهون", "calories": 567.0, "protein": 25.8, "carbs": 16.1, "fats": 49.2, "fiber": 8.5}, {"name": "كاجو", "en": "Cashews", "cat": "دهون", "calories": 553.0, "protein": 18.0, "carbs": 30.0, "fats": 44.0, "fiber": 3.3}, {"name": "بيكان", "en": "Pecans", "cat": "دهون", "calories": 691.0, "protein": 9.0, "carbs": 14.0, "fats": 72.0, "fiber": 10.0}, {"name": "مكسرات مشكلة", "en": "Mixed Nuts", "cat": "دهون", "calories": 607.0, "protein": 14.5, "carbs": 21.4, "fats": 54.0, "fiber": 7.8}, {"name": "زبدة الفول السوداني", "en": "Peanut Butter", "cat": "دهون", "calories": 588.0, "protein": 25.0, "carbs": 20.0, "fats": 50.0, "fiber": 6.0}, {"name": "طحينة سمسم", "en": "Tahini", "cat": "دهون", "calories": 595.0, "protein": 17.0, "carbs": 21.0, "fats": 54.0, "fiber": 9.3}, {"name": "بذر شيا", "en": "Chia Seeds", "cat": "دهون", "calories": 486.0, "protein": 16.5, "carbs": 42.1, "fats": 30.7, "fiber": 34.4}, {"name": "بذر كتان", "en": "Flaxseeds", "cat": "دهون", "calories": 534.0, "protein": 18.3, "carbs": 28.9, "fats": 42.2, "fiber": 27.3}, {"name": "قهوة سوداء", "en": "Black Coffee", "cat": "مشروبات", "calories": 2.0, "protein": 0.3, "carbs": 0.0, "fats": 0.0, "fiber": 0.0}, {"name": "قهوة بالحليب", "en": "Coffee with Milk", "cat": "مشروبات", "calories": 45.0, "protein": 2.0, "carbs": 4.0, "fats": 2.0, "fiber": 0.0}, {"name": "شاي بدون سكر", "en": "Tea no sugar", "cat": "مشروبات", "calories": 2.0, "protein": 0.0, "carbs": 0.5, "fats": 0.0, "fiber": 0.0}, {"name": "شاي أخضر", "en": "Green Tea", "cat": "مشروبات", "calories": 1.0, "protein": 0.0, "carbs": 0.0, "fats": 0.0, "fiber": 0.0}, {"name": "عصير برتقال طازج", "en": "Fresh Orange Juice", "cat": "مشروبات", "calories": 45.0, "protein": 0.7, "carbs": 10.4, "fats": 0.2, "fiber": 0.2}, {"name": "حليب اللوز", "en": "Almond Milk", "cat": "مشروبات", "calories": 17.0, "protein": 0.6, "carbs": 0.6, "fats": 1.5, "fiber": 0.4}, {"name": "سموذي موز وحليب", "en": "Banana Milk Smoothie", "cat": "مشروبات", "calories": 95.0, "protein": 3.0, "carbs": 19.0, "fats": 1.5, "fiber": 1.0}, {"name": "فول مدمس", "en": "Fava Beans", "cat": "أكلات عربية", "calories": 187.0, "protein": 12.9, "carbs": 33.0, "fats": 0.7, "fiber": 9.9}, {"name": "طعمية (فلافل)", "en": "Falafel", "cat": "أكلات عربية", "calories": 333.0, "protein": 13.3, "carbs": 31.8, "fats": 17.8, "fiber": 4.9}, {"name": "كشري", "en": "Koshari", "cat": "أكلات عربية", "calories": 170.0, "protein": 5.8, "carbs": 32.0, "fats": 2.5, "fiber": 3.2}, {"name": "ملوخية بالفراخ", "en": "Molokhia with Chicken", "cat": "أكلات عربية", "calories": 142.0, "protein": 12.5, "carbs": 8.2, "fats": 7.3, "fiber": 2.1}, {"name": "مسقعة", "en": "Moussaka", "cat": "أكلات عربية", "calories": 145.0, "protein": 6.2, "carbs": 18.0, "fats": 6.8, "fiber": 4.1}, {"name": "مدفونة", "en": "Madfona", "cat": "أكلات عربية", "calories": 285.0, "protein": 15.8, "carbs": 35.0, "fats": 9.2, "fiber": 3.5}, {"name": "مجدرة", "en": "Mujaddara", "cat": "أكلات عربية", "calories": 150.0, "protein": 6.0, "carbs": 26.0, "fats": 3.0, "fiber": 5.0}, {"name": "حمص بطحينة", "en": "Hummus", "cat": "أكلات عربية", "calories": 166.0, "protein": 7.9, "carbs": 14.0, "fats": 9.6, "fiber": 6.0}, {"name": "فتوش", "en": "Fattoush", "cat": "أكلات عربية", "calories": 120.0, "protein": 3.0, "carbs": 18.0, "fats": 5.0, "fiber": 3.0}, {"name": "سلطة خضراء", "en": "Green Salad", "cat": "أكلات عربية", "calories": 20.0, "protein": 1.5, "carbs": 3.5, "fats": 0.3, "fiber": 2.0}, {"name": "كبة مقلية", "en": "Fried Kibbeh", "cat": "أكلات عربية", "calories": 260.0, "protein": 14.0, "carbs": 20.0, "fats": 14.0, "fiber": 1.5}, {"name": "حلاوة طحينية", "en": "Halva", "cat": "أكلات عربية", "calories": 469.0, "protein": 12.7, "carbs": 54.0, "fats": 25.0, "fiber": 3.9}, {"name": "شاورما دجاج (لفة)", "en": "Chicken Shawarma Wrap", "cat": "وجبات", "calories": 220.0, "protein": 20.0, "carbs": 18.0, "fats": 8.0, "fiber": 1.5}, {"name": "كباب مشوي", "en": "Grilled Kebab", "cat": "وجبات", "calories": 240.0, "protein": 22.0, "carbs": 4.0, "fats": 15.0, "fiber": 0.3}, {"name": "هامبرغر", "en": "Hamburger", "cat": "وجبات", "calories": 295.0, "protein": 17.0, "carbs": 24.0, "fats": 14.0, "fiber": 1.0}, {"name": "بيتزا مارغريتا (شريحة)", "en": "Margherita Pizza Slice", "cat": "وجبات", "calories": 266.0, "protein": 11.0, "carbs": 33.0, "fats": 10.0, "fiber": 2.3}, {"name": "برغر دجاج", "en": "Chicken Burger", "cat": "وجبات", "calories": 420.0, "protein": 30.0, "carbs": 36.0, "fats": 16.0, "fiber": 2.0}, {"name": "تمر مجدول", "en": "Medjool Date", "cat": "حلويات", "calories": 66.0, "protein": 0.4, "carbs": 18.0, "fats": 0.0, "fiber": 1.6}, {"name": "شوكولاتة داكنة 70%", "en": "Dark Chocolate 70%", "cat": "حلويات", "calories": 598.0, "protein": 7.8, "carbs": 46.0, "fats": 43.0, "fiber": 10.9}, {"name": "شوكولاتة بالحليب", "en": "Milk Chocolate", "cat": "حلويات", "calories": 535.0, "protein": 7.7, "carbs": 59.0, "fats": 30.0, "fiber": 3.4}, {"name": "آيس كريم", "en": "Ice Cream", "cat": "حلويات", "calories": 207.0, "protein": 3.5, "carbs": 24.0, "fats": 11.0, "fiber": 0.7}, {"name": "كعكة سادة", "en": "Plain Cake", "cat": "حلويات", "calories": 347.0, "protein": 4.8, "carbs": 52.0, "fats": 14.0, "fiber": 0.9}, {"name": "بسبوسة", "en": "Basbousa", "cat": "حلويات", "calories": 380.0, "protein": 6.0, "carbs": 60.0, "fats": 14.0, "fiber": 1.2}, {"name": "كنافة", "en": "Kunafa", "cat": "حلويات", "calories": 420.0, "protein": 9.0, "carbs": 55.0, "fats": 19.0, "fiber": 1.0}, {"name": "أم علي", "en": "Om Ali", "cat": "حلويات", "calories": 430.0, "protein": 8.0, "carbs": 52.0, "fats": 22.0, "fiber": 1.5}, {"name": "عسل", "en": "Honey", "cat": "حلويات", "calories": 304.0, "protein": 0.3, "carbs": 82.0, "fats": 0.0, "fiber": 0.2}, {"name": "مربى فراولة", "en": "Strawberry Jam", "cat": "حلويات", "calories": 278.0, "protein": 0.4, "carbs": 69.0, "fats": 0.1, "fiber": 1.1}, {"name": "بسكويت شوكولاتة", "en": "Chocolate Biscuit", "cat": "حلويات", "calories": 55.0, "protein": 0.8, "carbs": 7.0, "fats": 2.7, "fiber": 0.4}];
-var POPULAR = [134, 0, 50, 132, 96];
 
 /* ====== حالة تحليل الصورة بالذكاء الاصطناعي ======
    التحليل لسه مش متفعّل: مفيش مزود ولا مفتاح ولا أي استدعاء مدفوع في الصفحة.
    لما يتقرر المزود: يتحط سيرفر وسيط بيحفظ المفتاح، وبعدها خلي AI_ENABLED = true
-   وحط رابط السيرفر في AI_ENDPOINT. المتوقع رجوع JSON بالشكل: {dish:"اسم الأكلة", grams:320}
-   وبعدها الوزن التقديري يتحط لوحده في الخانة والنتيجة تتحدث. */
+   وحط رابط السيرفر في AI_ENDPOINT. المتوقع رجوع JSON بالشكل: {dish:"اسم الأكلة", grams:320} */
 var AI_ENABLED = false;
 var AI_ENDPOINT = '';
 async function analyzePhoto(file){
@@ -180,124 +220,129 @@ async function analyzePhoto(file){
   } catch (e) { return null; }
 }
 
-var AR = '٠١٢٣٤٥٦٧٨٩';
-function ar(n){ return String(n).replace(/[0-9]/g, function(d){ return AR[d]; }); }
+var CAT_EMOJI = {
+  'بروتينات':'🥩','كربوهيدرات':'🍚','ألبان':'🥛','خضروات':'🥬','دهون':'🥑','فواكه':'🍎',
+  'أكلات عربية':'🍲','حلويات':'🍰','مشروبات':'🥤','وجبات':'🍔'
+};
+var AR='٠١٢٣٤٥٦٧٨٩';
+function ar(n){ return String(n).replace(/[0-9]/g,function(d){ return AR[d]; }); }
 function norm(s){
   return String(s).toLowerCase()
     .replace(/[\u064B-\u0652\u0670]/g,'')
     .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
     .replace(/\s+/g,' ').trim();
 }
-var sel = null, weight = 100, hasPhoto = false;
-
 function el(id){ return document.getElementById(id); }
+var sel=null, weight=100, cat='', PORTIONS=[100,200,320,400];
+
+function renderCats(){
+  var cats=[];
+  FOOD_DB.forEach(function(f){ if(cats.indexOf(f.cat)<0) cats.push(f.cat); });
+  el('cats').innerHTML = '<button type="button" class="cat' + (cat===''?' on':'') + '" data-c="">🍽️ كل الأكلات</button>'
+    + cats.map(function(c){
+        var n = FOOD_DB.filter(function(f){ return f.cat===c; }).length;
+        return '<button type="button" class="cat' + (cat===c?' on':'') + '" data-c="' + c + '">'
+          + (CAT_EMOJI[c]||'🍽️') + ' ' + c + '</button>';
+      }).join('');
+}
 
 function renderList(){
   var q = norm(el('q').value);
-  var list = el('list');
-  var items;
-  if (!q) {
-    items = POPULAR.map(function(i){ return FOOD_DB[i]; });
-  } else {
-    items = FOOD_DB.filter(function(f){
-      return norm(f.name).indexOf(q) > -1 || norm(f.en||'').indexOf(q) > -1 || norm(f.cat||'').indexOf(q) > -1;
-    }).slice(0, 12);
-  }
-  if (!items.length) { list.innerHTML = '<div class="fempty">مفيش أكلة بالاسم ده — جرّب اسم تاني</div>'; return; }
-  list.innerHTML = items.map(function(f){
-    var idx = FOOD_DB.indexOf(f);
-    return '<button type="button" class="frow' + (sel === idx ? ' sel' : '') + '" data-i="' + idx + '">'
+  var items = FOOD_DB.filter(function(f){
+    if (cat && f.cat !== cat) return false;
+    if (!q) return true;
+    return norm(f.name).indexOf(q) > -1 || norm(f.en||'').indexOf(q) > -1 || norm(f.cat||'').indexOf(q) > -1;
+  });
+  el('lcount').textContent = ar(items.length) + ' أكلة';
+  if (!items.length) { el('list').innerHTML = '<div class="fempty">مفيش أكلة بالاسم ده — جرّب اسم تاني</div>'; return; }
+  el('list').innerHTML = items.map(function(f){
+    var i = FOOD_DB.indexOf(f);
+    return '<button type="button" class="frow' + (sel===i?' sel':'') + '" data-i="' + i + '">'
+      + '<span class="fe">' + (CAT_EMOJI[f.cat]||'🍽️') + '</span>'
       + '<span class="nm">' + f.name + '</span>'
-      + '<span class="k">' + ar(Math.round(f.calories)) + ' سعرة / ١٠٠ جم</span></button>';
+      + '<span class="k">' + ar(Math.round(f.calories)) + ' سعرة</span></button>';
   }).join('');
 }
 
 function calc(){
   if (sel === null) {
-    el('kc').textContent = '—'; el('vp').textContent = '—'; el('vc').textContent = '—'; el('vf').textContent = '—';
-    el('bp').style.width = '0'; el('bc').style.width = '0'; el('bf').style.width = '0';
+    ['kc','vp','vc','vf'].forEach(function(id){ el(id).textContent='—'; });
+    ['bp','bc','bf'].forEach(function(id){ el(id).style.width='0'; });
     return;
   }
-  var f = FOOD_DB[sel], k = weight / 100;
-  el('kc').textContent = ar(Math.round(f.calories * k));
+  var f = FOOD_DB[sel], k = weight/100;
+  el('kc').textContent = ar(Math.round(f.calories*k));
   el('portion').textContent = ar(weight) + ' جم';
-  el('vp').textContent = ar((f.protein * k).toFixed(1)) + ' جم';
-  el('vc').textContent = ar((f.carbs * k).toFixed(1)) + ' جم';
-  el('vf').textContent = ar((f.fats * k).toFixed(1)) + ' جم';
-  el('bp').style.width = Math.min(100, (f.protein * k) / 30 * 100) + '%';
-  el('bc').style.width = Math.min(100, (f.carbs * k) / 130 * 100) + '%';
-  el('bf').style.width = Math.min(100, (f.fats * k) / 30 * 100) + '%';
+  el('vp').textContent = ar((f.protein*k).toFixed(1)) + ' جم';
+  el('vc').textContent = ar((f.carbs*k).toFixed(1)) + ' جم';
+  el('vf').textContent = ar((f.fats*k).toFixed(1)) + ' جم';
+  el('bp').style.width = Math.min(100,(f.protein*k)/30*100) + '%';
+  el('bc').style.width = Math.min(100,(f.carbs*k)/130*100) + '%';
+  el('bf').style.width = Math.min(100,(f.fats*k)/30*100) + '%';
 }
 
 function selectFood(i){
   sel = i;
   var f = FOOD_DB[i];
   el('dname').textContent = f.name;
-  el('thumbIcon').className = 'fas ' + (f.cat === 'مشروبات' ? 'fa-glass-water' : f.cat === 'حلويات' ? 'fa-cookie-bite'
-    : f.cat === 'فواكه' ? 'fa-apple-whole' : f.cat === 'خضروات' ? 'fa-carrot' : 'fa-utensils');
+  el('thumb').textContent = CAT_EMOJI[f.cat] || '🍽️';
   renderList(); calc();
 }
 
 function setWeight(v){
-  weight = Math.max(1, Math.round(v || 0));
+  weight = Math.max(1, Math.round(v||0));
   el('w').value = weight;
   Array.prototype.forEach.call(document.querySelectorAll('.pchip'), function(c){
-    c.classList.toggle('on', Number(c.dataset.g) === weight);
+    c.classList.toggle('on', Number(c.dataset.g)===weight);
   });
   calc();
 }
 
+el('chips').innerHTML = PORTIONS.map(function(g){
+  return '<button type="button" class="pchip" data-g="' + g + '">🍽️ ' + (g===400?'طبق كبير ٤٠٠ جم':ar(g)+' جم') + '</button>';
+}).join('');
+el('chips').addEventListener('click', function(e){
+  var b=e.target.closest('.pchip'); if(!b) return; setWeight(Number(b.dataset.g));
+});
+el('cats').addEventListener('click', function(e){
+  var b=e.target.closest('.cat'); if(!b) return;
+  cat=b.dataset.c; renderCats(); renderList();
+});
 el('q').addEventListener('input', renderList);
 el('list').addEventListener('click', function(e){
-  var b = e.target.closest('.frow'); if (!b) return;
-  selectFood(Number(b.dataset.i));
+  var b=e.target.closest('.frow'); if(!b) return; selectFood(Number(b.dataset.i));
 });
 el('w').addEventListener('input', function(){
-  weight = Math.max(1, Math.round(parseFloat(this.value) || 0));
+  weight=Math.max(1,Math.round(parseFloat(this.value)||0));
   Array.prototype.forEach.call(document.querySelectorAll('.pchip'), function(c){
-    c.classList.toggle('on', Number(c.dataset.g) === weight);
+    c.classList.toggle('on', Number(c.dataset.g)===weight);
   });
   calc();
 });
 
-var PORTIONS = [100, 200, 320, 400];
-el('chips').innerHTML = PORTIONS.map(function(g){
-  return '<button type="button" class="pchip" data-g="' + g + '">' + (g === 400 ? 'طبق كبير ٤٠٠ جم' : ar(g) + ' جم') + '</button>';
-}).join('');
-el('chips').addEventListener('click', function(e){
-  var b = e.target.closest('.pchip'); if (!b) return;
-  setWeight(Number(b.dataset.g));
-});
-
-/* ====== الصورة: المعاينة جوه الإطار ====== */
 function showPhoto(file){
-  if (!file) return;
-  var url = URL.createObjectURL(file);
-  var img = el('shot');
-  img.src = url; img.style.display = 'block';
-  el('ph').style.display = 'none';
-  el('ov').style.display = 'block';
-  el('ok').style.display = 'flex';
-  el('chg').style.display = 'flex';
-  hasPhoto = true;
-  if (sel === null) el('dname').textContent = 'اختار الأكلة اللي في الصورة من البحث';
+  if(!file) return;
+  var img=el('shot');
+  img.src=URL.createObjectURL(file); img.style.display='block';
+  el('ph').style.display='none'; el('ov').style.display='block';
+  el('ok').style.display='flex'; el('chg').style.display='flex';
+  if (sel===null) el('dname').textContent='اختار الأكلة اللي في الصورة من القائمة';
   analyzePhoto(file).then(function(res){
     if (res && res.dish) {
-      var i = FOOD_DB.findIndex(function(f){ return norm(f.name) === norm(res.dish); });
-      if (i > -1) selectFood(i);
+      var i=FOOD_DB.findIndex(function(f){ return norm(f.name)===norm(res.dish); });
+      if (i>-1) selectFood(i);
       if (res.grams) setWeight(res.grams);
-      el('est').textContent = 'التقدير من الصورة: ' + ar(Math.round(res.grams || 0)) + ' جم';
+      el('est').textContent='التقدير من الصورة: '+ar(Math.round(res.grams||0))+' جم';
     } else {
-      el('est').textContent = 'التقدير من الصورة: قريبًا';
+      el('est').textContent='التقدير من الصورة: قريبًا';
     }
   });
 }
 el('pick').addEventListener('click', function(){ el('file').click(); });
 el('chg').addEventListener('click', function(){ el('file').click(); });
-el('file').addEventListener('change', function(){ if (this.files && this.files[0]) showPhoto(this.files[0]); });
+el('file').addEventListener('change', function(){ if(this.files && this.files[0]) showPhoto(this.files[0]); });
 
-setWeight(100);
-renderList();
+renderCats(); renderList(); setWeight(100);
 </script>
 </body>
 </html>

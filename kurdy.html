@@ -97,8 +97,6 @@
             width: 160px;
             height: 160px;
             object-fit: contain;
-            filter: drop-shadow(0 0 15px rgba(220, 20, 60, 0.2));
-            animation: pulse 3s infinite ease-in-out;
             border-radius: 20px;
         }
 
@@ -129,6 +127,32 @@
         .branch-badge i {
             font-size: 1.1rem;
             color: var(--primary-red);
+        }
+
+
+        /* ===== زر الرجوع + خريطة الفرع ===== */
+        .branch-back-wrap { display: flex; justify-content: flex-start; padding: 4px 0 0; }
+        .branch-back { width: 44px; height: 44px; border-radius: 15px; border: 1px solid #f2dfe3; background: #fff;
+            display: flex; align-items: center; justify-content: center; color: #3a3a3a;
+            box-shadow: 0 10px 22px rgba(0,0,0,.07); text-decoration: none; font-size: 1.05rem; font-weight: 700; }
+        .branch-back:hover { background: #fff6f7; }
+        .bmap-card { max-width: 700px; margin: 16px auto 24px; background: #fff; border: 1px solid #f3d9dd;
+            border-radius: 26px; padding: 10px; box-shadow: 0 22px 45px rgba(220,20,60,.12); box-sizing: border-box; }
+        .bmap-frame { position: relative; border-radius: 20px; overflow: hidden; height: 250px; background: #f3eeee; }
+        .bmap-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+        .bmap-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 6px 4px; }
+        .bmap-addr { font-size: .82rem; color: #6f6a6a; display: flex; align-items: center; gap: 6px; }
+        .bmap-addr i { color: #c8102e; }
+        .bmap-actions { margin-inline-start: auto; display: flex; gap: 8px; }
+        .bmap-btn { background: linear-gradient(135deg,#ef4358,#b3122b); color: #fff; text-decoration: none;
+            font-weight: 800; font-size: .82rem; padding: .52rem .95rem; border-radius: 999px;
+            box-shadow: 0 14px 26px -12px rgba(200,16,46,.6); }
+        .bmap-btn2 { border: 1px solid #f0dfe2; color: #6f6a6a; text-decoration: none; font-weight: 700;
+            font-size: .82rem; padding: .52rem .9rem; border-radius: 999px; background: #fff; }
+        @media (max-width: 700px) {
+            .bmap-frame { height: 210px; }
+            .bmap-actions { margin: 0; width: 100%; }
+            .bmap-btn, .bmap-btn2 { flex: 1; text-align: center; }
         }
 
         @keyframes slideIn {
@@ -441,28 +465,17 @@
 
     <div class="container">
         <header>
+            <div class="branch-back-wrap">
+                <a class="branch-back" href="index.html" aria-label="رجوع">→</a>
+            </div>
             <div class="logo-container">
                 <img src="images/logo.png" alt="Popeye Gym Logo" class="logo">
             </div>
             <div style="margin: 20px auto; max-width: 700px; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(220,20,60,0.12); border: 2px solid rgba(220,20,60,0.1);">
                 <img data-gym-decor src="images/t.jpg" alt="فرع الكردي" style="width: 100%; height: auto; display: block;">
             </div>
-            <div class="branch-badge">
-                <i class="fas fa-map-marker-alt"></i>
-                فرع الكردي
-            </div>
             <h1 class="main-title">أسعار الاشتراكات ومواعيد التدريب</h1>
 
-            <div class="header-nav" style="display: flex; flex-direction: column; align-items: center; gap: 15px; margin-top: 25px;">
-                <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;">
-                    <a href="kurdy.html" style="background: var(--primary-red); color: #ffffff; text-decoration: none; font-weight: 700; font-size: 1rem; padding: 8px 15px; border-radius: 50px; transition: all 0.3s ease;">فرع الكردي</a>
-                    <a href="elgmalia.html" style="background: rgba(220, 20, 60, 0.1); color: var(--primary-red); text-decoration: none; font-weight: 700; font-size: 1rem; padding: 8px 15px; border-radius: 50px; transition: all 0.3s ease; border: 1px solid var(--primary-red);">فرع الجمالية</a>
-                    <a href="kash.html" style="background: rgba(220, 20, 60, 0.1); color: var(--primary-red); text-decoration: none; font-weight: 700; font-size: 1rem; padding: 8px 15px; border-radius: 50px; transition: all 0.3s ease; border: 1px solid var(--primary-red);">تجديد الاشتراك</a>
-                </div>
-                <div style="display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;">
-                    <a href="food.html" style="background: rgba(220, 20, 60, 0.1); color: var(--primary-red); text-decoration: none; font-weight: 700; font-size: 1rem; padding: 8px 15px; border-radius: 50px; transition: all 0.3s ease; border: 1px solid var(--primary-red);">سعرات الطعام</a>
-                </div>
-            </div>
         </header>
 
         <section class="section">

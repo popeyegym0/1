@@ -98,8 +98,6 @@
             width: 160px;
             height: 160px;
             object-fit: contain;
-            filter: drop-shadow(0 0 15px rgba(220, 20, 60, 0.2));
-            animation: pulse 3s infinite ease-in-out;
             border-radius: 20px;
             position: relative;
             z-index: 2;
@@ -132,6 +130,32 @@
         .branch-badge i {
             font-size: 1.1rem;
             color: var(--primary-red);
+        }
+
+
+        /* ===== زر الرجوع + خريطة الفرع ===== */
+        .branch-back-wrap { display: flex; justify-content: flex-start; padding: 4px 0 0; }
+        .branch-back { width: 44px; height: 44px; border-radius: 15px; border: 1px solid #f2dfe3; background: #fff;
+            display: flex; align-items: center; justify-content: center; color: #3a3a3a;
+            box-shadow: 0 10px 22px rgba(0,0,0,.07); text-decoration: none; font-size: 1.05rem; font-weight: 700; }
+        .branch-back:hover { background: #fff6f7; }
+        .bmap-card { max-width: 700px; margin: 16px auto 24px; background: #fff; border: 1px solid #f3d9dd;
+            border-radius: 26px; padding: 10px; box-shadow: 0 22px 45px rgba(220,20,60,.12); box-sizing: border-box; }
+        .bmap-frame { position: relative; border-radius: 20px; overflow: hidden; height: 250px; background: #f3eeee; }
+        .bmap-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+        .bmap-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 6px 4px; }
+        .bmap-addr { font-size: .82rem; color: #6f6a6a; display: flex; align-items: center; gap: 6px; }
+        .bmap-addr i { color: #c8102e; }
+        .bmap-actions { margin-inline-start: auto; display: flex; gap: 8px; }
+        .bmap-btn { background: linear-gradient(135deg,#ef4358,#b3122b); color: #fff; text-decoration: none;
+            font-weight: 800; font-size: .82rem; padding: .52rem .95rem; border-radius: 999px;
+            box-shadow: 0 14px 26px -12px rgba(200,16,46,.6); }
+        .bmap-btn2 { border: 1px solid #f0dfe2; color: #6f6a6a; text-decoration: none; font-weight: 700;
+            font-size: .82rem; padding: .52rem .9rem; border-radius: 999px; background: #fff; }
+        @media (max-width: 700px) {
+            .bmap-frame { height: 210px; }
+            .bmap-actions { margin: 0; width: 100%; }
+            .bmap-btn, .bmap-btn2 { flex: 1; text-align: center; }
         }
 
         @keyframes slideIn {
@@ -444,28 +468,27 @@
 
     <div class="container">
         <header>
+            <div class="branch-back-wrap">
+                <a class="branch-back" href="index.html" aria-label="رجوع">→</a>
+            </div>
             <div class="logo-container">
                 <img src="images/logo.png" alt="Popeye Gym Logo" class="logo">
             </div>
-            <div style="margin: 20px auto; max-width: 700px; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(220,20,60,0.12); border: 2px solid rgba(220,20,60,0.1);">
-                <img data-gym-decor src="images/t.jpg" alt="فرع الجمالية" style="width: 100%; height: auto; display: block;">
-            </div>
-            <div class="branch-badge">
-                <i class="fas fa-map-marker-alt"></i>
-                فرع الجمالية
+            <div class="bmap-card">
+                <div class="bmap-frame">
+                    <iframe title="خريطة فرع الجمالية" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                        src="https://maps.google.com/maps?q=%D8%A8%D8%A7%D8%A8%D8%A7%D9%8A%20%D8%AC%D9%8A%D9%85%20Popeye%20Gym%D8%8C%20%D9%85%D9%88%D9%82%D9%81%20%D8%A7%D9%84%D9%85%D9%86%D8%B5%D9%88%D8%B1%D8%A9%D8%8C%20%D8%AE%D9%84%D9%81%20%D9%85%D8%B7%D8%B9%D9%85%20%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%AD%D8%A7%D8%B1%D8%A9%D8%8C%20%D8%A7%D9%84%D9%85%D9%86%D8%B5%D9%88%D8%B1%D8%A9%20-%20%D8%A7%D9%84%D9%85%D9%86%D8%B2%D9%84%D9%87%D8%8C%20%D8%A7%D9%84%D8%A8%D8%B5%D8%B1%D8%A7%D8%B7%D8%8C%20%D9%85%D8%B1%D9%83%D8%B2%20%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D9%84%D9%8A%D8%A9%D8%8C%20%D9%85%D8%AD%D8%A7%D9%81%D8%B8%D8%A9%20%D8%A7%D9%84%D8%AF%D9%82%D9%87%D9%84%D9%8A%D8%A9%2035711&ftid=0x14f9c5065e8d2bbb:0x84e8d2f7823fa426&z=16&hl=ar&output=embed"></iframe>
+                </div>
+                <div class="bmap-info">
+                    <div class="bmap-addr"><i class="fas fa-location-arrow"></i>خلف مطعم شيخ الحارة — الجمالية، الدقهلية</div>
+                    <div class="bmap-actions">
+                        <a class="bmap-btn" href="https://maps.app.goo.gl/NKZj1KynGYWic8fm8?g_st=ipc" target="_blank" rel="noopener">افتح في الخرائط</a>
+                        <a class="bmap-btn2" href="https://www.google.com/maps/dir/?api=1&destination=%D8%A8%D8%A7%D8%A8%D8%A7%D9%8A%20%D8%AC%D9%8A%D9%85%20Popeye%20Gym%D8%8C%20%D8%A7%D9%84%D8%AC%D9%85%D8%A7%D9%84%D9%8A%D8%A9%D8%8C%20%D8%A7%D9%84%D8%AF%D9%82%D9%87%D9%84%D9%8A%D8%A9" target="_blank" rel="noopener">الاتجاهات</a>
+                    </div>
+                </div>
             </div>
             <h1 class="main-title">أسعار الاشتراكات ومواعيد التدريب</h1>
 
-            <div style="text-align: center; margin-bottom: 20px;">
-                <a href="index.html" class="contact-item" style="margin-left: 10px;">
-                    <i class="fas fa-home"></i>
-                    <span>الرئيسية</span>
-                </a>
-                <a href="kash.html" class="contact-item" style="background: linear-gradient(135deg, #DC143C, #8B0000); color: white; border: none;">
-                    <i class="fas fa-wallet" style="color: white;"></i>
-                    <span>دفع وتجديد الاشتراك أونلاين</span>
-                </a>
-            </div>
         </header>
 
         <section class="section">

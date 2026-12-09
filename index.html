@@ -5712,7 +5712,50 @@
                 gap: .4rem !important; padding: 0 .5rem !important; }
             .header-bottom .nav-row .direct-nav-btn { padding: .42rem .5rem !important; font-size: .78rem !important;
                 justify-content: center !important; width: 100% !important; box-sizing: border-box !important; }
-            .header-bottom .nav-row .direct-nav-btn.nav-ai { grid-column: 1 / -1 !important; }
+        }
+        /* ===== زر «حساب السعرات الذكي»: لمعة وسباركل يدل إنه جديد ===== */
+        .header-bottom .nav-row .direct-nav-btn.nav-ai { position: relative !important; overflow: hidden !important; }
+        .header-bottom .nav-row .direct-nav-btn.nav-ai::after {
+            content: '' !important; display: block !important;
+            position: absolute; top: -12%; left: -75%; width: 55%; height: 124%;
+            background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0));
+            transform: skewX(-18deg);
+            animation: navaiShine 3.6s ease-in-out infinite !important; pointer-events: none;
+        }
+        @keyframes navaiShine { 0% { left: -75%; } 42% { left: 135%; } 100% { left: 135%; } }
+        .header-bottom .nav-row .direct-nav-btn.nav-ai .new-spark {
+            display: inline-block; font-size: .72rem; line-height: 1; color: #ffe6a3;
+            animation: navaiSpark 1.9s ease-in-out infinite;
+        }
+        @keyframes navaiSpark {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: .8; }
+            50% { transform: scale(1.45) rotate(18deg); opacity: 1; }
+        }
+        /* ===== تلج وصقيع حوالين اللوجو ===== */
+        .logo.logo-ice { position: relative; isolation: isolate; }
+        .logo.logo-ice::before {
+            content: ''; position: absolute; inset: -20px -20px -12px; border-radius: 50%;
+            background: radial-gradient(ellipse at 50% 28%, rgba(222,241,255,.8) 0%, rgba(222,241,255,.4) 46%, rgba(222,241,255,0) 74%);
+            filter: blur(7px); pointer-events: none; z-index: 0;
+        }
+        .logo.logo-ice::after {
+            content: ''; position: absolute; top: -12px; left: 6%; right: 6%; height: 34%;
+            background: radial-gradient(ellipse at 50% 0%, #ffffff 0%, #f3fbff 50%, rgba(243,251,255,0) 78%);
+            border-radius: 50% 50% 44% 44% / 100% 100% 62% 62%;
+            filter: blur(1.4px); pointer-events: none; z-index: 3;
+            box-shadow: 0 8px 20px rgba(176,219,255,.55);
+        }
+        .logo-ice img { position: relative; z-index: 1; }
+        .logo-ice .ice-drip {
+            position: absolute; left: 11%; right: 11%; top: 24%; height: 17px; z-index: 2; pointer-events: none;
+            background: linear-gradient(180deg, #ffffff 0%, #e9f7ff 46%, rgba(233,247,255,0) 100%);
+            -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 10px, #000 10px 12px, transparent 12px 22px);
+            mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 10px, #000 10px 12px, transparent 12px 22px);
+            opacity: .95;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .header-bottom .nav-row .direct-nav-btn.nav-ai::after,
+            .header-bottom .nav-row .direct-nav-btn.nav-ai .new-spark { animation: none !important; }
         }
 </style>
 
@@ -5731,7 +5774,8 @@
             <!-- Header Top Section -->
             <div class="header-top">
                 <div class="logo-section">
-                    <div class="logo">
+                    <div class="logo logo-ice">
+                        <span class="ice-drip" aria-hidden="true"></span>
                         <a href="#" onclick="location.reload()">
                             <img src="images/logo.png" alt="Popeye Gym Logo" />
                         </a>
@@ -5754,10 +5798,6 @@
                 <div class="header-bottom-container">
                     <!-- Row 1: Subscription -->
                     <div class="nav-row">
-                        <a href="smart-calories.html" class="direct-nav-btn nav-ai">
-                            <i class="fas fa-wand-magic-sparkles"></i>
-                            <span>حساب السعرات الذكي</span>
-                        </a>
                         
                         <a href="kash.html" class="direct-nav-btn inbody-btn">
                             <i class="fas fa-wallet"></i>
@@ -5771,9 +5811,10 @@
                             <i class="fas fa-calculator"></i>
                             <span>حساب السعرات</span>
                         </div>
-                        <a href="food.html" class="direct-nav-btn inbody-btn">
-                            <i class="fas fa-utensils"></i>
-                            <span>سعرات الطعام</span>
+                        <a href="smart-calories.html" class="direct-nav-btn nav-ai">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                            <span>حساب السعرات الذكي</span>
+                                                    <span class="new-spark">✦</span>
                         </a>
                         <a href="inbody.html" class="direct-nav-btn inbody-btn">
                             <i class="fas fa-dna"></i>
@@ -11451,7 +11492,6 @@
                             <a href="kurdy.html" class="fg-link"><i class="fas fa-chevron-left"></i> فرع الكردي</a>
                             <a href="elgmalia.html" class="fg-link"><i class="fas fa-chevron-left"></i> فرع الجمالية</a>
                             <a href="kash.html" class="fg-link"><i class="fas fa-chevron-left"></i> منتجات كاش</a>
-                            <a href="food.html" class="fg-link"><i class="fas fa-chevron-left"></i> سعرات الطعام</a>
                             <a href="inbody.html" class="fg-link"><i class="fas fa-chevron-left"></i> InBody تحليل</a>
                             <div class="fg-link" onclick="showUltraCaloriesCalculator()" style="cursor:pointer"><i class="fas fa-chevron-left"></i> حاسبة السعرات</div>
                         </div>
