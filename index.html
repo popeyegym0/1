@@ -5688,6 +5688,11 @@
             .filter-container { margin-top: 1.8rem; }
         }
     
+        /* ===== لما مفيش منتجات: مساحة فاضية فيها «لا تتوفر الآن» والفوتر ينزل تحت ===== */
+        html.store-empty body { min-height: 100vh; display: flex; flex-direction: column; }
+        html.store-empty main.products-section { flex: 1 0 auto; display: flex; align-items: center; justify-content: center;
+            align-self: stretch; width: 100%; margin-left: 0; margin-right: 0; min-height: 46vh; }
+        html.store-empty .store-empty { text-align: center; color: #8f8f8f; font-size: 1rem; padding: 2rem 1rem; }
         /* ===== هيدر أقصر: اللوجو والبحث في سطر واحد، والأربع أزرار في سطر واحد ===== */
         header.header { padding-bottom: 0 !important; }
         .header-top { padding: .35rem 1rem .25rem !important; align-items: center; }
@@ -6038,19 +6043,18 @@
             function renderProducts() {
                 const grid = document.getElementById('products-grid');
 
-                const storeSection = document.querySelector('main.products-section');
                 if (products.length === 0) {
-                    grid.innerHTML = '';
-                    grid.style.display = 'none';
+                    document.documentElement.classList.add('store-empty');
                     const fc = document.querySelector('.filter-container');
-                    if (fc) fc.style.display = 'none';
-                    if (storeSection) storeSection.style.display = 'none';
+                    if (fc) fc.style.display = '';
+                    grid.style.display = 'block';
+                    grid.innerHTML = '<div class="store-empty">لا تتوفر الآن</div>';
                     return;
                 }
+                document.documentElement.classList.remove('store-empty');
                 grid.style.display = '';
                 const fc2 = document.querySelector('.filter-container');
                 if (fc2) fc2.style.display = '';
-                if (storeSection) storeSection.style.display = '';
 
                 if (filteredProducts.length === 0) {
                     grid.innerHTML = `
