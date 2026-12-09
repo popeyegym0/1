@@ -61,11 +61,13 @@
   .header { position: relative; isolation: isolate; }
   .header .header-top, .header .header-bottom,
   .header .logo-section, .header .header-top-right { position: relative; z-index: 3; }
+  /* خلفية الجزء السفلي شفافة عشان التلج المتساقط يبان ورا الأزرار */
+  .header .header-bottom { background: transparent !important; }
   .winter-fringe { position: absolute; top: 0; left: 0; width: 100%; z-index: 2;
     pointer-events: none; background-repeat: no-repeat; background-position: top center;
     background-size: 100% auto; padding-top: 2.4%;
     background-image: url('images/winter-fringe.png'); }
-  .winter-bank { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+  .winter-bank { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
     pointer-events: none; background-repeat: no-repeat; background-position: bottom center;
     background-size: 100% auto; padding-bottom: 2.2%;
     background-image: url('images/winter-bank.png'); }
@@ -376,16 +378,16 @@
   function build(){
     field.innerHTML = '';
     var H = header.offsetHeight || 400;
-    var n = Math.max(26, Math.round(window.innerWidth / 40));
+    var n = Math.max(72, Math.round(window.innerWidth / 14));
     for (var i=0;i<n;i++){
       var f = document.createElement('i');
-      var s = 1.4 + Math.random()*3.2;
+      var s = 2 + Math.random()*4.8;
       f.style.width = s.toFixed(1)+'px'; f.style.height = s.toFixed(1)+'px';
       f.style.left = (Math.random()*100).toFixed(2)+'%';
-      f.style.setProperty('--o', (0.18 + Math.random()*0.42).toFixed(2));
-      var far = Math.random() < 0.45;
-      f.style.filter = far ? 'blur(' + (0.4 + Math.random()*0.7).toFixed(2) + 'px)' : 'none';
-      var dur = (far ? 10 : 7) + Math.random()*6;
+      f.style.setProperty('--o', (0.55 + Math.random()*0.42).toFixed(2));
+      var far = Math.random() < 0.4;
+      f.style.filter = far ? 'blur(' + (0.5 + Math.random()*0.8).toFixed(2) + 'px)' : 'none';
+      var dur = (far ? 9 : 5.5) + Math.random()*5;
       f.style.animationDuration = dur.toFixed(2)+'s';
       f.style.setProperty('--fall', (H+18)+'px');
       f.style.setProperty('--drift', (Math.random()*90-45).toFixed(0)+'px');

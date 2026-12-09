@@ -5731,28 +5731,6 @@
             0%, 100% { transform: scale(1) rotate(0deg); opacity: .8; }
             50% { transform: scale(1.45) rotate(18deg); opacity: 1; }
         }
-        /* ===== تلج وصقيع حوالين اللوجو ===== */
-        .logo.logo-ice { position: relative; isolation: isolate; }
-        .logo.logo-ice::before {
-            content: ''; position: absolute; inset: -20px -20px -12px; border-radius: 50%;
-            background: radial-gradient(ellipse at 50% 28%, rgba(222,241,255,.8) 0%, rgba(222,241,255,.4) 46%, rgba(222,241,255,0) 74%);
-            filter: blur(7px); pointer-events: none; z-index: 0;
-        }
-        .logo.logo-ice::after {
-            content: ''; position: absolute; top: -12px; left: 6%; right: 6%; height: 34%;
-            background: radial-gradient(ellipse at 50% 0%, #ffffff 0%, #f3fbff 50%, rgba(243,251,255,0) 78%);
-            border-radius: 50% 50% 44% 44% / 100% 100% 62% 62%;
-            filter: blur(1.4px); pointer-events: none; z-index: 3;
-            box-shadow: 0 8px 20px rgba(176,219,255,.55);
-        }
-        .logo-ice img { position: relative; z-index: 1; }
-        .logo-ice .ice-drip {
-            position: absolute; left: 11%; right: 11%; top: 24%; height: 17px; z-index: 2; pointer-events: none;
-            background: linear-gradient(180deg, #ffffff 0%, #e9f7ff 46%, rgba(233,247,255,0) 100%);
-            -webkit-mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 10px, #000 10px 12px, transparent 12px 22px);
-            mask-image: repeating-linear-gradient(90deg, #000 0 3px, transparent 3px 10px, #000 10px 12px, transparent 12px 22px);
-            opacity: .95;
-        }
         @media (prefers-reduced-motion: reduce) {
             .header-bottom .nav-row .direct-nav-btn.nav-ai::after,
             .header-bottom .nav-row .direct-nav-btn.nav-ai .new-spark { animation: none !important; }
@@ -5774,8 +5752,7 @@
             <!-- Header Top Section -->
             <div class="header-top">
                 <div class="logo-section">
-                    <div class="logo logo-ice">
-                        <span class="ice-drip" aria-hidden="true"></span>
+                    <div class="logo">
                         <a href="#" onclick="location.reload()">
                             <img src="images/logo.png" alt="Popeye Gym Logo" />
                         </a>
@@ -5800,7 +5777,6 @@
                     <div class="nav-row">
                         
                         <a href="kash.html" class="direct-nav-btn inbody-btn">
-                            <i class="fas fa-wallet"></i>
                             <span>تجديد الاشتراك</span>
                         </a>
                     </div>
@@ -5808,16 +5784,12 @@
                     <!-- Row 2: Calculators -->
                     <div class="nav-row">
                         <div class="direct-nav-btn" onclick="showUltraCaloriesCalculator()">
-                            <i class="fas fa-calculator"></i>
                             <span>حساب السعرات</span>
                         </div>
                         <a href="smart-calories.html" class="direct-nav-btn nav-ai">
-                            <i class="fas fa-wand-magic-sparkles"></i>
-                            <span>حساب السعرات الذكي</span>
-                                                    <span class="new-spark">✦</span>
+                            <span>حساب سعرات الطعام الذكي</span>
                         </a>
                         <a href="inbody.html" class="direct-nav-btn inbody-btn">
-                            <i class="fas fa-dna"></i>
                             <span>InBody تحليل</span>
                         </a>
                     </div>
@@ -5883,22 +5855,22 @@
         <!-- Filter Buttons -->
         <div class="filter-container">
             <button class="filter-btn active" onclick="filterByCategory('all')">
-                <span><i class="fas fa-th-large"></i> جميع المنتجات</span>
+                <span>جميع المنتجات</span>
             </button>
             <button class="filter-btn" onclick="filterByCategory('كرياتين')">
-                <span><i class="fas fa-dumbbell"></i> كرياتين</span>
+                <span>كرياتين</span>
             </button>
             <button class="filter-btn" onclick="filterByCategory('بروتين')">
-                <span><i class="fas fa-seedling"></i> بروتين</span>
+                <span>بروتين</span>
             </button>
             <button class="filter-btn" onclick="filterByCategory('مكملات طاقة')">
-                <span><i class="fas fa-bolt"></i> مكملات طاقة</span>
+                <span>مكملات طاقة</span>
             </button>
             <button class="filter-btn" onclick="filterByCategory('ماسجنر')">
-                <span><i class="fas fa-chart-line"></i> ماسجنر</span>
+                <span>ماسجنر</span>
             </button>
             <button class="filter-btn" onclick="filterByCategory('favorites')">
-                <span><i class="fas fa-heart"></i> المفضلة</span>
+                <span>المفضلة</span>
             </button>
         </div>
 
@@ -11909,7 +11881,7 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
 (function () {
     function inject() {
         if (document.querySelector('.winter-fringe')) return;
-        fetch('rain-effect.html?v=3', { cache: 'no-store' })
+        fetch('rain-effect.html?v=4', { cache: 'no-store' })
             .then(function (r) { return r.text(); })
             .then(function (txt) {
                 var doc = new DOMParser().parseFromString(txt, 'text/html');
