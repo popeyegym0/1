@@ -800,6 +800,7 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
     }, function (e) { console.warn('gym data: branches', e && e.code); });
     db.collection('settings').doc('decor').onSnapshot(function (d) {
       GYM.decor = d.exists ? (d.data() || {}) : {};
+      try { GYM.applyDecor('index'); } catch (e) { console.warn('decor apply', e); }
       document.documentElement.classList.add('decor-ready');
       cacheSet(); emit();
     }, function (e) { console.warn('gym data: decor', e && e.code); document.documentElement.classList.add('decor-ready'); });
@@ -820,7 +821,7 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
 
     </script>
     <script>
-        GYM.onData(function () { GYM.applyBranch("elgmalia"); GYM.applyDecor("elgmalia"); });
+        GYM.onData(function () { GYM.applyBranch("elgmalia"); GYM.applyDecor("index"); });
     </script>
 </body>
 </html>
