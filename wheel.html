@@ -153,6 +153,8 @@
   var DEFAULTS = {
     enabled: true,
     banner: 'images/wheel-banner-original.jpg',
+    spinMode: 'hours',
+    spinHours: 24,
     spinIntervalHours: 24,
     whatsapp: '201555037364',
     prizes: [
@@ -308,15 +310,39 @@
   var auth = null, db = null, user = null, member = null;
   var lastSpinMs = 0, lastPrize = '', spinCount = 0, cdTimer = null, authReady = false;
 
-  function gapMs() { return Math.max(1, Number(cfg.spinIntervalHours) || 24) * 3600 * 1000; }
-  function remainMs() { return lastSpinMs ? Math.max(0, gapMs() - (Date.now() - lastSpinMs)) : 0; }
+  function modeOf() {
+    if (cfg.spinMode) return cfg.spinMode;
+    var h0 = Math.max(1, Number(cfg.spinIntervalHours) || 24);
+    return h0 === 24 ? 'daily' : 'hours';
+  }
+  function gapHours() { return Math.max(1, Number(cfg.spinHours) || Number(cfg.spinIntervalHours) || 24); }
+  function gapMs() {
+    var m = modeOf();
+    if (m === 'unlimited') return 0;
+    if (m === 'once') return Infinity;
+    if (m === 'weekly') return 7 * 24 * 3600 * 1000;
+    if (m === 'daily') return 24 * 3600 * 1000;
+    return gapHours() * 3600 * 1000;
+  }
+  function remainMs() {
+    var m = modeOf();
+    if (m === 'unlimited') return 0;
+    if (m === 'once') return spinCount > 0 ? Infinity : 0;
+    return lastSpinMs ? Math.max(0, gapMs() - (Date.now() - lastSpinMs)) : 0;
+  }
   function human(ms) {
     var mins = Math.max(1, Math.floor(ms / 60000));
     var h = Math.floor(mins / 60), m = mins % 60;
     return (h ? h + ' س ' : '') + (m ? m + ' د' : '');
   }
-  function hoursLabel() { return (Math.round(gapMs() / 3600000) || 24) + ' ساعة'; }
-
+  function periodLine() {
+    var m = modeOf();
+    if (m === 'unlimited') return 'مفيش حد لعدد اللفات — الف براحتك';
+    if (m === 'once') return 'لفة واحدة بس لكل حساب';
+    if (m === 'weekly') return 'لفة واحدة كل أسبوع لكل حساب';
+    if (m === 'daily') return 'لفة واحدة كل يوم لكل حساب';
+    return 'لفة واحدة كل ' + gapHours() + ' ساعة لكل حساب';
+  }
   /* شاشة واحدة بتتغيّر حسب الحالة */
   function showScreen(kind) {
     var box = document.getElementById('closed');
@@ -365,13 +391,19 @@
     if (spinning) return;
     if (rem > 0) {
       btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-lock"></i> فاضل ' + human(rem);
+      btn.innerHTML = (rem === Infinity)
+        ? '<i class="fas fa-lock"></i> استخدمت لفتك'
+        : '<i class="fas fa-lock"></i> فاضل ' + human(rem);
       if (lastPrize) {
         dayNote.textContent = 'هديتك: ' + lastPrize + ' — ابعت الرسالة على واتساب واستلمها من الاستقبال.';
         dayNote.classList.add('on');
       }
       if (cdTimer) clearInterval(cdTimer);
-      cdTimer = setInterval(function () { if (remainMs() > 0) refreshCooldown(); else { clearInterval(cdTimer); refreshCooldown(); } }, 30000);
+      if (rem !== Infinity) {
+        cdTimer = setInterval(function () { if (remainMs() > 0) refreshCooldown(); else { clearInterval(cdTimer); refreshCooldown(); } }, 30000);
+      } else {
+        cdTimer = null;
+      }
     } else {
       if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
       btn.disabled = false;
@@ -383,7 +415,7 @@
         dayNote.classList.remove('on');
       }
     }
-    hint.innerHTML = 'لفة واحدة كل ' + hoursLabel() + ' لكل حساب. لو كسبت هدية، <b>ابعت الرسالة على واتساب</b> واستلمها من الاستقبال.';
+    hint.innerHTML = periodLine() + '. لو كسبت هدية، <b>ابعت الرسالة على واتساب</b> واستلمها من الاستقبال.';
   }
 
   function confetti() {
@@ -503,6 +535,8 @@
         if (typeof data.enabled === 'boolean') cfg.enabled = data.enabled;
         if (data.banner) cfg.banner = data.banner;
         if (data.spinIntervalHours) cfg.spinIntervalHours = data.spinIntervalHours;
+        if (data.spinMode) cfg.spinMode = data.spinMode;
+        if (data.spinHours) cfg.spinHours = Number(data.spinHours) || cfg.spinHours;
         if (data.whatsapp) cfg.whatsapp = data.whatsapp;
         if (Array.isArray(data.prizes) && data.prizes.length >= 2) cfg.prizes = data.prizes;
         applyCfg();

@@ -316,6 +316,7 @@
   .ed-ava.has img{display:block}
   .ed-ava.has #ed-ava-ph{display:none}
   #page-wheel .switch{white-space:nowrap}
+  .field[hidden]{display:none!important}
   .wh-row{display:grid;grid-template-columns:1fr 110px 140px 74px 44px;gap:10px;align-items:end;
     padding:12px;border-radius:16px;background:#F9FAFC;border:1px solid var(--line);margin-bottom:10px}
   .wh-row .field{margin:0}
@@ -568,10 +569,23 @@
           <div class="wh-prev"><img id="wh-prev-img" alt=""></div>
 
           <div class="row" style="margin-top:14px">
-            <div class="field"><label>الوقت بين كل لفة والتانية (بالساعات)</label><input id="wh-gap" type="number" min="1" max="720" step="1" value="24">
-              <div class="hint">24 = لفة واحدة كل يوم لكل حساب. حط 12 لو عايز لفتين في اليوم.</div>
+            <div class="field"><label>طريقة اللف</label>
+              <select id="wh-mode">
+                <option value="hours">كل عدد ساعات أحدده</option>
+                <option value="daily">مرة واحدة في اليوم</option>
+                <option value="weekly">مرة واحدة في الأسبوع</option>
+                <option value="once">مرة واحدة بس لكل حساب (مدى الحياة)</option>
+                <option value="unlimited">بدون حد — مفتوحة</option>
+              </select>
+              <div class="hint">ده اللي بيتحكم في كل قد إيه العضو يقدر يلف تاني.</div>
+            </div>
+            <div class="field" id="wh-gap-wrap"><label>عدد الساعات بين كل لفة والتانية</label><input id="wh-gap" type="number" min="1" max="720" step="1" value="24">
+              <div class="hint">أي رقم: 6 / 12 / 24 / 48 ساعة. 24 = لفة واحدة كل يوم.</div>
             </div>
             <div class="field"><label>رقم واتساب استلام الهدية</label><input id="wh-wa" type="text" placeholder="201555037364"></div>
+            <div class="field"><label>اللي هيظهر على العجلة</label><input id="wh-mode-preview" type="text" readonly>
+              <div class="hint">الجملة دي بتظهر تحت زرار «لف العجلة» عند العضو.</div>
+            </div>
           </div>
         </div>
 
@@ -1932,6 +1946,8 @@
   var WHEEL_SEED = {
     enabled: true,
     banner: 'images/wheel-banner-original.jpg',
+    spinMode: 'hours',
+    spinHours: 24,
     spinIntervalHours: 24,
     whatsapp: '201555037364',
     prizes: [
@@ -1960,6 +1976,8 @@
       if (typeof d.enabled === 'boolean') out.enabled = d.enabled;
       if (d.banner) out.banner = d.banner;
       if (d.spinIntervalHours) out.spinIntervalHours = d.spinIntervalHours;
+      if (d.spinMode) out.spinMode = d.spinMode;
+      out.spinHours = Number(d.spinHours) || Number(d.spinIntervalHours) || 24;
       if (d.whatsapp) out.whatsapp = d.whatsapp;
       if (Array.isArray(d.prizes) && d.prizes.length) out.prizes = clone(d.prizes);
     }
@@ -1999,14 +2017,33 @@
     '</div>';
   }
 
+  function modeText(mode, hours) {
+    if (mode === 'unlimited') return 'لفات من غير حد — العضو يلف براحته';
+    if (mode === 'once') return 'لفة واحدة بس لكل حساب — مش بتتكرر تاني';
+    if (mode === 'weekly') return 'لفة واحدة كل أسبوع لكل حساب';
+    if (mode === 'daily') return 'لفة واحدة كل يوم لكل حساب';
+    return 'لفة واحدة كل ' + Math.max(1, Number(hours) || 24) + ' ساعة لكل حساب';
+  }
+
+  function syncModeUI() {
+    var mode = $('#wh-mode') ? $('#wh-mode').value : 'hours';
+    var hours = $('#wh-gap') ? Number($('#wh-gap').value) || 24 : 24;
+    var wrap = $('#wh-gap-wrap');
+    if (wrap) wrap.hidden = (mode !== 'hours');
+    var pv = $('#wh-mode-preview');
+    if (pv) pv.value = modeText(mode, hours);
+  }
+
   function renderWheel() {
     var box = $('#wh-prizes');
     if (!box) return;
     var d = wheelData();
     $('#wh-enabled').checked = !!d.enabled;
     $('#wh-banner').value = d.banner || '';
-    $('#wh-gap').value = d.spinIntervalHours || 24;
+    $('#wh-mode').value = d.spinMode || 'hours';
+    $('#wh-gap').value = d.spinHours || d.spinIntervalHours || 24;
     $('#wh-wa').value = d.whatsapp || '';
+    syncModeUI();
     $('#wh-off-note').hidden = !!d.enabled;
     var img = $('#wh-prev-img');
     img.src = previewSrc(d.banner || WHEEL_SEED.banner);
@@ -2035,6 +2072,8 @@
     return {
       enabled: $('#wh-enabled').checked,
       banner: $('#wh-banner').value.trim(),
+      spinMode: $('#wh-mode').value,
+      spinHours: Math.max(1, Number($('#wh-gap').value) || 24),
       spinIntervalHours: Math.max(1, Number($('#wh-gap').value) || 24),
       whatsapp: $('#wh-wa').value.trim(),
       prizes: prizes
@@ -2043,6 +2082,13 @@
 
   $('#wh-enabled').addEventListener('change', function () {
     $('#wh-off-note').hidden = this.checked;
+  });
+
+  $('#wh-mode').addEventListener('change', function () {
+    syncModeUI(); drafts.wheel = collectWheel();
+  });
+  $('#wh-gap').addEventListener('input', function () {
+    syncModeUI(); drafts.wheel = collectWheel();
   });
   $('#wh-banner').addEventListener('input', function () {
     $('#wh-prev-img').src = previewSrc(this.value.trim() || WHEEL_SEED.banner);
