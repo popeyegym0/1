@@ -1,0 +1,67 @@
+rules_version = '2';
+
+/* ============================================================
+   Popeye Gym — قواعد Firestore (مش مطبّقة — للمراجعة قبل الرفع)
+   الأدمن = إيميل حساب Firebase Auth بتاع اللوحة.
+   ملاحظة: القواعد الحالية للمشروع مش مقروءة من غير Firebase console،
+   فلازم تتقارن وتتدمج مش تتستبدل على العميان.
+   ============================================================ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+          && request.auth.token.email == 'popeygem@gmail.com';
+    }
+
+    /* بيانات الموقع العامة: الكل يقرا، الأدمن بس يكتب */
+    match /branches/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /settings/{id} {
+      allow read: if true;      /* settings/wheel + settings/main + settings/decor */
+      allow write: if isAdmin();
+    }
+
+    /* حسابات الأعضاء: مفتاح المستند = uid بتاع Firebase Auth */
+    match /members/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+
+      /* التسجيل الذاتي: العضو بيكتب مستنده هو بس، ومن غير أي باسورد */
+      allow create: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.resource.data.keys().hasAll(['name', 'phone', 'status'])
+                    && request.resource.data.status == 'pending'
+                    && !('hash' in request.resource.data)
+                    && !('salt' in request.resource.data);
+
+      /* العضو يعدّل صورته/اسمه بس — الحالة والكود والفرع للأدمن */
+      allow update: if isAdmin() || (
+                      request.auth != null
+                      && request.auth.uid == uid
+                      && !request.resource.data.diff(resource.data)
+                            .affectedKeys()
+                            .hasAny(['status', 'memberCode', 'branch', 'phone', 'passResetRequested'])
+                    );
+
+      allow delete: if isAdmin();
+    }
+
+    /* سجل لفات عجلة الحظ: كل عضو عنده مستند واحد بمفتاح uid */
+    match /wheel_spins/{uid} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+    }
+
+    /* طلبات الدفع: أي زائر يقدر يبعت طلب من صفحة الاشتراك، الأدمن بس يقرا ويعدّل */
+    match /payments/{id} {
+      allow create: if true;
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

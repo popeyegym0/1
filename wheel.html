@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>عجلة الحظ | Popeye Gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{ --red:#DC143C; --red-2:#B01030; --gold:#F5C45E; --ink:#0B0F19; }
+  html,body{ background:var(--ink); }
+  body{
+    font-family:'Cairo',sans-serif; color:#fff; min-height:100vh; position:relative; overflow-x:hidden;
+    background:
+      radial-gradient(900px 620px at 50% -8%, rgba(220,20,60,.34), transparent 62%),
+      radial-gradient(700px 520px at 8% 96%, rgba(245,166,35,.13), transparent 60%),
+      linear-gradient(170deg,#0B0F19 0%,#080A12 60%,#0A0710 100%);
+  }
+  a{color:inherit}
+  .back{ position:fixed; top:12px; right:12px; z-index:60; width:42px; height:42px; border-radius:14px;
+    display:grid; place-items:center; text-decoration:none; color:#fff; font-size:.9rem;
+    background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.10);
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .back:hover{ background:rgba(255,255,255,.17); }
+  .wrap{ max-width:1120px; margin:0 auto; padding:58px 1rem 3rem; }
+  .game{ display:flex; flex-direction:column; align-items:center; margin-top:.6rem; }
+  .wheel-wrap{ position:relative; width:min(78vw,420px); aspect-ratio:1/1; margin-top:6px; }
+  .glow{ position:absolute; inset:-14%; border-radius:50%;
+    background:radial-gradient(circle, rgba(220,20,60,.45), rgba(220,20,60,0) 62%); filter:blur(26px); }
+  #wheel{ position:relative; width:100%; height:100%; display:block;
+    filter:drop-shadow(0 26px 46px rgba(0,0,0,.7));
+    transition:transform 5.4s cubic-bezier(.12,.86,.06,1); transform:rotate(0deg); will-change:transform; }
+  .pointer{ position:absolute; top:-2%; left:50%; transform:translateX(-50%); z-index:5; width:12%; height:auto;
+    filter:drop-shadow(0 8px 14px rgba(0,0,0,.7)); }
+  .spin{ margin-top:1.5rem; display:inline-flex; align-items:center; justify-content:center; gap:.6rem;
+    border:0; cursor:pointer; font-family:inherit; font-weight:900; font-size:1.08rem; color:#fff;
+    padding:.95rem 2.4rem; border-radius:999px; letter-spacing:.2px;
+    background:linear-gradient(140deg,#F0355A,#A50E2B);
+    box-shadow:0 20px 42px -14px rgba(220,20,60,.85), inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .18s, box-shadow .18s, opacity .2s; }
+  .spin:hover{ transform:translateY(-2px); }
+  .spin:disabled{ opacity:.55; cursor:default; transform:none; box-shadow:none; }
+  .hint{ margin-top:.9rem; font-size:.82rem; color:#9AA6BC; text-align:center; line-height:1.7; max-width:30rem; }
+  .hint b{ color:#E7EDF7; }
+  .daynote{ display:none; margin-top:.85rem; font-size:.85rem; font-weight:700; color:#FFD98A;
+    background:rgba(245,196,94,.1); border:1px solid rgba(245,196,94,.3); border-radius:12px; padding:.6rem 1rem; text-align:center; }
+  .daynote.on{ display:block; }
+  .closed{ display:none; margin:1.4rem auto 0; max-width:34rem; text-align:center; padding:1.6rem 1.2rem;
+    border-radius:20px; background:linear-gradient(165deg,#141A28,#0C101A 60%); border:1px solid rgba(245,196,94,.28); }
+  .closed.on{ display:block; }
+  .closed .ico{ font-size:2rem; color:var(--gold); }
+  .closed h2{ margin-top:.6rem; font-size:1.15rem; font-weight:900; }
+  .closed p{ margin-top:.4rem; font-size:.86rem; color:#9AA6BC; line-height:1.8; }
+  .gate-acts{ display:grid; gap:.55rem; margin-top:1.1rem; }
+  .gate-btn{ display:inline-flex; align-items:center; justify-content:center; gap:.5rem; text-decoration:none;
+    font-weight:800; font-size:.92rem; padding:.8rem 1rem; border-radius:14px;
+    background:rgba(255,255,255,.09); color:#E7EDF7; }
+  .gate-btn.main{ background:linear-gradient(140deg,#F0355A,#A50E2B); color:#fff;
+    box-shadow:0 16px 34px -14px rgba(220,20,60,.8); }
+  .gate-btn:hover{ filter:brightness(1.07); }
+  .result{ position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
+    padding:1.2rem; background:rgba(4,6,12,.78); backdrop-filter:blur(6px); }
+  .result.on{ display:flex; }
+  .card{ position:relative; width:min(100%,380px); text-align:center; padding:1.8rem 1.4rem 1.4rem;
+    border-radius:22px; background:linear-gradient(165deg,#141A28,#0C101A 60%);
+    border:1px solid rgba(245,196,94,.32); box-shadow:0 40px 80px -24px rgba(0,0,0,.9); animation:pop .35s ease-out; }
+  @keyframes pop{ from{ transform:scale(.9); opacity:0 } to{ transform:scale(1); opacity:1 } }
+  .card .crown{ font-size:2.2rem; line-height:1; }
+  .card h2{ font-size:1.15rem; font-weight:800; margin-top:.5rem; color:#E7EDF7; }
+  .card .prize{ margin:1rem 0 .35rem; font-size:1.85rem; font-weight:900; line-height:1.3;
+    background:linear-gradient(100deg,#FFF3D6,#FFC46B 45%,#DC143C 95%);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .card p{ font-size:.82rem; color:#9AA6BC; line-height:1.7; }
+  .card .acts{ display:grid; gap:.6rem; margin-top:1.2rem; }
+  .card .btn{ display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border:0; cursor:pointer;
+    font-family:inherit; font-weight:800; font-size:.95rem; padding:.85rem 1rem; border-radius:14px; text-decoration:none; }
+  .card .wa{ background:linear-gradient(140deg,#25D366,#128C7E); color:#fff; }
+  .card .close{ background:rgba(255,255,255,.09); color:#E7EDF7; }
+  .confetti{ position:fixed; inset:0; pointer-events:none; z-index:55; overflow:hidden; }
+  .confetti i{ position:absolute; top:-20px; width:8px; height:16px; border-radius:2px; animation:fall linear forwards; }
+  @keyframes fall{ to{ transform:translateY(105vh) rotate(720deg); opacity:.2 } }
+  .terms{ margin:2rem auto 0; max-width:34rem; font-size:.76rem; color:#7C879C; line-height:1.9; text-align:center; }
+  footer{ text-align:center; font-size:.72rem; color:#5E677A; padding:1.6rem 1rem 2rem; }
+  @media (min-width:760px){
+    .wrap{ padding:0 1.5rem 3.5rem; }
+    .game{ margin-top:1.8rem; }
+    .wheel-wrap{ width:min(46vw,470px); }
+  }
+</style>
+</head>
+<body>
+
+<a class="back" href="index.html" aria-label="رجوع"><i class="fas fa-chevron-right"></i></a>
+
+<div class="wrap">
+  <div class="closed" id="closed">
+    <div class="ico" id="closedIco"><i class="fas fa-hourglass-half"></i></div>
+    <h2 id="closedTitle">عجلة الحظ مقفولة دلوقتي</h2>
+    <p id="closedText">بنحضّر الجوايز الجديدة — تابعنا، العجلة هترجع قريب جدًا.</p>
+    <div class="gate-acts" id="closedActs" hidden>
+      <a class="gate-btn main" href="account.html"><i class="fas fa-right-to-bracket"></i> تسجيل الدخول</a>
+      <a class="gate-btn" href="account.html"><i class="fas fa-user-plus"></i> حساب جديد</a>
+    </div>
+  </div>
+
+  <div class="game" id="game">
+    <div class="wheel-wrap">
+      <div class="glow"></div>
+      <svg id="wheel" viewBox="0 0 1000 1000" aria-label="عجلة الحظ"></svg>
+      <svg class="pointer" viewBox="0 0 96 104" aria-hidden="true">
+        <defs>
+          <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FFD9A0"/><stop offset="1" stop-color="#DC143C"/>
+          </linearGradient>
+        </defs>
+        <path d="M48 100 L10 26 Q48 6 86 26 Z" fill="url(#pg)" stroke="#7A0B22" stroke-width="4"/>
+        <circle cx="48" cy="30" r="11" fill="#FFF3D6" stroke="#B01030" stroke-width="3"/>
+      </svg>
+    </div>
+
+    <button class="spin" id="spin"><i class="fas fa-rotate-right"></i> لف العجلة</button>
+    <p class="hint" id="hint">لفة واحدة كل يوم. لو كسبت هدية، <b>ابعت الرسالة على واتساب</b> واستلمها من الاستقبال.</p>
+    <p class="daynote" id="dayNote"></p>
+  </div>
+
+  <p class="terms">الهدايا لا تُستبدل بمبلغ نقدي، وتُستخدم مرة واحدة فقط خلال مدة العرض.</p>
+</div>
+
+<footer>© Popeye Gym</footer>
+
+<div class="result" id="result">
+  <div class="card">
+    <div class="crown">🏆</div>
+    <h2>مبروك! كسبت</h2>
+    <div class="prize" id="prizeText">—</div>
+    <p id="prizeNote">ابعت الهدية على واتساب وهنسجّلها باسمك.</p>
+    <div class="acts">
+      <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> ابعت الهدية على واتساب</a>
+      <button class="btn close" id="closeBtn" type="button">تمام</button>
+    </div>
+  </div>
+</div>
+
+<script src="gym-config.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ====== الإعدادات الافتراضية (بتتغيّر من لوحة الإدارة) ====== */
+  var DEFAULTS = {
+    enabled: true,
+    banner: 'images/wheel-banner-original.jpg',
+    spinIntervalHours: 24,
+    whatsapp: '201555037364',
+    prizes: [
+      { label: 'شهر مجاني',       weight: 2,  icon: 'crown' },
+      { label: 'خصم 50%',         weight: 5,  icon: 'gift' },
+      { label: 'تيشيرت',          weight: 8,  icon: 'bolt' },
+      { label: 'مكمل بروتين',     weight: 5,  icon: 'diamond' },
+      { label: 'خصم 25%',         weight: 15, icon: 'coin' },
+      { label: 'جلسة تدريب',      weight: 15, icon: 'clover' },
+      { label: 'شهرين بنص السعر', weight: 10, icon: 'vip' },
+      { label: 'هدية كريسماس',    weight: 40, icon: 'star' }
+    ]
+  };
+  /* ========================================================== */
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var svg = document.getElementById('wheel');
+  var btn = document.getElementById('spin');
+  var box = document.getElementById('result');
+  var prizeText = document.getElementById('prizeText');
+  var prizeNote = document.getElementById('prizeNote');
+  var waBtn = document.getElementById('waBtn');
+  var closeBtn = document.getElementById('closeBtn');
+  var dayNote = document.getElementById('dayNote');
+  var hint = document.getElementById('hint');
+
+  var cfg = JSON.parse(JSON.stringify(DEFAULTS));
+  var rot = 0, spinning = false, n = 0, step = 0, prizes = [], C = 500, R = 430;
+  var KEY = 'pg_wheel_day';
+
+  function el(tag, attrs) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function pt(deg, r) {
+    var a = deg * Math.PI / 180;
+    return [C + r * Math.sin(a), C - r * Math.cos(a)];
+  }
+
+  /* أيقونات مرسومة بالكود (مفيش إيموجي عشان تظهر على أي جهاز) */
+  function drawIcon(g, kind) {
+    var gold = '#FFD98A', light = '#FFF6E2';
+    if (kind === 'crown') {
+      g.appendChild(el('path', { d: 'M10 74 L18 30 L35 50 L50 22 L65 50 L82 30 L90 74 Z', fill: gold, stroke: '#8E5A12', 'stroke-width': 4 }));
+      g.appendChild(el('rect', { x: 10, y: 74, width: 80, height: 12, rx: 5, fill: '#F0B84E', stroke: '#8E5A12', 'stroke-width': 4 }));
+      g.appendChild(el('circle', { cx: 50, cy: 46, r: 6, fill: '#B01030' }));
+    } else if (kind === 'gift') {
+      g.appendChild(el('rect', { x: 16, y: 44, width: 68, height: 44, rx: 6, fill: '#E5305A', stroke: '#8E0B24', 'stroke-width': 4 }));
+      g.appendChild(el('rect', { x: 10, y: 30, width: 80, height: 16, rx: 5, fill: '#FF5C7A', stroke: '#8E0B24', 'stroke-width': 4 }));
+      g.appendChild(el('rect', { x: 44, y: 30, width: 12, height: 58, fill: gold }));
+      g.appendChild(el('path', { d: 'M50 30 C34 30 26 20 32 13 C39 6 50 18 50 30 Z', fill: gold, stroke: '#8E5A12', 'stroke-width': 3 }));
+      g.appendChild(el('path', { d: 'M50 30 C66 30 74 20 68 13 C61 6 50 18 50 30 Z', fill: gold, stroke: '#8E5A12', 'stroke-width': 3 }));
+    } else if (kind === 'bolt') {
+      g.appendChild(el('path', { d: 'M58 6 L24 56 L46 56 L38 94 L76 42 L52 42 Z', fill: gold, stroke: '#8E5A12', 'stroke-width': 4 }));
+    } else if (kind === 'diamond') {
+      g.appendChild(el('path', { d: 'M50 8 L88 40 L50 92 L12 40 Z', fill: '#7CD4FF', stroke: '#1E6C93', 'stroke-width': 4 }));
+      g.appendChild(el('path', { d: 'M12 40 L88 40 M50 8 L34 40 L50 92 M50 8 L66 40 L50 92', fill: 'none', stroke: '#EAF9FF', 'stroke-width': 3, opacity: .85 }));
+    } else if (kind === 'coin') {
+      g.appendChild(el('circle', { cx: 50, cy: 50, r: 38, fill: gold, stroke: '#8E5A12', 'stroke-width': 4 }));
+      g.appendChild(el('circle', { cx: 50, cy: 50, r: 27, fill: 'none', stroke: '#B07C16', 'stroke-width': 4 }));
+      var t = el('text', { x: 50, y: 51, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+        fill: '#7A4E06', 'font-family': 'Cairo, sans-serif', 'font-weight': 900, 'font-size': 34 });
+      t.textContent = 'EGP';
+      g.appendChild(t);
+    } else if (kind === 'clover') {
+      g.appendChild(el('path', { d: 'M50 56 L50 92', stroke: '#2E7D32', 'stroke-width': 8, fill: 'none' }));
+      [[50, 26], [76, 50], [50, 74], [24, 50]].forEach(function (c) {
+        g.appendChild(el('circle', { cx: c[0], cy: c[1], r: 20, fill: '#43C463', stroke: '#1B5E20', 'stroke-width': 4 }));
+      });
+      g.appendChild(el('circle', { cx: 50, cy: 50, r: 8, fill: light }));
+    } else if (kind === 'vip') {
+      var t2 = el('text', { x: 50, y: 52, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+        fill: gold, 'font-family': 'Cairo, sans-serif', 'font-weight': 900, 'font-size': 42 });
+      t2.textContent = 'VIP';
+      g.appendChild(t2);
+      g.appendChild(el('rect', { x: 12, y: 20, width: 76, height: 60, rx: 12, fill: 'none', stroke: gold, 'stroke-width': 4, opacity: .8 }));
+    } else {
+      var pts = [];
+      for (var q = 0; q < 10; q++) {
+        var rr = q % 2 ? 20 : 44, aa = (q * 36 - 90) * Math.PI / 180;
+        pts.push((50 + rr * Math.cos(aa)).toFixed(1) + ',' + (50 + rr * Math.sin(aa)).toFixed(1));
+      }
+      g.appendChild(el('polygon', { points: pts.join(' '), fill: gold, stroke: '#8E5A12', 'stroke-width': 4 }));
+    }
+  }
+
+  var COLORS = ['#C1102F', '#141A2A', '#E11D48', '#0E1526', '#B01030', '#1A2133', '#DC143C', '#101726'];
+
+  function buildWheel() {
+    prizes = (cfg.prizes || []).filter(function (p) { return p && p.label; });
+    if (prizes.length < 2) prizes = DEFAULTS.prizes.slice();
+    n = prizes.length;
+    step = 360 / n;
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    var defs = el('defs', {});
+    defs.innerHTML = '<radialGradient id="hubg" cx="35%" cy="25%">' +
+      '<stop offset="0" stop-color="#2A1220"/><stop offset="1" stop-color="#8E0B24"/></radialGradient>';
+    svg.appendChild(defs);
+
+    svg.appendChild(el('circle', { cx: C, cy: C, r: R + 26, fill: 'none', stroke: '#F5A623', 'stroke-width': 18 }));
+
+    for (var i = 0; i < n; i++) {
+      var a1 = i * step, a2 = (i + 1) * step;
+      var p1 = pt(a1, R), p2 = pt(a2, R);
+      var d = 'M' + C + ' ' + C + ' L' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) +
+              ' A' + R + ' ' + R + ' 0 0 1 ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1) + ' Z';
+      svg.appendChild(el('path', { d: d, fill: COLORS[i % COLORS.length], stroke: 'rgba(255,215,150,.45)', 'stroke-width': 3 }));
+
+      var mid = a1 + step / 2;
+      var iconPt = pt(mid, R * 0.80);
+      var flipI = (mid > 180 && mid < 360) ? 180 : 0;
+      var gi = el('g', { transform: 'translate(' + iconPt[0].toFixed(1) + ',' + iconPt[1].toFixed(1) +
+        ') rotate(' + (mid - 90 + flipI) + ') scale(' + (n > 10 ? 0.48 : 0.62) + ') translate(-50,-50)' });
+      drawIcon(gi, prizes[i].icon || 'star');
+      svg.appendChild(gi);
+
+      var lp = pt(mid, R * 0.54);
+      var flip = (mid > 180 && mid < 360) ? 180 : 0;
+      var gl = el('g', { transform: 'translate(' + lp[0].toFixed(1) + ',' + lp[1].toFixed(1) + ') rotate(' + (mid - 90 + flip) + ')' });
+      var label = String(prizes[i].label);
+      var fs = 30;
+      if (label.length > 10) fs = 24;
+      if (label.length > 14) fs = 19;
+      if (label.length > 18) fs = 16;
+      if (n > 10) fs = Math.round(fs * 0.8);
+      var tl = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: '#FFF4DE',
+        'font-family': 'Cairo, sans-serif', 'font-weight': 900, 'font-size': fs });
+      tl.textContent = label;
+      gl.appendChild(tl);
+      svg.appendChild(gl);
+    }
+
+    for (var b = 0; b < 30; b++) {
+      var bp = pt(b * (360 / 30), R + 26);
+      svg.appendChild(el('circle', { cx: bp[0].toFixed(1), cy: bp[1].toFixed(1), r: 7, fill: b % 2 ? '#FFF3D6' : '#FF6B85' }));
+    }
+
+    svg.appendChild(el('circle', { cx: C, cy: C, r: 128, fill: '#0B0F19', stroke: '#F5A623', 'stroke-width': 10 }));
+    svg.appendChild(el('circle', { cx: C, cy: C, r: 106, fill: 'url(#hubg)' }));
+    var hubTxt = el('text', { x: C, y: C + 2, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+      fill: '#FFE7BC', 'font-family': 'Cairo, sans-serif', 'font-weight': 900, 'font-size': 40 });
+    hubTxt.textContent = 'POPEYE';
+    svg.appendChild(hubTxt);
+
+    rot = 0;
+    svg.style.transition = 'none';
+    svg.style.transform = 'rotate(0deg)';
+  }
+
+  /* ---- حالة اللفة: واحدة كل مدة معيّنة لكل حساب (من قاعدة البيانات) ---- */
+  var auth = null, db = null, user = null, member = null;
+  var lastSpinMs = 0, lastPrize = '', spinCount = 0, cdTimer = null, authReady = false;
+
+  function gapMs() { return Math.max(1, Number(cfg.spinIntervalHours) || 24) * 3600 * 1000; }
+  function remainMs() { return lastSpinMs ? Math.max(0, gapMs() - (Date.now() - lastSpinMs)) : 0; }
+  function human(ms) {
+    var mins = Math.max(1, Math.floor(ms / 60000));
+    var h = Math.floor(mins / 60), m = mins % 60;
+    return (h ? h + ' س ' : '') + (m ? m + ' د' : '');
+  }
+  function hoursLabel() { return (Math.round(gapMs() / 3600000) || 24) + ' ساعة'; }
+
+  /* شاشة واحدة بتتغيّر حسب الحالة */
+  function showScreen(kind) {
+    var box = document.getElementById('closed');
+    var game = document.getElementById('game');
+    var ico = document.getElementById('closedIco');
+    var ttl = document.getElementById('closedTitle');
+    var txt = document.getElementById('closedText');
+    var acts = document.getElementById('closedActs');
+    if (kind === 'game') {
+      box.classList.remove('on');
+      game.style.display = '';
+      return;
+    }
+    game.style.display = 'none';
+    box.classList.add('on');
+    acts.hidden = true;
+    if (kind === 'soon') {
+      ico.innerHTML = '<i class="fas fa-user-clock"></i>';
+      ttl.textContent = 'العجلة بتفتح مع حسابات الأعضاء';
+      txt.textContent = 'بنفعّل حسابات الأعضاء دلوقتي. أول ما الحسابات تفتح، العجلة هتشتغل على طول — قريب جدًا.';
+    } else if (kind === 'login') {
+      ico.innerHTML = '<i class="fas fa-lock"></i>';
+      ttl.textContent = 'لازم تدخل بحسابك عشان تلف';
+      txt.textContent = 'العجلة للأعضاء المسجلين بس. دخول برقم الموبايل والباسورد، ولو مفيش حساب اعمل واحد في دقيقة.';
+      acts.hidden = false;
+    } else if (kind === 'blocked') {
+      ico.innerHTML = '<i class="fas fa-ban"></i>';
+      ttl.textContent = 'الحساب موقوف';
+      txt.textContent = 'مش قادرين نسمح باللف من الحساب ده. كلم الجيم عشان نراجع حسابك.';
+    } else {
+      ico.innerHTML = '<i class="fas fa-hourglass-half"></i>';
+      ttl.textContent = 'عجلة الحظ مقفولة دلوقتي';
+      txt.textContent = 'بنحضّر الجوايز الجديدة — تابعنا، العجلة هترجع قريب جدًا.';
+    }
+  }
+
+  function refreshCooldown() {
+    if (!authReady) { showScreen('login'); return; }
+    if (cfg.enabled === false) { showScreen('closed'); return; }
+    if (window.GYM_FLAGS && window.GYM_FLAGS.accounts === false) { showScreen('soon'); return; }
+    if (!user) { showScreen('login'); return; }
+    if (member && member.status === 'blocked') { showScreen('blocked'); return; }
+    showScreen('game');
+
+    var rem = remainMs();
+    if (spinning) return;
+    if (rem > 0) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-lock"></i> فاضل ' + human(rem);
+      if (lastPrize) {
+        dayNote.textContent = 'هديتك: ' + lastPrize + ' — ابعت الرسالة على واتساب واستلمها من الاستقبال.';
+        dayNote.classList.add('on');
+      }
+      if (cdTimer) clearInterval(cdTimer);
+      cdTimer = setInterval(function () { if (remainMs() > 0) refreshCooldown(); else { clearInterval(cdTimer); refreshCooldown(); } }, 30000);
+    } else {
+      if (cdTimer) { clearInterval(cdTimer); cdTimer = null; }
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-rotate-right"></i> لف العجلة';
+      if (lastPrize && spinCount) {
+        dayNote.textContent = 'آخر مرة كسبت: ' + lastPrize + '.';
+        dayNote.classList.add('on');
+      } else {
+        dayNote.classList.remove('on');
+      }
+    }
+    hint.innerHTML = 'لفة واحدة كل ' + hoursLabel() + ' لكل حساب. لو كسبت هدية، <b>ابعت الرسالة على واتساب</b> واستلمها من الاستقبال.';
+  }
+
+  function confetti() {
+    var c = document.createElement('div');
+    c.className = 'confetti';
+    var cols = ['#DC143C', '#F5A623', '#FFFFFF', '#22C55E', '#7CD4FF', '#FF5C7A'];
+    for (var i = 0; i < 70; i++) {
+      var e2 = document.createElement('i');
+      e2.style.left = (Math.random() * 100) + 'vw';
+      e2.style.background = cols[i % cols.length];
+      e2.style.animationDuration = (1.6 + Math.random() * 1.6) + 's';
+      e2.style.animationDelay = (Math.random() * 0.5) + 's';
+      c.appendChild(e2);
+    }
+    document.body.appendChild(c);
+    setTimeout(function () { c.remove(); }, 4200);
+  }
+
+  function show(idx) {
+    var p = prizes[idx];
+    prizeText.textContent = p.label;
+    var who = member && member.name ? ('\nالاسم: ' + member.name + (member.phone ? ' — ' + member.phone : '') +
+      (member.memberCode ? ' — عضوية ' + member.memberCode : '')) : '';
+    var msg = 'مبروك! كسبت من عجلة الحظ: ' + p.label + who + '\nعايز أستلم الهدية من Popeye Gym.';
+    waBtn.href = 'https://wa.me/' + String(cfg.whatsapp || DEFAULTS.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
+    box.classList.add('on');
+    confetti();
+  }
+
+  function pickIndex() {
+    var tot = 0, i;
+    for (i = 0; i < prizes.length; i++) tot += Math.max(0, Number(prizes[i].weight) || 0);
+    if (!tot) return Math.floor(Math.random() * prizes.length);
+    var r = Math.random() * tot;
+    for (i = 0; i < prizes.length; i++) {
+      r -= Math.max(0, Number(prizes[i].weight) || 0);
+      if (r <= 0) return i;
+    }
+    return prizes.length - 1;
+  }
+
+  function spin() {
+    if (spinning || btn.disabled) return;
+    if (!user) { showScreen('login'); return; }
+    if (remainMs() > 0) { refreshCooldown(); return; }
+
+    spinning = true;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> بنسجل اللفة…';
+
+    var idx = pickIndex();
+    var prize = prizes[idx].label;
+    var stamp = Date.now();
+
+    function startAnim() {
+      var need = ((-(idx * step + step / 2)) % 360 + 360) % 360;
+      var cur = ((rot % 360) + 360) % 360;
+      var add = ((need - cur) % 360 + 360) % 360;
+      rot += 5 * 360 + add;
+      svg.style.transition = 'transform 5.4s cubic-bezier(.12,.86,.06,1)';
+      svg.style.transform = 'rotate(' + rot + 'deg)';
+      lastSpinMs = stamp; lastPrize = prize; spinCount = spinCount + 1;
+      setTimeout(function () {
+        spinning = false;
+        show(idx);
+        refreshCooldown();
+      }, 5500);
+    }
+
+    /* بنسجل اللفة الأول عندنا في الداتابيز — لو الحفظ فشل مفيش لف */
+    db.collection('wheel_spins').doc(user.uid).set({
+      lastSpinMs: stamp, lastPrize: prize, spins: (spinCount || 0) + 1,
+      name: (member && member.name) || '', phone: (member && member.phone) || '',
+      memberCode: (member && member.memberCode) || '', updatedAtMs: stamp
+    }, { merge: true }).then(startAnim).catch(function (e) {
+      spinning = false;
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-rotate-right"></i> لف العجلة';
+      hint.innerHTML = 'مش قادر أسجّل اللفة دلوقتي (' + ((e && e.code) || 'خطأ') + ') — جرّب تاني بعد شوية.';
+    });
+  }
+
+  btn.addEventListener('click', spin);
+  closeBtn.addEventListener('click', function () { box.classList.remove('on'); });
+
+  function applyCfg() {
+    document.title = 'عجلة الحظ | Popeye Gym';
+    buildWheel();
+    refreshCooldown();
+  }
+
+  applyCfg();
+
+  /* ---- قراءة الإعدادات + تسجيل الدخول + سجل اللفات ---- */
+  var CFG = window.GYM_FIREBASE_CONFIG || null;
+  function loadScript(src) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = no;
+      document.head.appendChild(s);
+    });
+  }
+  if (CFG && CFG.projectId) {
+    var V = '10.12.2';
+    Promise.all([
+      loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-app-compat.js'),
+      loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore-compat.js'),
+      loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-auth-compat.js')
+    ]).then(function () {
+      var app = firebase.apps.length ? firebase.app() : firebase.initializeApp(CFG);
+      db = app.firestore();
+      try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
+      auth = app.auth();
+
+      db.collection('settings').doc('wheel').onSnapshot(function (d) {
+        var data = d && d.exists ? (d.data() || {}) : {};
+        if (typeof data.enabled === 'boolean') cfg.enabled = data.enabled;
+        if (data.banner) cfg.banner = data.banner;
+        if (data.spinIntervalHours) cfg.spinIntervalHours = data.spinIntervalHours;
+        if (data.whatsapp) cfg.whatsapp = data.whatsapp;
+        if (Array.isArray(data.prizes) && data.prizes.length >= 2) cfg.prizes = data.prizes;
+        applyCfg();
+      }, function (e) { console.warn('wheel cfg', e && e.code); applyCfg(); });
+
+      auth.onAuthStateChanged(function (u) {
+        user = u || null; member = null; lastSpinMs = 0; lastPrize = ''; spinCount = 0;
+        authReady = true;
+        if (!u) { refreshCooldown(); return; }
+        db.collection('members').doc(u.uid).get().then(function (d) {
+          member = d.exists ? (d.data() || {}) : null;
+        }).catch(function () { member = null; }).then(function () {
+          return db.collection('wheel_spins').doc(u.uid).get();
+        }).then(function (d) {
+          if (d && d.exists) {
+            var st = d.data() || {};
+            lastSpinMs = Number(st.lastSpinMs) || 0;
+            lastPrize = st.lastPrize || '';
+            spinCount = Number(st.spins) || 0;
+          }
+        }).catch(function () { /* لسه مفيش قواعد — بنكمل كأنه أول مرة */ })
+          .then(refreshCooldown);
+      });
+    }).catch(function (e) { console.warn('wheel sdk', e); });
+  } else {
+    authReady = true;
+    refreshCooldown();
+  }
+})();
+</script>
+</body>
+</html>

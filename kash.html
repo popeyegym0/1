@@ -1,0 +1,1282 @@
+400
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دفع وتجديد الاشتراك - Popeye GYM</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --red: #DC143C;
+            --red-dark: #A50E2B;
+            --red-glow: rgba(220,20,60,0.35);
+            --gold: #F5A623;
+            --gold-glow: rgba(245,166,35,0.3);
+            --green: #25D366;
+            --green-glow: rgba(37,211,102,0.3);
+            --blue: #38BDF8;
+            --blue-glow: rgba(56,189,248,0.25);
+            --purple: #A78BFA;
+            --purple-glow: rgba(167,139,250,0.25);
+            --bg: #07070E;
+            --surface: #0F0F1A;
+            --surface2: #171726;
+            --surface3: #1E1E32;
+            --surface4: #252540;
+            --glass: rgba(255,255,255,0.03);
+            --glass-border: rgba(255,255,255,0.07);
+            --glass-border2: rgba(255,255,255,0.12);
+            --text: #EEEEFF;
+            --text-muted: #7777AA;
+            --text-dim: #4444AA;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            direction: rtl;
+        }
+
+        /* ── PARTICLE BG ── */
+        #particles-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .bg-glow { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(100px); animation: drift 25s ease-in-out infinite; }
+        .orb-1 { width: 700px; height: 700px; background: radial-gradient(circle, #DC143C 0%, transparent 70%); opacity: 0.07; top: -300px; right: -200px; }
+        .orb-2 { width: 500px; height: 500px; background: radial-gradient(circle, #2a0060 0%, transparent 70%); opacity: 0.12; bottom: -100px; left: -100px; animation-delay: -10s; }
+        .orb-3 { width: 350px; height: 350px; background: radial-gradient(circle, #F5A623 0%, transparent 70%); opacity: 0.05; top: 40%; left: 20%; animation-delay: -18s; }
+        @keyframes drift {
+            0%,100% { transform: translate(0,0) scale(1); }
+            33% { transform: translate(60px,-80px) scale(1.1); }
+            66% { transform: translate(-40px,60px) scale(0.9); }
+        }
+
+        /* ── HEADER ── */
+        .header {
+            position: sticky; top: 0; z-index: 200;
+            padding: 16px 28px;
+            display: flex; align-items: center; justify-content: space-between;
+            background: rgba(7,7,14,0.88);
+            backdrop-filter: blur(24px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .header::after {
+            content: '';
+            position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+            background: linear-gradient(90deg, transparent, var(--red), transparent);
+            opacity: 0.5;
+        }
+        .home-link {
+            display: flex; align-items: center; gap: 7px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border2);
+            color: var(--text-muted);
+            padding: 9px 18px; border-radius: 50px;
+            font-family: 'Cairo', sans-serif; font-size: 0.82rem; font-weight: 700;
+            cursor: pointer; transition: all 0.3s; text-decoration: none;
+        }
+        .home-link:hover { border-color: var(--red); color: var(--red); background: rgba(220,20,60,0.06); }
+
+        /* ── MAIN ── */
+        .main {
+            position: relative; z-index: 5;
+            max-width: 700px; margin: 0 auto;
+            padding: 32px 20px 80px;
+        }
+
+        /* ── STEP PROGRESS ── */
+        .progress-bar {
+            display: flex; align-items: center;
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 16px 24px;
+            margin-bottom: 24px;
+            gap: 0;
+        }
+        .step-dot {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            flex: 1;
+            position: relative;
+        }
+        .step-dot:not(:last-child)::after {
+            content: '';
+            position: absolute; top: 15px; left: -50%;
+            width: 100%; height: 2px;
+            background: var(--surface3); z-index: 0;
+        }
+        .step-dot.done:not(:last-child)::after { background: linear-gradient(90deg, var(--red), var(--red)); }
+        .step-circle {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: var(--surface3); border: 2px solid var(--surface4);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.7rem; font-weight: 800; color: var(--text-muted);
+            position: relative; z-index: 1; transition: all 0.4s;
+        }
+        .step-dot.active .step-circle {
+            background: var(--red); border-color: var(--red);
+            color: white; box-shadow: 0 0 16px var(--red-glow);
+        }
+        .step-dot.done .step-circle { background: var(--surface2); border-color: var(--red); color: var(--red); }
+        .step-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); text-align: center; }
+        .step-dot.active .step-label { color: var(--text-muted); }
+        .step-dot.done .step-label { color: var(--red); opacity: 0.7; }
+
+        /* ── STEP CONTAINER ── */
+        .step-container { display: none; animation: fadeSlide 0.4s ease-out; }
+        .step-container.active { display: block; }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 26px;
+            margin-bottom: 16px;
+            position: relative; overflow: hidden;
+        }
+        .card-title {
+            font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 2px; color: var(--text-muted);
+            display: flex; align-items: center; gap: 8px;
+            margin-bottom: 20px;
+        }
+        .card-title .ct-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+            background: var(--red); box-shadow: 0 0 8px var(--red-glow);
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.8)} }
+
+        /* ── CHOICE BUTTONS ── */
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+        .choice-btn {
+            background: var(--surface2);
+            border: 1px solid var(--glass-border2);
+            padding: 26px 20px; border-radius: 20px;
+            color: var(--text); cursor: pointer; transition: all 0.35s;
+            text-align: center; font-family: 'Cairo', sans-serif;
+            font-weight: 700; font-size: 1rem;
+            position: relative; overflow: hidden;
+        }
+        .choice-btn::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--red), transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .choice-btn:hover::before, .choice-btn.active::before { opacity: 1; }
+        .choice-btn:hover, .choice-btn.active {
+            border-color: var(--red); background: rgba(220,20,60,0.08);
+            transform: translateY(-5px); box-shadow: 0 12px 32px rgba(220,20,60,0.15);
+        }
+        .choice-btn .btn-icon { display: block; font-size: 2.2rem; margin-bottom: 12px; color: var(--red); filter: drop-shadow(0 0 8px var(--red-glow)); }
+        .choice-btn .btn-label { font-size: 1rem; font-weight: 800; }
+        .choice-btn .btn-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+
+        /* ── PACKAGE GRID ── */
+        .package-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .package-card {
+            background: var(--surface2); border: 1px solid var(--glass-border2);
+            padding: 16px; border-radius: 16px; cursor: pointer;
+            text-align: center; transition: all 0.3s; position: relative; overflow: hidden;
+        }
+        .package-card::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--red), transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .package-card:hover::after, .package-card.active::after { opacity: 1; }
+        .package-card:hover, .package-card.active {
+            border-color: var(--red); background: rgba(220,20,60,0.07);
+            transform: translateY(-3px); box-shadow: 0 8px 24px rgba(220,20,60,0.12);
+        }
+        .package-card h4 { color: var(--text); font-size: 0.88rem; font-weight: 700; margin-bottom: 8px; line-height: 1.4; }
+        .package-card .price { font-size: 1.3rem; font-weight: 900; color: var(--gold); text-shadow: 0 0 12px var(--gold-glow); }
+        .package-card .price-unit { font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; }
+        .package-card.active h4 { color: var(--red); }
+
+        /* ── INPUT FIELD ── */
+        .input-group { margin-bottom: 16px; }
+        .input-label {
+            display: block; margin-bottom: 8px;
+            font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 1.5px; color: var(--text-muted);
+        }
+        .input-label i { margin-left: 6px; }
+        .form-input {
+            width: 100%; background: var(--surface2);
+            border: 1px solid var(--glass-border2); border-radius: 14px;
+            padding: 13px 18px; font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem; font-weight: 600; color: var(--text);
+            transition: all 0.3s; outline: none;
+        }
+        .form-input:focus {
+            border-color: var(--red); box-shadow: 0 0 0 3px rgba(220,20,60,0.1);
+            background: var(--surface3);
+        }
+        .form-input::placeholder { color: var(--text-dim); font-weight: 400; }
+        .form-textarea {
+            width: 100%; background: var(--surface2);
+            border: 1px solid var(--glass-border2); border-radius: 14px;
+            padding: 13px 18px; font-family: 'Cairo', sans-serif;
+            font-size: 0.9rem; font-weight: 500; color: var(--text);
+            transition: all 0.3s; outline: none; resize: vertical; min-height: 80px;
+        }
+        .form-textarea:focus {
+            border-color: var(--red); box-shadow: 0 0 0 3px rgba(220,20,60,0.1);
+            background: var(--surface3);
+        }
+        .form-textarea::placeholder { color: var(--text-dim); font-weight: 400; }
+
+        /* ── INPUT WITH BADGE ── */
+        .input-wrapper { position: relative; }
+        .input-badge {
+            position: absolute; top: 50%; left: 14px; transform: translateY(-50%);
+            display: flex; align-items: center; gap: 5px;
+            background: rgba(37,211,102,0.15); border: 1px solid rgba(37,211,102,0.3);
+            color: #25D366; padding: 4px 10px; border-radius: 20px;
+            font-size: 0.65rem; font-weight: 700; white-space: nowrap;
+            pointer-events: none;
+        }
+        .input-wrapper .form-input { padding-left: 100px; }
+
+        /* ── AGE DISPLAY ── */
+        .age-result {
+            display: none;
+            margin-top: 10px;
+            background: linear-gradient(135deg, rgba(167,139,250,0.12), rgba(167,139,250,0.04));
+            border: 1px solid rgba(167,139,250,0.25);
+            border-radius: 14px; padding: 12px 18px;
+            animation: fadeSlide 0.4s ease-out;
+        }
+        .age-result.show { display: flex; align-items: center; gap: 14px; }
+        .age-icon { font-size: 1.8rem; filter: drop-shadow(0 0 8px var(--purple-glow)); }
+        .age-info {}
+        .age-number {
+            font-size: 1.5rem; font-weight: 900; color: var(--purple);
+            text-shadow: 0 0 12px var(--purple-glow); line-height: 1;
+        }
+        .age-label { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+        /* ── DIVIDER ── */
+        .field-divider {
+            border: none; border-top: 1px solid var(--glass-border);
+            margin: 20px 0;
+        }
+
+        /* ── SECTION SUBTITLE ── */
+        .section-subtitle {
+            font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+            letter-spacing: 2px; color: var(--text-muted);
+            margin-bottom: 14px; display: flex; align-items: center; gap: 8px;
+        }
+        .section-subtitle::before {
+            content: ''; display: block; width: 3px; height: 14px;
+            background: var(--red); border-radius: 2px; box-shadow: 0 0 8px var(--red-glow);
+        }
+
+        /* ── INSTALLMENT TOGGLE ── */
+        .toggle-row {
+            display: flex; align-items: center; justify-content: space-between;
+            background: var(--surface2); border: 1px solid var(--glass-border2);
+            border-radius: 16px; padding: 16px 20px;
+            margin-bottom: 14px; cursor: pointer;
+            transition: all 0.3s;
+        }
+        .toggle-row:hover { border-color: var(--gold); background: rgba(245,166,35,0.04); }
+        .toggle-row.active { border-color: var(--gold); background: rgba(245,166,35,0.07); }
+        .toggle-info { display: flex; align-items: center; gap: 12px; }
+        .toggle-icon-wrap {
+            width: 42px; height: 42px; border-radius: 12px;
+            background: rgba(245,166,35,0.12); border: 1px solid rgba(245,166,35,0.25);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; color: var(--gold);
+            filter: drop-shadow(0 0 6px var(--gold-glow));
+        }
+        .toggle-label { font-size: 0.95rem; font-weight: 800; }
+        .toggle-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+        .toggle-switch {
+            width: 50px; height: 26px; border-radius: 13px;
+            background: var(--surface4); border: 1px solid var(--glass-border2);
+            position: relative; transition: all 0.4s; flex-shrink: 0;
+        }
+        .toggle-switch::after {
+            content: ''; position: absolute; top: 3px; right: 3px;
+            width: 18px; height: 18px; border-radius: 50%;
+            background: var(--text-dim); transition: all 0.4s;
+        }
+        .toggle-row.active .toggle-switch {
+            background: var(--gold); border-color: var(--gold);
+            box-shadow: 0 0 12px var(--gold-glow);
+        }
+        .toggle-row.active .toggle-switch::after {
+            right: auto; left: 3px; background: white;
+        }
+
+        /* ── SCREENSHOT NOTICE ── */
+        .screenshot-notice {
+            display: flex; align-items: flex-start; gap: 14px;
+            background: rgba(245,166,35,0.08); border: 1px solid rgba(245,166,35,0.3);
+            border-radius: 16px; padding: 16px 18px; margin-bottom: 16px;
+        }
+        .screenshot-notice .notice-icon { font-size: 1.8rem; color: var(--gold); filter: drop-shadow(0 0 10px rgba(245,166,35,0.4)); flex-shrink: 0; }
+        .screenshot-notice .notice-text { font-size: 0.9rem; font-weight: 700; color: var(--text); line-height: 1.6; }
+        .screenshot-notice .notice-sub { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; margin-top: 4px; }
+
+        /* ── QR SECTION ── */
+        .qr-section {
+            background: var(--surface2); border: 1px solid var(--glass-border2);
+            border-radius: 20px; padding: 24px; text-align: center;
+            margin-bottom: 20px; position: relative; overflow: hidden;
+        }
+        .qr-section::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, var(--gold), var(--red), var(--gold));
+        }
+        .qr-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 14px; }
+        .qr-image {
+            width: 170px; border-radius: 16px; border: 2px solid var(--glass-border2);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4); margin-bottom: 12px; transition: all 0.3s;
+        }
+        .qr-image:hover { transform: scale(1.06); box-shadow: 0 12px 36px rgba(245,166,35,0.2); border-color: var(--gold); }
+
+        /* ── PAYMENT METHODS ── */
+        .payment-methods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .method-btn {
+            background: var(--surface2); border: 1px solid var(--glass-border2);
+            border-radius: 16px; padding: 14px 10px; cursor: pointer; transition: all 0.3s;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; overflow: hidden;
+        }
+        .method-btn::after {
+            content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--red), transparent);
+            opacity: 0; transition: opacity 0.3s;
+        }
+        .method-btn:hover::after, .method-btn.active::after { opacity: 1; }
+        .method-btn:hover, .method-btn.active {
+            border-color: var(--red); background: rgba(220,20,60,0.07);
+            transform: translateY(-3px); box-shadow: 0 8px 20px rgba(220,20,60,0.15);
+        }
+        .method-btn img { max-width: 100%; height: 36px; object-fit: contain; border-radius: 6px; }
+
+        /* ── PAYMENT DETAILS ── */
+        .number-card {
+            background: var(--surface2); border: 1px solid rgba(220,20,60,0.25);
+            border-radius: 20px; padding: 22px; text-align: center;
+            margin-bottom: 16px; position: relative; overflow: hidden;
+        }
+        .number-card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--red), transparent);
+        }
+        .number-card-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 2px; color: var(--text-muted); margin-bottom: 10px; }
+        .number-display {
+            font-size: 1.8rem; font-weight: 900; color: var(--red);
+            text-shadow: 0 0 20px var(--red-glow);
+            display: block; margin-bottom: 8px; letter-spacing: 2px;
+        }
+        .bank-info {
+            font-size: 0.82rem; color: var(--text-muted); margin-bottom: 12px;
+            padding: 8px 16px; background: rgba(255,255,255,0.03);
+            border-radius: 10px; border: 1px solid var(--glass-border); display: none;
+        }
+        .copy-btn {
+            background: rgba(220,20,60,0.1); border: 1px solid rgba(220,20,60,0.3);
+            color: var(--red); padding: 9px 24px; border-radius: 50px;
+            cursor: pointer; font-family: 'Cairo', sans-serif;
+            font-weight: 700; font-size: 0.85rem;
+            transition: all 0.3s; display: inline-flex; align-items: center; gap: 6px;
+        }
+        .copy-btn:hover { background: rgba(220,20,60,0.18); box-shadow: 0 4px 16px var(--red-glow); }
+
+        /* ── SUMMARY BAR ── */
+        .summary-bar {
+            background: var(--surface2); border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 14px 20px;
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 20px; flex-wrap: wrap;
+        }
+        .summary-item { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; }
+        .summary-label { color: var(--text-muted); }
+        .summary-value { color: var(--text); font-weight: 700; }
+        .summary-sep { color: var(--text-dim); font-size: 0.6rem; }
+
+        /* ── BUTTONS ── */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--red), var(--red-dark));
+            color: white; border: none; padding: 15px 32px; border-radius: 50px;
+            font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 1rem;
+            cursor: pointer; box-shadow: 0 6px 20px var(--red-glow);
+            transition: all 0.3s; display: inline-flex; align-items: center; gap: 10px;
+            width: 100%; justify-content: center;
+        }
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 32px var(--red-glow); }
+        .btn-primary:active { transform: translateY(-1px); }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25D366, #1da851);
+            color: white; border: none; padding: 15px 32px; border-radius: 50px;
+            font-family: 'Cairo', sans-serif; font-weight: 800; font-size: 1rem;
+            cursor: pointer; box-shadow: 0 6px 20px var(--green-glow);
+            transition: all 0.3s; display: flex; align-items: center; gap: 10px;
+            width: 100%; justify-content: center; text-decoration: none; margin-top: 16px;
+        }
+        .btn-whatsapp:hover { transform: translateY(-3px); box-shadow: 0 12px 32px var(--green-glow); }
+
+        .btn-back {
+            background: transparent; border: 1px solid var(--glass-border2);
+            color: var(--text-muted); padding: 8px 18px; border-radius: 50px;
+            font-family: 'Cairo', sans-serif; font-weight: 600; font-size: 0.82rem;
+            cursor: pointer; transition: all 0.3s;
+            display: inline-flex; align-items: center; gap: 7px; margin-bottom: 18px;
+        }
+        .btn-back:hover { border-color: var(--red); color: var(--red); }
+
+        /* ── SHINE ANIMATION ── */
+        .shine-btn { position: relative; overflow: hidden; }
+        .shine-btn::before {
+            content: ''; position: absolute; top: 0; left: -100%;
+            width: 60%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+            animation: shine 2.8s ease-in-out infinite;
+        }
+        @keyframes shine { 0%{left:-100%} 50%{left:130%} 100%{left:130%} }
+
+        /* ── WHATSAPP NOTICE ── */
+        .whatsapp-notice {
+            display: flex; align-items: center; gap: 14px;
+            background: rgba(37,211,102,0.08); border: 1px solid rgba(37,211,102,0.25);
+            border-radius: 16px; padding: 16px 18px; margin-bottom: 18px;
+        }
+        .notice-icon { font-size: 1.8rem; color: #25D366; filter: drop-shadow(0 0 10px rgba(37,211,102,0.4)); flex-shrink: 0; }
+        .notice-text { font-size: 0.88rem; font-weight: 700; color: var(--text); line-height: 1.5; }
+        .notice-sub { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+
+        /* ── DATE INPUT STYLED ── */
+        input[type="date"].form-input {
+            color-scheme: dark;
+        }
+        input[type="date"].form-input::-webkit-calendar-picker-indicator {
+            filter: invert(0.6) sepia(1) hue-rotate(300deg);
+            cursor: pointer;
+        }
+
+        /* ── FIELD ROW (2 cols) ── */
+        .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        /* mobile */
+        @media (max-width: 540px) {
+            .btn-grid { grid-template-columns: 1fr; }
+            .payment-methods { grid-template-columns: repeat(2, 1fr); }
+            .package-grid { grid-template-columns: 1fr; }
+            .main { padding: 20px 14px 60px; }
+            .field-row { grid-template-columns: 1fr; }
+        }
+    </style>
+
+    <style id="decor-guard">
+        [data-gym-decor] { visibility: hidden; }
+        html.decor-ready [data-gym-decor] { visibility: visible; }
+        .winter-fringe, .winter-bank, .winter-snow { visibility: hidden; }
+        html.decor-ready .winter-fringe, html.decor-ready .winter-bank, html.decor-ready .winter-snow { visibility: visible; }
+    </style>
+</head>
+<body>
+    <canvas id="particles-canvas"></canvas>
+    <div class="bg-glow">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <a href="index.html" class="home-link">
+            <i class="fas fa-home"></i> الرئيسية
+        </a>
+    </header>
+
+    <main class="main">
+
+        <!-- STEP PROGRESS -->
+        <div class="progress-bar" id="progress-bar">
+            <div class="step-dot active" id="prog-1">
+                <div class="step-circle">1</div>
+                <div class="step-label">الفرع</div>
+            </div>
+            <div class="step-dot" id="prog-2">
+                <div class="step-circle">2</div>
+                <div class="step-label">النوع</div>
+            </div>
+            <div class="step-dot" id="prog-3">
+                <div class="step-circle">3</div>
+                <div class="step-label">البيانات</div>
+            </div>
+            <div class="step-dot" id="prog-4">
+                <div class="step-circle">4</div>
+                <div class="step-label">الدفع</div>
+            </div>
+        </div>
+
+        <!-- STEP 1: BRANCH -->
+        <div id="step-branch" class="step-container active">
+            <div class="card">
+                <div class="card-title"><span class="ct-dot"></span> اختر الفرع</div>
+                <div class="btn-grid">
+                    <button class="choice-btn" onclick="selectBranch('kurdy')">
+                        <span class="btn-icon"><i class="fas fa-map-marker-alt"></i></span>
+                        <div class="btn-label">فرع الكردي</div>
+                        <div class="btn-sub">الفرع الرئيسي</div>
+                    </button>
+                    <button class="choice-btn" onclick="selectBranch('elgmalia')">
+                        <span class="btn-icon"><i class="fas fa-building"></i></span>
+                        <div class="btn-label">فرع الجمالية</div>
+                        <div class="btn-sub">الفرع الثاني</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: ACTION -->
+        <div id="step-action" class="step-container">
+            <button class="btn-back" onclick="goBack('step-branch', 1)">
+                <i class="fas fa-arrow-right"></i> رجوع
+            </button>
+            <div class="card">
+                <div class="card-title"><span class="ct-dot"></span> نوع العملية</div>
+                <div class="btn-grid">
+                    <button class="choice-btn" onclick="selectAction('new')">
+                        <span class="btn-icon"><i class="fas fa-user-plus"></i></span>
+                        <div class="btn-label">اشتراك جديد</div>
+                        <div class="btn-sub">عضو جديد</div>
+                    </button>
+                    <button class="choice-btn" onclick="selectAction('renew')">
+                        <span class="btn-icon"><i class="fas fa-sync-alt"></i></span>
+                        <div class="btn-label">تجديد اشتراك</div>
+                        <div class="btn-sub">عضو حالي</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3: INFO + PACKAGES -->
+        <div id="step-info" class="step-container">
+            <button class="btn-back" onclick="goBack('step-action', 2)">
+                <i class="fas fa-arrow-right"></i> رجوع
+            </button>
+
+            <div class="card">
+                <div class="card-title"><span class="ct-dot"></span> بياناتك الشخصية</div>
+
+                <!-- NEW SUBSCRIPTION FIELDS -->
+                <div id="new-fields" style="display:none;">
+
+                    <div class="whatsapp-notice">
+                        <i class="fab fa-whatsapp notice-icon"></i>
+                        <div>
+                            <div class="notice-text">يفضل أن يكون الرقم به واتساب</div>
+                            <div class="notice-sub">سيتم إرسال كود العضوية الجديد عبر واتساب</div>
+                        </div>
+                    </div>
+
+                    <!-- Full Name -->
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-user"></i> الاسم الثلاثي</label>
+                        <input type="text" id="full-name" class="form-input" placeholder="الاسم الأول / الأب / الجد">
+                    </div>
+
+                    <!-- Phone -->
+                    <div class="input-group">
+                        <label class="input-label"><i class="fab fa-whatsapp"></i> رقم الهاتف</label>
+                        <div class="input-wrapper">
+                            <input type="tel" id="phone-number" class="form-input" placeholder="01XXXXXXXXX">
+                            <span class="input-badge"><i class="fab fa-whatsapp"></i> واتساب مفضل</span>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-comment-dots"></i> وصف / ملاحظات</label>
+                        <textarea id="member-notes" class="form-textarea" placeholder="أي معلومات إضافية مثل: لياقة، إنقاص وزن، بناء عضلات..."></textarea>
+                    </div>
+
+                    <hr class="field-divider">
+
+                    <!-- Birthdate + Subscription Date -->
+                    <div class="field-row">
+                        <!-- Birthdate -->
+                        <div class="input-group">
+                            <label class="input-label"><i class="fas fa-birthday-cake"></i> تاريخ الميلاد</label>
+                            <input type="date" id="birth-date" class="form-input" onchange="calcAge()" max="">
+                            <div class="age-result" id="age-result">
+                                <span class="age-icon">🎂</span>
+                                <div class="age-info">
+                                    <div class="age-number" id="age-number">0</div>
+                                    <div class="age-label">سنة</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Subscription Date -->
+                        <div class="input-group">
+                            <label class="input-label"><i class="fas fa-calendar-check"></i> تاريخ الاشتراك</label>
+                            <input type="date" id="sub-date" class="form-input">
+                        </div>
+                    </div>
+
+                    <hr class="field-divider">
+
+                </div>
+
+                <!-- RENEW FIELDS -->
+                <div id="renew-fields" style="display:none;">
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-id-card"></i> كود العضوية القديم</label>
+                        <input type="text" id="membership-code" class="form-input" placeholder="ادخل كود العضوية الخاص بك">
+                    </div>
+                </div>
+
+                <hr class="field-divider">
+                <div class="section-subtitle">اختر الباقة المناسبة</div>
+                <div id="package-list" class="package-grid"></div>
+
+                <button class="btn-primary shine-btn" style="margin-top: 22px;" onclick="goToPayment()">
+                    متابعة لاختيار وسيلة الدفع
+                    <i class="fas fa-credit-card"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 4: PAYMENT -->
+        <div id="step-payment" class="step-container">
+            <button class="btn-back" onclick="goBack('step-info', 3)">
+                <i class="fas fa-arrow-right"></i> رجوع
+            </button>
+
+            <!-- Summary -->
+            <div class="summary-bar" id="summary-bar"></div>
+
+            <div class="card">
+                <div class="card-title"><span class="ct-dot"></span> اختر وسيلة الدفع</div>
+                <div class="payment-methods">
+                    <button class="method-btn" onclick="selectMethod('vodafone', '01065278069')">
+                        <img src="images/vedafone.jpg" alt="Vodafone Cash">
+                    </button>
+                    <button class="method-btn" onclick="selectMethod('orange', '01065278069')">
+                        <img src="images/orange.png" alt="Orange Cash">
+                    </button>
+                    <button class="method-btn" onclick="selectMethod('instapay', '01065278069')">
+                        <img src="images/inistapay.png" alt="InstaPay">
+                    </button>
+                    <button class="method-btn" onclick="selectMethod('wepay', '01065278069')">
+                        <img src="images/wepay.png" alt="WE Pay">
+                    </button>
+                    <button class="method-btn" onclick="selectMethod('bank', '2130333000037498')">
+                        <img src="images/bank.png" alt="Bank">
+                    </button>
+                </div>
+
+                <div id="payment-details" style="display:none; animation: fadeSlide 0.4s ease-out;">
+                    <div class="number-card">
+                        <div class="number-card-label"><i class="fas fa-phone-alt"></i> &nbsp;رقم التحويل</div>
+                        <span id="display-number" class="number-display">01065278069</span>
+                        <div id="bank-info" class="bank-info">👤 الاسم: خالد محمد احمد احمد</div>
+                        <button class="copy-btn" onclick="copyNumber()">
+                            <i class="fas fa-copy"></i> نسخ الرقم
+                        </button>
+                    </div>
+
+                    <!-- Screenshot Notice -->
+                    <div class="screenshot-notice">
+                        <div class="notice-icon"><i class="fas fa-camera"></i></div>
+                        <div>
+                            <div class="notice-text">📸 بعد إتمام التحويل، التقط سكرين شوت لعملية التحويل وأرسله مع بياناتك عبر واتساب</div>
+                            <div class="notice-sub">يُرجى إرفاق صورة واضحة تُثبت إتمام عملية التحويل حتى يتم تفعيل اشتراكك بسرعة</div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label"><i class="fas fa-mobile-alt"></i> الرقم المحول منه</label>
+                        <input type="text" id="sender-number" class="form-input" placeholder="ادخل رقم الموبايل أو المحفظة">
+                    </div>
+
+                    <button class="btn-whatsapp shine-btn" onclick="sendToWhatsApp()">
+                        <i class="fab fa-whatsapp" style="font-size: 1.3rem;"></i>
+                        تأكيد وإرسال البيانات عبر واتساب
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    
+    <script>
+/* ============================================================
+   Popeye Gym - إعدادات Firebase (مشروع popeye-gym-f5dab)
+   ============================================================ */
+window.GYM_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC9qml4udH3DE1VZHJrORXIT2qr0BJ6RIU",
+  authDomain: "popeye-gym-f5dab.firebaseapp.com",
+  projectId: "popeye-gym-f5dab",
+  storageBucket: "popeye-gym-f5dab.firebasestorage.app",
+  messagingSenderId: "460740215657",
+  appId: "1:460740215657:web:edabc1ee50b09adbc873f8"
+};
+
+/* إيميل الأدمن اللي بيدخل بيه اللوحة (نفس الإيميل في قواعد Firestore) */
+window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
+
+    </script>
+    <script>
+/* ============================================================
+   Popeye Gym - تحميل الأسعار والمواعيد من قاعدة البيانات
+   يقرأ من Firestore ويحدّث الصفحة، ولو النت قطع أو الداتا
+   مش متظبطة بيسيب اللي مكتوب في الصفحة زي ما هو.
+   ============================================================ */
+(function () {
+  var GYM = window.GYM = window.GYM || {};
+  var CFG = window.GYM_FIREBASE_CONFIG || null;
+
+  /* أسعار احتياطية (نفس الموجود في الموقع) عشان لوحة الدفع تشتغل قبل أي داتا */
+  var DEFAULT_PRICES = {
+    kurdy:    { men: { day: 40, month: 400, twoMonths: 700 }, women: { day: 40, month: 300, twoMonths: 500 } },
+    elgmalia: { men: { day: 40, month: 400, twoMonths: 700 }, women: { day: 40, month: 300, twoMonths: 500, sixMonth: 400, sixTwoMonths: 700 } }
+  };
+
+  GYM.branches = {};
+  GYM.settings = null;
+  GYM.products = [];
+  GYM.decor = {};
+  GYM.ready = false;
+  var listeners = [];
+
+  GYM.onData = function (fn) {
+    listeners.push(fn);
+    if (GYM.ready) { try { fn(GYM); } catch (e) { console.warn(e); } }
+  };
+  var prodListeners = [];
+  GYM.onProducts = function (fn) {
+    prodListeners.push(fn);
+    if (GYM.products.length) { try { fn(GYM); } catch (e) { console.warn(e); } }
+  };
+  function emitProducts() {
+    prodListeners.forEach(function (f) { try { f(GYM); } catch (e) { console.warn(e); } });
+  }
+
+  function emit() {
+    listeners.forEach(function (f) { try { f(GYM); } catch (e) { console.warn(e); } });
+  }
+  /* إظهار/إخفاء صورة الهيدر (صور وزينة الصفحات) */
+  var decorStash = [];
+  GYM.applyDecor = function (page) {
+    var d = GYM.decor || {};
+    var cfg = d[page];
+    if (cfg === undefined) return;
+    var mode = 'show', url = '';
+    if (cfg === false) mode = 'hide';
+    else if (cfg === true) mode = 'show';
+    else if (cfg && typeof cfg === 'object') { mode = cfg.mode || 'show'; url = cfg.url || ''; }
+
+    /* ثلج الهيدر يتبع نفس مفتاح الصورة */
+    var snow = document.querySelectorAll('.snow-stream');
+    for (var si = 0; si < snow.length; si++) snow[si].style.display = (mode === 'show') ? '' : 'none';
+
+    function findEls() {
+      var list = Array.prototype.slice.call(document.querySelectorAll('[data-gym-decor]'));
+      if (!list.length) list = Array.prototype.slice.call(document.querySelectorAll('img[src*="t.jpg"]')).slice(0, 1);
+      return list;
+    }
+    var els = findEls();
+
+    if (mode === 'remove') {
+      els.forEach(function (el) {
+        var wrap = el.closest ? el.closest('.ac-img-wrap') : null;
+        var node = wrap || el;
+        if (!node.parentNode) return;
+        decorStash.push({ html: node.outerHTML, parent: node.parentNode, next: node.nextSibling });
+        node.parentNode.removeChild(node);
+      });
+      return;
+    }
+
+    if (!els.length && decorStash.length) {
+      var back = decorStash;
+      decorStash = [];
+      back.forEach(function (s) {
+        if (!s.parent || !s.parent.isConnected) return;
+        var tmp = document.createElement('div');
+        tmp.innerHTML = s.html;
+        var node = tmp.firstElementChild;
+        if (!node) return;
+        if (s.next && s.next.parentNode === s.parent) s.parent.insertBefore(node, s.next);
+        else s.parent.appendChild(node);
+      });
+      els = findEls();
+    }
+
+    els.forEach(function (el) {
+      var wrap = el.closest ? el.closest('.ac-img-wrap') : null;
+      if (!el.getAttribute('data-gym-orig')) el.setAttribute('data-gym-orig', el.getAttribute('src') || '');
+      el.style.display = (mode === 'hide') ? 'none' : '';
+      if (wrap) wrap.style.display = (mode === 'hide') ? 'none' : '';
+      var want = url || el.getAttribute('data-gym-orig');
+      if (want && el.getAttribute('src') !== want) el.setAttribute('src', want);
+    });
+  };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  GYM.esc = esc;
+
+  /* 14:00 -> 2:00 مساءً */
+  GYM.fmtTime = function (t) {
+    if (!t || typeof t !== 'string' || t.indexOf(':') < 0) return t || '';
+    var p = t.split(':'), h = parseInt(p[0], 10), m = (p[1] || '00').slice(0, 2);
+    if (isNaN(h)) return t;
+    var suffix = 'صباحاً';
+    if (h === 12) suffix = 'ظهراً';
+    else if (h > 12) suffix = 'مساءً';
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return h12 + ':' + m + ' ' + suffix;
+  };
+
+  /* بناء باقات صفحة الدفع من الأسعار */
+  GYM.buildPackages = function (branchId) {
+    var b = GYM.branches[branchId] || {};
+    var pr = b.prices || DEFAULT_PRICES[branchId] || DEFAULT_PRICES.kurdy;
+    var men = pr.men || {}, women = pr.women || {};
+    var pre = branchId === 'elgmalia' ? 'g' : 'k';
+    var out = [], n = 1;
+    function add(name, num) {
+      if (num === '' || num == null || isNaN(Number(num))) return;
+      out.push({ id: pre + (n++), name: name, price: Number(num) + ' جنيه', num: Number(num) });
+    }
+    var six = (women.sixMonth != null && women.sixMonth !== '');
+    add('يومي رجال/نساء', men.day != null ? men.day : women.day);
+    add('شهر رجال', men.month);
+    add('شهرين رجال', men.twoMonths);
+    add('شهر نساء' + (six ? ' (3 أيام/أسبوع)' : ''), women.month);
+    add('شهرين نساء' + (six ? ' (3 أيام/أسبوع)' : ''), women.twoMonths);
+    if (six) {
+      add('شهر نساء (6 أيام/أسبوع)', women.sixMonth);
+      add('شهرين نساء (6 أيام/أسبوع)', women.sixTwoMonths);
+    }
+    return out;
+  };
+
+  function getPath(obj, path) {
+    var parts = path.split('.'), cur = obj;
+    for (var i = 0; i < parts.length; i++) {
+      if (cur == null) return null;
+      cur = cur[parts[i]];
+    }
+    return cur;
+  }
+
+  /* ---- الصفحات: أسعار + مواعيد الفرع ---- */
+  GYM.applyBranch = function (branchId) {
+    var b = GYM.branches[branchId];
+    if (!b) return false;
+
+    document.querySelectorAll('[data-gym-price]').forEach(function (el) {
+      var v = getPath(b.prices || {}, el.getAttribute('data-gym-price'));
+      if (v != null && v !== '') el.innerHTML = esc(v) + ' <span>جنيه</span>';
+    });
+
+    var grid = document.querySelector('[data-gym-schedule]');
+    if (grid && b.hours) {
+      var m = b.hours.men || {}, w = b.hours.women || {};
+      var menTime = m.text ? m.text : (m.from && m.to ? GYM.fmtTime(m.from) + ' - ' + GYM.fmtTime(m.to) : '');
+      var html = '<div class="schedule-card"><h3><i class="fas fa-male"></i>مواعيد الرجال</h3>';
+      if (menTime) html += '<div class="schedule-time">' + esc(menTime) + '</div>';
+      if (m.daysText) html += '<div class="schedule-days"><span class="day-badge">' + esc(m.daysText) + '</span></div>';
+      if (m.note) html += '<p class="schedule-note" style="margin-top:15px;color:var(--text-gray);">' + esc(m.note) + '</p>';
+      if (m.friday) html += '<p class="schedule-note" style="margin-top:10px;font-weight:600;">الجمعة: ' + esc(m.friday) + '</p>';
+      html += '</div>';
+
+      html += '<div class="schedule-card"><h3><i class="fas fa-female"></i>مواعيد النساء</h3>';
+      (w.slots || []).forEach(function (s) {
+        var t = s.text ? s.text : (s.from && s.to ? GYM.fmtTime(s.from) + ' - ' + GYM.fmtTime(s.to) : '');
+        if (t) html += '<div class="schedule-time">' + esc(t) + '</div>';
+        if (s.days && s.days.length) {
+          html += '<div class="schedule-days">' + s.days.map(function (d) {
+            return '<span class="day-badge">' + esc(d) + '</span>';
+          }).join('') + '</div>';
+        }
+      });
+      if (w.note) html += '<p class="schedule-note" style="margin-top:12px;">' + esc(w.note) + '</p>';
+      html += '</div>';
+      grid.innerHTML = html;
+    }
+
+    document.querySelectorAll('[data-gym-note]').forEach(function (el) {
+      var key = el.getAttribute('data-gym-note');
+      var v = key === 'weekNote' ? b.weekNote : b.note;
+      if (!v) return;
+      var span = el.querySelector('span');
+      if (span) span.textContent = v; else el.textContent = v;
+    });
+    return true;
+  };
+
+  /* ---- صفحة الدفع: أرقام التحويل ---- */
+  GYM.paymentWa = function () {
+    var p = (GYM.settings && GYM.settings.payment) || {};
+    var w = p.wa || p.wallet || '01065278069';
+    return String(w).replace(/\D/g, '').replace(/^0/, '20');
+  };
+  GYM.applyKashPayment = function () {
+    var p = (GYM.settings && GYM.settings.payment) || {};
+    var wallet = p.wallet || '01065278069';
+    var bank = p.bank || '2130333000037498';
+    var name = p.name || 'خالد محمد احمد احمد';
+    document.querySelectorAll('.method-btn').forEach(function (btn) {
+      var oc = btn.getAttribute('onclick') || '';
+      var m = oc.match(/selectMethod\('([^']+)'/);
+      if (!m) return;
+      var method = m[1];
+      btn.setAttribute('onclick', "selectMethod('" + method + "', '" + (method === 'bank' ? bank : wallet) + "')");
+    });
+    var dn = document.getElementById('display-number');
+    if (dn) dn.textContent = wallet;
+    var bi = document.getElementById('bank-info');
+    if (bi) bi.textContent = '👤 الاسم: ' + name;
+  };
+
+  /* ---- التحميل ---- */
+  function loadScript(src) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = no;
+      document.head.appendChild(s);
+    });
+  }
+
+  function cacheGet() {
+    try { return JSON.parse(localStorage.getItem('gymCache') || 'null'); } catch (e) { return null; }
+  }
+  function cacheSet() {
+    try {
+      localStorage.setItem('gymCache', JSON.stringify({ branches: GYM.branches, settings: GYM.settings, products: GYM.products, decor: GYM.decor }));
+    } catch (e) {}
+  }
+
+  var cached = cacheGet();
+  if (cached) {
+    if (cached.branches) GYM.branches = cached.branches;
+    if (cached.settings) GYM.settings = cached.settings;
+    if (cached.products) GYM.products = cached.products;
+    if (cached.decor) GYM.decor = cached.decor;
+    GYM.ready = true;
+  }
+  if (GYM.ready) setTimeout(emit, 0);
+
+  if (!CFG || !CFG.projectId) return;
+
+  var V = '10.12.2';
+  Promise.all([
+    loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-app-compat.js'),
+    loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore-compat.js')
+  ]).then(function () {
+    var app = firebase.initializeApp(CFG, 'popeye');
+    var db = app.firestore();
+    try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
+    db.collection('branches').onSnapshot(function (sn) {
+      sn.docs.forEach(function (d) { GYM.branches[d.id] = d.data(); });
+      cacheSet(); emit();
+    }, function (e) { console.warn('gym data: branches', e && e.code); });
+    db.collection('settings').doc('decor').onSnapshot(function (d) {
+      GYM.decor = d.exists ? (d.data() || {}) : {};
+      document.documentElement.classList.add('decor-ready');
+      cacheSet(); emit();
+    }, function (e) { console.warn('gym data: decor', e && e.code); document.documentElement.classList.add('decor-ready'); });
+    db.collection('settings').doc('main').onSnapshot(function (d) {
+      if (d.exists) { GYM.settings = d.data(); }
+      cacheSet(); emit();
+    }, function (e) { console.warn('gym data: settings', e && e.code); });
+    db.collection('products').onSnapshot(function (sn) {
+      GYM.products = sn.docs.map(function (d) {
+        var o = d.data() || {};
+        if (!o.id) o.id = d.id;
+        return o;
+      });
+      cacheSet(); emitProducts();
+    }, function (e) { console.warn('gym data: products', e && e.code); });
+  }).catch(function (e) { console.warn('gym data: sdk', e); });
+})();
+
+    </script>
+    <script>
+        /* ── PARTICLE BACKGROUND ── */
+        (function() {
+            const canvas = document.getElementById('particles-canvas');
+            const ctx = canvas.getContext('2d');
+            let W, H, particles = [];
+            function resize() { W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+            resize(); window.addEventListener('resize', resize);
+            function Particle() {
+                this.x = Math.random() * W; this.y = Math.random() * H;
+                this.r = Math.random() * 1.5 + 0.4;
+                this.vx = (Math.random() - 0.5) * 0.3; this.vy = (Math.random() - 0.5) * 0.3;
+                this.alpha = Math.random() * 0.5 + 0.1;
+                this.color = Math.random() < 0.5 ? '#DC143C' : '#F5A623';
+            }
+            for (let i = 0; i < 90; i++) particles.push(new Particle());
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+                particles.forEach(p => {
+                    p.x += p.vx; p.y += p.vy;
+                    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+                    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color; ctx.globalAlpha = p.alpha; ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+
+        /* ── APP STATE ── */
+        let selectedBranch = '', selectedAction = '', selectedMethod = '', selectedPackage = null;
+
+        const packages = { kurdy: [], elgmalia: [] };
+
+        /* الأسعار بتيجي من قاعدة البيانات، ولو مش متاحة بنستخدم الافتراضي */
+        function rebuildPackages() {
+            packages.kurdy = GYM.buildPackages('kurdy');
+            packages.elgmalia = GYM.buildPackages('elgmalia');
+        }
+
+        /* ── PROGRESS ── */
+        function setProgress(step) {
+            for (let i = 1; i <= 4; i++) {
+                const el = document.getElementById('prog-' + i);
+                el.className = 'step-dot' + (i < step ? ' done' : i === step ? ' active' : '');
+                const circle = el.querySelector('.step-circle');
+                if (i < step) circle.innerHTML = '<i class="fas fa-check" style="font-size:0.65rem;"></i>';
+                else circle.innerHTML = i;
+            }
+        }
+
+        function showStep(stepId, progress) {
+            document.querySelectorAll('.step-container').forEach(s => s.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+            setProgress(progress);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goBack(stepId, progress) { showStep(stepId, progress); }
+
+        /* ── BRANCH ── */
+        function selectBranch(branch) {
+            selectedBranch = branch;
+            updatePackageList();
+            showStep('step-action', 2);
+        }
+
+        /* ── ACTION ── */
+        function selectAction(action) {
+            selectedAction = action;
+            document.getElementById('new-fields').style.display = action === 'new' ? 'block' : 'none';
+            document.getElementById('renew-fields').style.display = action === 'renew' ? 'block' : 'none';
+
+            // Auto-set today's date for subscription
+            if (action === 'new') {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                document.getElementById('sub-date').value = `${yyyy}-${mm}-${dd}`;
+                // Set max birthdate = today
+                document.getElementById('birth-date').max = `${yyyy}-${mm}-${dd}`;
+            }
+            showStep('step-info', 3);
+        }
+
+        /* ── PACKAGES ── */
+        function updatePackageList() {
+            const list = document.getElementById('package-list');
+            list.innerHTML = '';
+            packages[selectedBranch].forEach(pkg => {
+                const card = document.createElement('div');
+                card.className = 'package-card';
+                card.onclick = () => selectPackage(pkg.id, card);
+                card.innerHTML = `<h4>${pkg.name}</h4><div class="price">${pkg.price}</div>`;
+                list.appendChild(card);
+            });
+        }
+
+        function selectPackage(pkgId, element) {
+            selectedPackage = packages[selectedBranch].find(p => p.id === pkgId);
+            document.querySelectorAll('.package-card').forEach(c => c.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        /* ── AGE CALCULATOR ── */
+        function calcAge() {
+            const birthVal = document.getElementById('birth-date').value;
+            const ageResult = document.getElementById('age-result');
+            if (!birthVal) { ageResult.classList.remove('show'); return; }
+
+            const birth = new Date(birthVal);
+            const today = new Date();
+            let age = today.getFullYear() - birth.getFullYear();
+            const m = today.getMonth() - birth.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
+
+            if (age < 0 || age > 120) { ageResult.classList.remove('show'); return; }
+
+            document.getElementById('age-number').textContent = age;
+            ageResult.classList.add('show');
+        }
+
+        /* ── GO TO PAYMENT ── */
+        function goToPayment() {
+            if (selectedAction === 'new') {
+                const name = document.getElementById('full-name').value.trim();
+                const phone = document.getElementById('phone-number').value.trim();
+                const subDate = document.getElementById('sub-date').value;
+
+                if (!name || name.split(' ').filter(Boolean).length < 3) {
+                    shakeAlert('يرجى إدخال الاسم الثلاثي كاملاً'); return;
+                }
+                if (!phone) { shakeAlert('يرجى إدخال رقم الهاتف'); return; }
+                if (!subDate) { shakeAlert('يرجى تحديد تاريخ الاشتراك'); return; }
+            }
+            if (selectedAction === 'renew' && !document.getElementById('membership-code').value.trim()) {
+                shakeAlert('يرجى إدخال كود العضوية'); return;
+            }
+            if (!selectedPackage) { shakeAlert('يرجى اختيار الباقة'); return; }
+
+            const branchName = selectedBranch === 'kurdy' ? 'فرع الكردي' : 'فرع الجمالية';
+            const actionName = selectedAction === 'new' ? 'اشتراك جديد' : 'تجديد اشتراك';
+
+            document.getElementById('summary-bar').innerHTML = `
+                <div class="summary-item"><i class="fas fa-map-marker-alt" style="color:var(--red);"></i><span class="summary-value">${branchName}</span></div>
+                <span class="summary-sep">●</span>
+                <div class="summary-item"><i class="fas fa-tag" style="color:var(--gold);"></i><span class="summary-value">${actionName}</span></div>
+                <span class="summary-sep">●</span>
+                <div class="summary-item"><i class="fas fa-box" style="color:var(--blue);"></i><span class="summary-value">${selectedPackage.name}</span></div>
+                <span class="summary-sep">●</span>
+                <div class="summary-item"><span class="summary-value" style="color:var(--gold);">${selectedPackage.price}</span></div>
+            `;
+
+            document.getElementById('payment-details').style.display = 'none';
+            document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+            showStep('step-payment', 4);
+        }
+
+        /* ── PAYMENT METHOD ── */
+        function selectMethod(method, number) {
+            selectedMethod = method;
+            document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            document.getElementById('display-number').innerText = number;
+            const bankInfo = document.getElementById('bank-info');
+            bankInfo.style.display = method === 'bank' ? 'block' : 'none';
+            const details = document.getElementById('payment-details');
+            details.style.display = 'block';
+            details.style.animation = 'none';
+            details.offsetHeight;
+            details.style.animation = 'fadeSlide 0.4s ease-out';
+        }
+
+        function copyNumber() {
+            const num = document.getElementById('display-number').innerText;
+            navigator.clipboard.writeText(num).then(() => {
+                const btn = event.currentTarget;
+                btn.innerHTML = '<i class="fas fa-check"></i> تم النسخ!';
+                btn.style.borderColor = 'var(--green)';
+                btn.style.color = 'var(--green)';
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="fas fa-copy"></i> نسخ الرقم';
+                    btn.style.borderColor = '';
+                    btn.style.color = '';
+                }, 2000);
+            });
+        }
+
+        /* ── WHATSAPP ── */
+        function sendToWhatsApp() {
+            const senderNum = document.getElementById('sender-number').value.trim();
+            if (!senderNum) { shakeAlert('يرجى إدخال الرقم المحول منه المال'); return; }
+
+            const branchName = selectedBranch === 'kurdy' ? 'الكردي' : 'الجمالية';
+            const actionName = selectedAction === 'new' ? 'اشتراك جديد' : 'تجديد اشتراك';
+
+            let userInfo = '';
+            if (selectedAction === 'new') {
+                const name = document.getElementById('full-name').value.trim();
+                const phone = document.getElementById('phone-number').value.trim();
+                const notes = document.getElementById('member-notes').value.trim();
+                const birthDate = document.getElementById('birth-date').value;
+                const subDate = document.getElementById('sub-date').value;
+                const ageEl = document.getElementById('age-number');
+                const age = document.getElementById('age-result').classList.contains('show') ? ageEl.textContent + ' سنة' : '—';
+
+                // Format dates nicely
+                const fmtDate = (d) => {
+                    if (!d) return '—';
+                    const [y, m, dd] = d.split('-');
+                    return `${dd}/${m}/${y}`;
+                };
+
+                userInfo =
+                    `👤 الاسم: ${name}\n` +
+                    `📱 الهاتف: ${phone}\n` +
+                    `🎂 تاريخ الميلاد: ${fmtDate(birthDate)} (العمر: ${age})\n` +
+                    `📅 تاريخ الاشتراك: ${fmtDate(subDate)}` +
+                    (notes ? `\n📝 ملاحظات: ${notes}` : '');
+            } else {
+                userInfo = `🪪 كود العضوية: ${document.getElementById('membership-code').value}`;
+            }
+
+            const text =
+                `✅ تأكيد عملية دفع - Popeye GYM\n` +
+                `━━━━━━━━━━━━━━━━━━━━━\n` +
+                `🏋️ الفرع: ${branchName}\n` +
+                `📋 العملية: ${actionName}\n` +
+                `━━━━━━━━━━━━━━━━━━━━━\n` +
+                `${userInfo}\n` +
+                `━━━━━━━━━━━━━━━━━━━━━\n` +
+                `📦 الباقة: ${selectedPackage.name} (${selectedPackage.price})\n` +
+                `💳 وسيلة الدفع: ${selectedMethod}\n` +
+                `📞 رقم التحويل: ${document.getElementById('display-number').innerText}\n` +
+                `📱 الرقم المحول منه: ${senderNum}\n` +
+                `━━━━━━━━━━━━━━━━━━━━━`;
+
+            window.open(('https://wa.me/' + GYM.paymentWa() + '?text=') + encodeURIComponent(text), '_blank');
+        }
+
+        function shakeAlert(msg) {
+            alert(msg);
+        }
+    </script>
+    <script>
+        rebuildPackages();
+        GYM.applyKashPayment();
+        GYM.onData(function () {
+            rebuildPackages();
+            GYM.applyKashPayment();
+            if (selectedBranch && document.getElementById('package-list')) updatePackageList();
+        });
+    </script>
+</body>
+</html>

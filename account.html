@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>حسابك — Popeye Gym</title>
+<meta name="theme-color" content="#07080C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  [hidden]{display:none!important}
+  :root{
+    --red:#DC143C; --red-2:#8E0B24; --red-glow:rgba(220,20,60,.35);
+    --gold:#F5A623; --green:#22C55E;
+    --bg:#07080C; --ink:#F4F6FA; --muted:#98A1B2; --dim:#6B7484;
+    --field:rgba(255,255,255,.055); --field-2:rgba(255,255,255,.09);
+    --ring:rgba(255,255,255,.07);
+    --radius:26px;
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Cairo',system-ui,sans-serif;color:var(--ink);
+    height:100dvh;line-height:1.7;overflow:hidden;position:relative;
+    background-color:#07080C;
+    background-image:
+      radial-gradient(1100px 720px at 92% -12%, rgba(220,20,60,.40), transparent 60%),
+      radial-gradient(900px 620px at -6% 108%, rgba(245,166,35,.14), transparent 62%),
+      radial-gradient(1200px 900px at 50% 30%, rgba(255,255,255,.03), transparent 70%);
+    background-repeat:no-repeat;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input{font-family:inherit}
+  ::selection{background:rgba(220,20,60,.35)}
+
+  /* ===== top bar ===== */
+  .top{position:relative;z-index:2;display:flex;align-items:center;gap:12px;padding:18px 20px;max-width:1180px;margin:0 auto}
+  .top img{width:44px;height:44px;object-fit:contain;border-radius:14px;background:rgba(255,255,255,.06);padding:5px}
+  .top .brand{display:flex;flex-direction:column;line-height:1.15}
+  .top .brand b{font-size:.98rem;font-weight:900;letter-spacing:.2px}
+  .top .brand small{font-size:.62rem;letter-spacing:.22em;color:var(--dim);font-weight:700}
+  .top .sp{flex:1}
+  .ghost{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;
+    background:rgba(255,255,255,.06);color:var(--ink);font-weight:800;font-size:.8rem;
+    transition:background .2s, transform .2s}
+  .ghost:hover{background:rgba(255,255,255,.11);transform:translateY(-1px)}
+  .ghost i{font-size:.78rem;color:var(--muted)}
+
+  /* ===== layout ===== */
+  .wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:10px 20px 54px;
+    display:grid;grid-template-columns:1fr;gap:26px;align-items:start}
+  @media(min-width:960px){
+    .wrap{grid-template-columns:1.05fr 460px;gap:48px;padding-top:34px;align-items:center;min-height:calc(100vh - 90px)}
+  }
+
+  /* ===== brand side ===== */
+  .brand-side{position:relative;padding:6px 2px 0}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.16em;
+    color:#FFB7C4;background:rgba(220,20,60,.14);padding:7px 14px;border-radius:999px;margin-bottom:16px}
+  .eyebrow span.dot{width:6px;height:6px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}
+  .brand-side h1{font-size:clamp(1.75rem,5.4vw,3rem);line-height:1.25;font-weight:900;letter-spacing:-.4px}
+  .brand-side h1 em{font-style:normal;background:linear-gradient(100deg,#FF5C7A,#DC143C 45%,#F5A623);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .brand-side p.lede{margin-top:14px;color:var(--muted);font-size:.95rem;max-width:46ch;font-weight:600}
+  .perks{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .perk{display:inline-flex;align-items:center;gap:9px;padding:10px 15px;border-radius:16px;
+    background:rgba(255,255,255,.045);font-size:.8rem;font-weight:700;color:#DCE1EA}
+  .perk i{color:var(--red);font-size:.8rem}
+  @media(max-width:959px){
+    .brand-side{padding-top:0}
+    .brand-side p.lede{font-size:.85rem;margin-top:10px}
+    .brand-side h1{font-size:1.62rem;line-height:1.3}
+    .perks{display:none}
+    .eyebrow{margin-bottom:12px;font-size:.68rem}
+    .wrap{padding-top:0;gap:18px}
+  }
+
+  /* ===== panel ===== */
+  .panel{
+    position:relative;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.035));
+    border-radius:var(--radius);padding:8px;box-shadow:0 40px 90px -30px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08);
+    backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  }
+  .panel-in{padding:18px 16px 22px}
+  @media(min-width:560px){.panel-in{padding:24px 24px 28px}}
+
+  .tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.055);
+    border-radius:18px;padding:5px;margin-bottom:20px}
+  .tabs button{position:relative;z-index:2;padding:11px 6px;border-radius:14px;font-weight:800;font-size:.86rem;
+    color:var(--muted);transition:color .25s}
+  .tabs button.on{color:#fff}
+  .tabs .ind{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);border-radius:14px;
+    background:linear-gradient(140deg,#DC143C,#A50E2B);box-shadow:0 10px 26px -8px var(--red-glow);
+    transition:transform .32s cubic-bezier(.4,1.3,.5,1);z-index:1}
+  .tabs[data-tab="signup"] .ind{transform:translateX(-100%)}
+
+  .form-head{margin-bottom:16px}
+  .form-head h2{font-size:1.12rem;font-weight:900}
+  .form-head p{font-size:.78rem;color:var(--dim);font-weight:700;margin-top:3px}
+
+  .field{position:relative;margin-bottom:11px}
+  .field i.ico{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:.82rem;
+    transition:color .2s;pointer-events:none}
+  .field input{
+    width:100%;height:54px;border:0;border-radius:16px;background:var(--field);color:var(--ink);
+    padding:0 46px 0 16px;font-size:.92rem;font-weight:700;outline:none;
+    transition:background .2s, box-shadow .2s;
+  }
+  .field input::placeholder{color:#6E7787;font-weight:600;font-size:.88rem}
+  .field input:focus{background:var(--field-2);box-shadow:0 0 0 2px rgba(220,20,60,.55)}
+  .field input:focus + i.ico,.field input:focus ~ i.ico{color:var(--red)}
+  .field .toggle{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:.82rem;
+    padding:8px;border-radius:10px}
+  .field .toggle:hover{color:var(--ink)}
+
+  /* avatar */
+  .avatar-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+  .avatar-pick{position:relative;width:74px;height:74px;flex:0 0 74px;border-radius:26px;overflow:hidden;
+    background:rgba(255,255,255,.06);display:grid;place-items:center;cursor:pointer;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:transform .2s}
+  .avatar-pick:hover{transform:translateY(-2px)}
+  .avatar-pick img{width:100%;height:100%;object-fit:cover;display:none}
+  .avatar-pick.has img{display:block}
+  .avatar-pick.has .ph{display:none}
+  .avatar-pick .ph{color:var(--dim);font-size:1.35rem}
+  .avatar-pick .cam{position:absolute;bottom:0;left:0;right:0;height:24px;display:grid;place-items:center;
+    background:linear-gradient(180deg,transparent,rgba(0,0,0,.65));color:#fff;font-size:.62rem;opacity:0;transition:opacity .2s}
+  .avatar-pick:hover .cam{opacity:1}
+  .avatar-row .hint{font-size:.74rem;color:var(--dim);font-weight:700;line-height:1.55}
+  .avatar-row .hint b{display:block;color:#C9D0DB;font-size:.82rem;font-weight:800}
+
+  .btn-primary{
+    width:100%;height:56px;border-radius:18px;font-weight:900;font-size:.96rem;color:#fff;margin-top:6px;
+    background:linear-gradient(140deg,#E8153F,#A50E2B);box-shadow:0 18px 40px -14px var(--red-glow);
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .18s, box-shadow .18s, filter .2s;
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 24px 50px -16px var(--red-glow);filter:brightness(1.05)}
+  .btn-primary:active{transform:translateY(0) scale(.995)}
+  .btn-primary[disabled]{opacity:.6;pointer-events:none}
+  .btn-primary .spin{width:17px;height:17px;border-radius:50%;border:2px solid rgba(255,255,255,.35);
+    border-top-color:#fff;animation:sp .8s linear infinite;display:none}
+  .btn-primary.loading .spin{display:block}
+  .btn-primary.loading .lbl{opacity:.65}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .msg{display:none;margin-top:11px;padding:12px 14px;border-radius:14px;font-size:.8rem;font-weight:800;line-height:1.6}
+  .msg.on{display:block}
+  .msg.err{background:rgba(220,20,60,.14);color:#FFB3C1}
+  .msg.ok{background:rgba(34,197,94,.13);color:#8BE9AE}
+
+  .alt{margin-top:14px;text-align:center;font-size:.78rem;color:var(--dim);font-weight:700}
+  .alt button{color:#FF8098;font-weight:900}
+
+  /* member panel */
+  .me{text-align:center;padding:6px 2px 0}
+  .me .ava{width:96px;height:96px;border-radius:32px;margin:0 auto 14px;overflow:hidden;display:grid;place-items:center;
+    background:linear-gradient(150deg,#DC143C,#8E0B24);box-shadow:0 20px 44px -18px var(--red-glow)}
+  .me .ava img{width:100%;height:100%;object-fit:cover;display:none}
+  .me .ava.has img{display:block}
+  .me .ava.has .ini{display:none}
+  .me .ava .ini{font-size:2rem;font-weight:900;color:#fff}
+  .me h2{font-size:1.3rem;font-weight:900}
+  .me .sub{color:var(--muted);font-size:.82rem;font-weight:700;margin-top:2px}
+  .badge{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:8px 16px;border-radius:999px;
+    font-size:.78rem;font-weight:900;background:rgba(245,166,35,.15);color:#F7C978}
+  .badge.ok{background:rgba(34,197,94,.15);color:#8BE9AE}
+  .badge.no{background:rgba(220,20,60,.15);color:#FFB3C1}
+  .badge i{font-size:.72rem}
+  .me .rows{margin-top:20px;background:rgba(255,255,255,.045);border-radius:20px;padding:6px 16px;text-align:right}
+  .me .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;font-size:.86rem}
+  .me .row + .row{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .me .row span{color:var(--dim);font-weight:700;font-size:.8rem}
+  .me .row b{font-weight:900}
+  .me .acts{display:grid;gap:10px;margin-top:18px}
+  .btn-soft{height:52px;border-radius:16px;background:rgba(255,255,255,.07);font-weight:800;font-size:.88rem;
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background .2s}
+  .btn-soft:hover{background:rgba(255,255,255,.12)}
+  .btn-soft.danger{color:#FF9BAF}
+  .pw{margin-top:14px;padding:14px;border-radius:18px;background:rgba(255,255,255,.04)}
+  .pw .field input{height:50px;font-size:.86rem}
+  .toast{display:none;margin-top:12px;padding:11px 14px;border-radius:14px;background:rgba(34,197,94,.14);
+    color:#8BE9AE;font-size:.8rem;font-weight:800;text-align:center}
+  .toast.on{display:block}
+  .foot{margin-top:18px;text-align:center;font-size:.72rem;color:#596273;font-weight:700}
+  .foot a{color:#8A93A5}
+
+  /* ===== الشاشة كلها فورم ===== */
+  .screen{position:relative;z-index:2;height:100dvh;display:grid;place-items:center;padding:0}
+  .panel{width:100%;max-width:480px;padding:0;border-radius:0;background:none;box-shadow:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .panel-in{width:100%;height:100dvh;display:flex;flex-direction:column;overflow:auto;
+    padding:22px 18px calc(20px + env(safe-area-inset-bottom))}
+  #auth-view{flex:1;display:flex;flex-direction:column}
+  #auth-view form{flex:1;display:flex;flex-direction:column}
+  .fields{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .tabs{margin-bottom:20px}
+  .field{margin-bottom:13px}
+  .field input{height:60px;font-size:1rem;border-radius:18px}
+  .btn-primary{height:60px;border-radius:18px;font-size:1.02rem}
+  @media(min-width:560px){ .panel-in{padding:34px 26px} }
+  @media(min-width:900px){ .panel-in{height:min(100dvh,760px)} }
+</style>
+</head>
+<body>
+
+<main class="screen">
+  <section class="panel">
+    <div class="panel-in">
+
+      <div id="auth-view">
+        <div class="tabs" id="tabs" data-tab="login">
+          <button type="button" class="on" data-go="login">تسجيل الدخول</button>
+          <button type="button" data-go="signup">حساب جديد</button>
+          <i class="ind"></i>
+        </div>
+
+        <!-- LOGIN -->
+        <form id="login-form" novalidate>
+          <div class="fields">
+          <div class="field">
+            <input id="l-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="رقم الموبايل">
+            <i class="fas fa-mobile-screen-button ico"></i>
+          </div>
+          <div class="field">
+            <input id="l-pass" type="password" autocomplete="current-password" placeholder="الباسورد">
+            <i class="fas fa-lock ico"></i>
+            <button type="button" class="toggle" data-eye="l-pass"><i class="fas fa-eye"></i></button>
+          </div>
+          </div>
+          <button class="btn-primary" type="submit" id="login-btn"><span class="spin"></span><span class="lbl">دخول</span></button>
+          <div class="msg" id="login-msg"></div>
+        </form>
+
+        <!-- SIGNUP -->
+        <form id="signup-form" novalidate hidden>
+          <div class="fields">
+          <div class="avatar-row">
+            <div class="avatar-pick" id="ava" role="button" tabindex="0">
+              <span class="ph"><i class="fas fa-user"></i></span>
+              <img id="ava-img" alt="">
+              <span class="cam"><i class="fas fa-camera"></i></span>
+            </div>
+            <div class="hint"><b>صورة (اختياري)</b></div>
+            <input type="file" id="ava-file" accept="image/*" hidden>
+          </div>
+          <div class="field">
+            <input id="s-name" type="text" autocomplete="name" placeholder="الاسم بالكامل">
+            <i class="fas fa-user ico"></i>
+          </div>
+          <div class="field">
+            <input id="s-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="رقم الموبايل">
+            <i class="fas fa-mobile-screen-button ico"></i>
+          </div>
+          <div class="field">
+            <input id="s-code" type="text" inputmode="numeric" placeholder="رقم العضوية">
+            <i class="fas fa-id-card ico"></i>
+          </div>
+          <div class="field">
+            <input id="s-pass" type="password" autocomplete="new-password" placeholder="الباسورد">
+            <i class="fas fa-lock ico"></i>
+            <button type="button" class="toggle" data-eye="s-pass"><i class="fas fa-eye"></i></button>
+          </div>
+          <div class="field">
+            <input id="s-pass2" type="password" autocomplete="new-password" placeholder="تأكيد الباسورد">
+            <i class="fas fa-lock ico"></i>
+          </div>
+          </div>
+          <button class="btn-primary" type="submit" id="signup-btn"><span class="spin"></span><span class="lbl">إنشاء الحساب</span></button>
+          <div class="msg" id="signup-msg"></div>
+        </form>
+      </div>
+
+      <!-- MEMBER -->
+      <div class="me" id="me-view" hidden>
+        <div class="ava" id="me-ava"><span class="ini" id="me-ini">؟</span><img id="me-img" alt=""></div>
+        <h2 id="me-name">—</h2>
+        <div class="sub" id="me-phone">—</div>
+        <div class="badge" id="me-badge"><i class="fas fa-hourglass-half"></i> <span>قيد المراجعة</span></div>
+        <div class="rows">
+          <div class="row"><span>رقم العضوية</span><b id="me-code">—</b></div>
+          <div class="row"><span>الفرع</span><b id="me-branch">—</b></div>
+          <div class="row"><span>تاريخ التسجيل</span><b id="me-since">—</b></div>
+        </div>
+        <div class="acts">
+          <a class="btn-primary" href="subscribe.html" style="text-decoration:none"><span class="lbl">تجديد الاشتراك</span></a>
+          <button class="btn-soft" type="button" id="pw-toggle"><i class="fas fa-key"></i> تغيير الباسورد</button>
+          <button class="btn-soft danger" type="button" id="logout-btn"><i class="fas fa-right-from-bracket"></i> تسجيل خروج</button>
+        </div>
+
+        <form class="pw" id="pw-form" hidden>
+          <div class="field"><input id="pw-old" type="password" placeholder="الباسورد الحالي" autocomplete="current-password"><i class="fas fa-lock ico"></i></div>
+          <div class="field"><input id="pw-new" type="password" placeholder="الباسورد الجديد" autocomplete="new-password"><i class="fas fa-key ico"></i></div>
+          <div class="field"><input id="pw-new2" type="password" placeholder="تأكيد الباسورد الجديد" autocomplete="new-password"><i class="fas fa-key ico"></i></div>
+          <button class="btn-primary" type="submit" id="pw-btn"><span class="lbl">حفظ الباسورد</span></button>
+          <div class="msg" id="pw-msg"></div>
+        </form>
+        <div class="toast" id="me-toast"></div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<script src="gym-config.js"></script>
+<script src="gym-auth.js"></script>
+<script>
+(function () {
+  'use strict';
+  var V = '10.12.2';
+  var CFG = window.GYM_FIREBASE_CONFIG || null;
+  var A = window.GYM_AUTH;
+  var db = null, auth = null, meDoc = null, photo = '';
+  var $ = function (s) { return document.querySelector(s); };
+
+  function digits(s) { return String(s || '').replace(/[^\d]/g, ''); }
+  function fmtDate(ms) {
+    if (!ms) return '—';
+    try { return new Date(ms).toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+    catch (e) { return '—'; }
+  }
+  function showMsg(el, kind, text) { el.className = 'msg on ' + kind; el.textContent = text; }
+  function hideMsg(el) { el.className = 'msg'; el.textContent = ''; }
+  function busy(btn, on) { btn.classList.toggle('loading', !!on); btn.disabled = !!on; }
+
+  /* ---------- tabs ---------- */
+  function go(tab) {
+    $('#tabs').setAttribute('data-tab', tab);
+    $('#tabs').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-go') === tab); });
+    $('#login-form').hidden = tab !== 'login';
+    $('#signup-form').hidden = tab !== 'signup';
+    hideMsg($('#login-msg')); hideMsg($('#signup-msg'));
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-go]');
+    if (t) go(t.getAttribute('data-go'));
+  });
+
+  /* ---------- password eye ---------- */
+  document.querySelectorAll('[data-eye]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = $('#' + b.getAttribute('data-eye'));
+      var on = i.type === 'password';
+      i.type = on ? 'text' : 'password';
+      b.innerHTML = '<i class="fas fa-eye' + (on ? '-slash' : '') + '"></i>';
+    });
+  });
+
+  /* ---------- avatar ---------- */
+  function pickAvatar(file) {
+    if (!file) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var max = 320, w = im.width, h = im.height;
+        if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+        else if (h > max) { w = Math.round(w * max / h); h = max; }
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, 0, 0, w, h);
+        photo = c.toDataURL('image/jpeg', 0.72);
+        $('#ava-img').src = photo;
+        $('#ava').classList.add('has');
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+  $('#ava').addEventListener('click', function () { $('#ava-file').click(); });
+  $('#ava').addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') $('#ava-file').click(); });
+  $('#ava-file').addEventListener('change', function (e) { pickAvatar(e.target.files[0]); });
+
+  /* ---------- firebase ---------- */
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+  function boot() {
+    if (window.GYM_FLAGS && window.GYM_FLAGS.accounts === false) return; /* مقفول لحد ما قواعد Firebase تنزل */
+    if (!CFG || !CFG.projectId || !A) {
+      showMsg($('#login-msg'), 'err', 'إعدادات الموقع مش محمّلة — افتح الصفحة تاني.');
+      return;
+    }
+    Promise.all([
+      loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-app-compat.js'),
+      loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore-compat.js'),
+      loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-auth-compat.js')
+    ]).then(function () {
+      if (!window.firebase.apps.length) window.firebase.initializeApp(CFG);
+      db = window.firebase.firestore();
+      auth = window.firebase.auth();
+      auth.onAuthStateChanged(watchUser);
+    }).catch(function () {
+      showMsg($('#login-msg'), 'err', 'مش قادر أحمل الخدمة — اتأكد من النت وافتح الصفحة تاني.');
+    });
+  }
+
+  /* الحساب كله شغال على Firebase Auth — الباسورد عمره ما بيوصل قاعدة البيانات */
+  function watchUser(u) {
+    if (!u || !db) { showAuth(); return; }
+    db.collection('members').doc(u.uid).get().then(function (d) {
+      if (!d.exists) { showAuth(); return; }
+      var m = d.data() || {};
+      if (m.status === 'blocked') {
+        auth.signOut();
+        showAuth(); go('login');
+        showMsg($('#login-msg'), 'err', 'الحساب موقوف — كلم الجيم.');
+        return;
+      }
+      m.id = u.uid;
+      paintMember(m);
+    }).catch(function () { showAuth(); });
+  }
+
+  function showAuth() {
+    meDoc = null;
+    $('#auth-view').hidden = false;
+    $('#me-view').hidden = true;
+  }
+
+  function paintMember(m) {
+    meDoc = m;
+    $('#auth-view').hidden = true;
+    $('#me-view').hidden = false;
+    var name = (m && m.name) || '';
+    $('#me-name').textContent = name || 'عضو بوباي جيم';
+    $('#me-phone').textContent = (m && m.phone) || '';
+    $('#me-code').textContent = (m && m.memberCode) || '—';
+    var br = (m && m.branch) || '';
+    $('#me-branch').textContent = br === 'kurdy' ? 'فرع الكردي' : br === 'elgmalia' ? 'فرع الجمالية' : '—';
+    $('#me-since').textContent = fmtDate(m && m.createdAtMs);
+    var st = (m && m.status) || 'pending';
+    var badge = $('#me-badge');
+    if (st === 'active') { badge.className = 'badge ok'; badge.innerHTML = '<i class="fas fa-circle-check"></i> <span>عضو نشط</span>'; }
+    else if (st === 'blocked') { badge.className = 'badge no'; badge.innerHTML = '<i class="fas fa-ban"></i> <span>موقوف — كلم الجيم</span>'; }
+    else { badge.className = 'badge'; badge.innerHTML = '<i class="fas fa-hourglass-half"></i> <span>قيد المراجعة</span>'; }
+    var ava = $('#me-ava');
+    if (m && m.photo) { $('#me-img').src = m.photo; ava.classList.add('has'); }
+    else { ava.classList.remove('has'); $('#me-ini').textContent = (name.trim()[0] || '؟'); }
+  }
+
+  /* ---------- login ---------- */
+  $('#login-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = $('#login-msg'), btn = $('#login-btn');
+    var phone = digits($('#l-phone').value), pass = $('#l-pass').value;
+    if (phone.length < 11) return showMsg(msg, 'err', 'اكتب رقم موبايل صح (١١ رقم).');
+    if (!pass) return showMsg(msg, 'err', 'اكتب الباسورد.');
+    if (!auth) return showMsg(msg, 'err', 'الخدمة لسه بتحمّل — استنى ثانية.');
+    hideMsg(msg); busy(btn, true);
+    auth.signInWithEmailAndPassword(A.memberEmail(phone), pass).then(function () {
+      busy(btn, false);
+      watchUser(auth.currentUser);
+    }).catch(function (err) {
+      busy(btn, false);
+      var c = (err && err.code) || '';
+      if (c.indexOf('user-not-found') >= 0) showMsg(msg, 'err', 'مفيش حساب بالرقم ده — اعمل حساب جديد.');
+      else if (c.indexOf('wrong-password') >= 0 || c.indexOf('invalid-credential') >= 0 || c.indexOf('invalid-login') >= 0) showMsg(msg, 'err', 'الباسورد غلط — جرّب تاني.');
+      else if (c.indexOf('too-many-requests') >= 0) showMsg(msg, 'err', 'محاولات كتير — استنى دقيقة وجرّب تاني.');
+      else if (c.indexOf('network') >= 0) showMsg(msg, 'err', 'النت واقع — جرّب تاني.');
+      else showMsg(msg, 'err', 'حصلت مشكلة: ' + (c || 'حاول تاني'));
+    });
+  });
+
+  /* ---------- signup ---------- */
+  $('#signup-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = $('#signup-msg'), btn = $('#signup-btn');
+    var name = $('#s-name').value.trim(), phone = digits($('#s-phone').value);
+    var code = $('#s-code').value.trim(), pass = $('#s-pass').value, pass2 = $('#s-pass2').value;
+    if (name.length < 3) return showMsg(msg, 'err', 'اكتب اسمك بالكامل.');
+    if (phone.length < 11) return showMsg(msg, 'err', 'اكتب رقم موبايل صح (١١ رقم).');
+    if (!code) return showMsg(msg, 'err', 'اكتب رقم العضوية.');
+    if (pass.length < 6) return showMsg(msg, 'err', 'الباسورد ٦ حروف أو أرقام على الأقل.');
+    if (pass !== pass2) return showMsg(msg, 'err', 'الباسورد مش متطابق.');
+    if (!auth) return showMsg(msg, 'err', 'الخدمة لسه بتحمّل — استنى ثانية.');
+    hideMsg(msg); busy(btn, true);
+    var uid = null;
+    auth.createUserWithEmailAndPassword(A.memberEmail(phone), pass).then(function (cred) {
+      uid = cred.user.uid;
+      var doc = {
+        name: name, phone: phone, memberCode: code, photo: photo || '',
+        status: 'pending', branch: '', createdAtMs: Date.now(), updatedAtMs: Date.now(), source: 'site'
+      };
+      return db.collection('members').doc(uid).set(doc).catch(function (err) {
+        try { cred.user.delete(); } catch (e2) {}
+        throw err;
+      });
+    }).then(function () {
+      busy(btn, false);
+      watchUser(auth.currentUser);
+    }).catch(function (err) {
+      busy(btn, false);
+      var c = (err && err.code) || '';
+      if (c.indexOf('email-already-in-use') >= 0) showMsg(msg, 'err', 'الرقم ده معمول عليه حساب بالفعل — جرّب تسجيل الدخول.');
+      else if (c.indexOf('weak-password') >= 0) showMsg(msg, 'err', 'الباسورد ضعيف — ٦ حروف أو أرقام على الأقل.');
+      else if (c.indexOf('permission-denied') >= 0) showMsg(msg, 'err', 'الحساب اتعمل بس محتاجين نفعّل قواعد قاعدة البيانات. كلم الجيم.');
+      else showMsg(msg, 'err', 'حصلت مشكلة: ' + (c || 'حاول تاني'));
+    });
+  });
+
+  /* ---------- logout ---------- */
+  $('#logout-btn').addEventListener('click', function () {
+    if (auth) auth.signOut();
+    showAuth(); go('login');
+  });
+
+  /* ---------- change password ---------- */
+  var pwToggle = $('#pw-toggle');
+  if (pwToggle) pwToggle.addEventListener('click', function () {
+    var f = $('#pw-form');
+    f.hidden = !f.hidden;
+    hideMsg($('#pw-msg'));
+  });
+  var pwForm = $('#pw-form');
+  if (pwForm) pwForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = $('#pw-msg'), btn = $('#pw-btn');
+    var oldP = $('#pw-old').value, n1 = $('#pw-new').value, n2 = $('#pw-new2').value;
+    if (!auth || !auth.currentUser) return showMsg(msg, 'err', 'سجّل الدخول تاني.');
+    if (!oldP) return showMsg(msg, 'err', 'اكتب الباسورد الحالي.');
+    if (n1.length < 6) return showMsg(msg, 'err', 'الباسورد الجديد ٦ حروف أو أرقام على الأقل.');
+    if (n1 !== n2) return showMsg(msg, 'err', 'الباسورد الجديد مش متطابق.');
+    hideMsg(msg); busy(btn, true);
+    var FB = window.firebase;
+    var cred = FB.auth.EmailAuthProvider.credential(auth.currentUser.email, oldP);
+    auth.currentUser.reauthenticateWithCredential(cred).then(function () {
+      return auth.currentUser.updatePassword(n1);
+    }).then(function () {
+      busy(btn, false);
+      pwForm.reset(); pwForm.hidden = true;
+      toastOK('الباسورد اتغيّر');
+    }).catch(function (err) {
+      busy(btn, false);
+      var c = (err && err.code) || '';
+      if (c.indexOf('wrong-password') >= 0 || c.indexOf('invalid-credential') >= 0) showMsg(msg, 'err', 'الباسورد الحالي غلط.');
+      else if (c.indexOf('requires-recent-login') >= 0) showMsg(msg, 'err', 'سجّل خروج ودخول تاني وبعدين غيّر الباسورد.');
+      else showMsg(msg, 'err', 'حصلت مشكلة: ' + (c || 'حاول تاني'));
+    });
+  });
+  function toastOK(t) {
+    var el = $('#me-toast');
+    if (!el) return;
+    el.textContent = t; el.className = 'toast on';
+    setTimeout(function () { el.className = 'toast'; }, 3200);
+  }
+
+  boot();
+})();
+</script>
+
+<div id="soonScreen" hidden style="position:fixed;inset:0;z-index:99999;display:none;place-items:center;
+  background:radial-gradient(900px 600px at 50% 0%,rgba(220,20,60,.22),transparent 60%),#07080C;
+  font-family:'Cairo',system-ui,sans-serif;color:#F4F6FA;text-align:center;padding:24px">
+  <div style="max-width:420px">
+    <div style="width:78px;height:78px;border-radius:26px;margin:0 auto 18px;display:grid;place-items:center;
+      background:linear-gradient(140deg,#DC143C,#8E0B24);box-shadow:0 20px 50px -18px rgba(220,20,60,.6)">
+      <i class="fas fa-hourglass-half" style="font-size:1.9rem"></i>
+    </div>
+    <h1 style="font-size:1.45rem;font-weight:900;margin-bottom:8px">قريبًا</h1>
+    <p style="color:#98A1B2;font-weight:700;font-size:.9rem;line-height:1.8">
+      حساب الأعضاء بيتجهّز وهينزل قريب. بعد ما يشتغل هتقدر تدخل برقم موبايلك وتتابع اشتراكك.
+    </p>
+    <a href="index.html" style="display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:14px 22px;
+      border-radius:16px;background:rgba(255,255,255,.07);color:#F4F6FA;font-weight:800;font-size:.88rem;text-decoration:none">
+      <i class="fas fa-arrow-right"></i> رجوع للرئيسية
+    </a>
+  </div>
+</div>
+<script id="soonScreenJs">
+(function () {
+  var F = window.GYM_FLAGS || {};
+  if (F.accounts !== false) return;
+  function show() {
+    var el = document.getElementById('soonScreen');
+    if (!el) return;
+    el.hidden = false; el.style.display = 'grid';
+    document.documentElement.style.overflow = 'hidden';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show);
+  else show();
+  window.__soonBlocked = true;
+})();
+</script>
+</body>
+</html>

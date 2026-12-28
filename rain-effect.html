@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rain Effect - تأثير المطر</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .rain-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        #rainCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .lightning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0);
+            pointer-events: none;
+            z-index: 9998;
+            transition: background 0.1s ease;
+        }
+
+        .lightning.flash {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .splash-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            pointer-events: none;
+            z-index: 9997;
+            overflow: hidden;
+        }
+    </style>
+<style id="winter-header">
+  .header { position: relative; isolation: isolate; }
+  .header .header-top, .header .header-bottom,
+  .header .logo-section, .header .header-top-right { position: relative; z-index: 3; }
+  /* خلفية الجزء السفلي شفافة عشان التلج المتساقط يبان ورا الأزرار */
+  .header .header-bottom { background: transparent !important; }
+  .winter-fringe { position: absolute; top: 0; left: 0; width: 100%; z-index: 2;
+    pointer-events: none; background-repeat: no-repeat; background-position: top center;
+    background-size: 100% auto; padding-top: 2.4%;
+    background-image: url('images/winter-fringe.png'); }
+  .winter-bank { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4;
+    pointer-events: none; background-repeat: no-repeat; background-position: bottom center;
+    background-size: 100% auto; padding-bottom: 2.2%;
+    background-image: url('images/winter-bank.png'); }
+  /* التلج ورا المحتوى والأزرار: z-index أقل من الهيدر */
+  .winter-snow { position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    overflow: hidden; pointer-events: none; z-index: 1; }
+  .winter-snow i { position: absolute; top: 0; display: block; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #ffffff 0%, #ffffff 46%, rgba(255,255,255,.7) 100%);
+    box-shadow: 0 0 5px rgba(255,255,255,.45);
+    animation-name: winterFall; animation-timing-function: linear; animation-iteration-count: infinite;
+    will-change: transform, opacity; }
+  @keyframes winterFall {
+    0%   { transform: translate3d(0, -16px, 0) scale(.9); opacity: 0; }
+    9%   { opacity: var(--o, .5); }
+    30%  { transform: translate3d(calc(var(--drift, 0px) * 0.45), calc(var(--fall, 400px) * 0.3), 0) scale(1); }
+    55%  { transform: translate3d(calc(var(--drift, 0px) * -0.35), calc(var(--fall, 400px) * 0.55), 0) scale(1); }
+    80%  { transform: translate3d(calc(var(--drift, 0px) * 0.7), calc(var(--fall, 400px) * 0.8), 0) scale(.95); }
+    100% { transform: translate3d(var(--drift, 0px), var(--fall, 400px), 0) scale(.9); opacity: 0; }
+  }
+  @media (max-width: 700px) {
+    .winter-fringe { padding-top: 0; height: 22px; background-size: 100% 100%; }
+    .winter-bank { padding-bottom: 0; height: 20px; background-size: 100% 100%; }
+  }
+  .header.winter-off .winter-fringe,
+  .header.winter-off .winter-bank,
+  .header.winter-off .winter-snow { display: none; }
+</style>
+</head>
+<body>
+    <div class="rain-container">
+        <canvas id="rainCanvas"></canvas>
+    </div>
+    <div class="lightning" id="lightning"></div>
+    <div class="splash-container" id="splashContainer"></div>
+
+    <script>
+        function effectsOn() {
+            try {
+                if (/[?&]effects=off/.test(location.search)) return false;
+                var c = JSON.parse(localStorage.getItem('gymCache') || '{}');
+                var e = c.decor && c.decor.effects;
+                if (e === false) return false;
+                if (e && typeof e === 'object' && (e.mode === 'hide' || e.mode === 'remove')) return false;
+            } catch (err) {}
+            return true;
+        }
+        (function() {
+            if (!effectsOn()) { console.log('تأثيرات الزينة متوقفة'); return; }
+            const canvas = document.getElementById('rainCanvas');
+            const ctx = canvas.getContext('2d');
+            const lightning = document.getElementById('lightning');
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const raindrops = [];
+            const splashes = [];
+            const numberOfRaindrops = 400;
+            const windStrength = 2;
+
+            class Raindrop {
+                constructor() {
+                    this.reset();
+                }
+
+                reset() {
+                    this.x = Math.random() * (canvas.width + 200) - 100;
+                    this.y = Math.random() * -canvas.height - 50;
+                    this.length = Math.random() * 25 + 15;
+                    this.speed = Math.random() * 15 + 20;
+                    this.thickness = Math.random() * 2.5 + 0.8;
+                    this.opacity = Math.random() * 0.4 + 0.3;
+                    this.wind = windStrength + Math.random() * 1.5;
+                }
+
+                update() {
+                    this.y += this.speed;
+                    this.x += this.wind;
+
+                    if (this.y > canvas.height) {
+                        if (Math.random() > 0.6) {
+                            splashes.push(new Splash(this.x, canvas.height));
+                        }
+                        this.reset();
+                    }
+
+                    if (this.x > canvas.width + 100) {
+                        this.x = -50;
+                    }
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y);
+                    ctx.lineTo(this.x + this.wind * 2, this.y + this.length);
+
+                    const gradient = ctx.createLinearGradient(
+                        this.x, this.y,
+                        this.x + this.wind * 2, this.y + this.length
+                    );
+                    gradient.addColorStop(0, `rgba(174, 194, 224, 0)`);
+                    gradient.addColorStop(0.3, `rgba(174, 194, 224, ${this.opacity * 0.5})`);
+                    gradient.addColorStop(0.7, `rgba(200, 220, 255, ${this.opacity})`);
+                    gradient.addColorStop(1, `rgba(220, 235, 255, ${this.opacity * 0.8})`);
+
+                    ctx.strokeStyle = gradient;
+                    ctx.lineWidth = this.thickness;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                }
+            }
+
+            class Splash {
+                constructor(x, y) {
+                    this.x = x;
+                    this.y = y;
+                    this.particles = [];
+                    this.life = 1;
+                    this.decay = 0.03;
+
+                    const numParticles = Math.floor(Math.random() * 5) + 3;
+                    for (let i = 0; i < numParticles; i++) {
+                        this.particles.push({
+                            x: 0,
+                            y: 0,
+                            vx: (Math.random() - 0.5) * 6,
+                            vy: -Math.random() * 5 - 2,
+                            size: Math.random() * 3 + 1
+                        });
+                    }
+                }
+
+                update() {
+                    this.life -= this.decay;
+                    this.particles.forEach(p => {
+                        p.x += p.vx;
+                        p.y += p.vy;
+                        p.vy += 0.3;
+                    });
+                }
+
+                draw() {
+                    if (this.life <= 0) return;
+
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+
+                    this.particles.forEach(p => {
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size * this.life, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(200, 220, 255, ${this.life * 0.6})`;
+                        ctx.fill();
+                    });
+
+                    ctx.restore();
+                }
+
+                isDead() {
+                    return this.life <= 0;
+                }
+            }
+
+            class HeavyRaindrop {
+                constructor() {
+                    this.reset();
+                }
+
+                reset() {
+                    this.x = Math.random() * (canvas.width + 300) - 150;
+                    this.y = Math.random() * -200 - 100;
+                    this.length = Math.random() * 40 + 30;
+                    this.speed = Math.random() * 25 + 30;
+                    this.thickness = Math.random() * 3 + 2;
+                    this.opacity = Math.random() * 0.3 + 0.2;
+                    this.wind = windStrength * 1.5 + Math.random() * 2;
+                }
+
+                update() {
+                    this.y += this.speed;
+                    this.x += this.wind;
+
+                    if (this.y > canvas.height) {
+                        for (let i = 0; i < 2; i++) {
+                            splashes.push(new Splash(this.x, canvas.height));
+                        }
+                        this.reset();
+                    }
+
+                    if (this.x > canvas.width + 150) {
+                        this.x = -100;
+                    }
+                }
+
+                draw() {
+                    ctx.beginPath();
+                    ctx.moveTo(this.x, this.y);
+                    ctx.lineTo(this.x + this.wind * 3, this.y + this.length);
+
+                    const gradient = ctx.createLinearGradient(
+                        this.x, this.y,
+                        this.x + this.wind * 3, this.y + this.length
+                    );
+                    gradient.addColorStop(0, `rgba(150, 180, 220, 0)`);
+                    gradient.addColorStop(0.2, `rgba(150, 180, 220, ${this.opacity * 0.4})`);
+                    gradient.addColorStop(0.6, `rgba(180, 200, 235, ${this.opacity})`);
+                    gradient.addColorStop(1, `rgba(200, 220, 255, ${this.opacity * 0.7})`);
+
+                    ctx.strokeStyle = gradient;
+                    ctx.lineWidth = this.thickness;
+                    ctx.lineCap = 'round';
+                    ctx.stroke();
+                }
+            }
+
+            for (let i = 0; i < numberOfRaindrops; i++) {
+                raindrops.push(new Raindrop());
+            }
+
+            for (let i = 0; i < 50; i++) {
+                raindrops.push(new HeavyRaindrop());
+            }
+
+            function triggerLightning() {
+                if (Math.random() > 0.997) {
+                    lightning.classList.add('flash');
+                    setTimeout(() => {
+                        lightning.classList.remove('flash');
+                    }, 100);
+
+                    if (Math.random() > 0.5) {
+                        setTimeout(() => {
+                            lightning.classList.add('flash');
+                            setTimeout(() => {
+                                lightning.classList.remove('flash');
+                            }, 50);
+                        }, 150);
+                    }
+                }
+            }
+
+            function drawMist() {
+                const mistGradient = ctx.createLinearGradient(0, canvas.height - 150, 0, canvas.height);
+                mistGradient.addColorStop(0, 'rgba(180, 200, 220, 0)');
+                mistGradient.addColorStop(0.5, 'rgba(180, 200, 220, 0.05)');
+                mistGradient.addColorStop(1, 'rgba(180, 200, 220, 0.1)');
+
+                ctx.fillStyle = mistGradient;
+                ctx.fillRect(0, canvas.height - 150, canvas.width, 150);
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                drawMist();
+
+                raindrops.forEach(drop => {
+                    drop.update();
+                    drop.draw();
+                });
+
+                for (let i = splashes.length - 1; i >= 0; i--) {
+                    splashes[i].update();
+                    splashes[i].draw();
+                    if (splashes[i].isDead()) {
+                        splashes.splice(i, 1);
+                    }
+                }
+
+                triggerLightning();
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+
+            let mouseX = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+            });
+
+            setInterval(() => {
+                raindrops.forEach(drop => {
+                    drop.wind = windStrength + mouseX * 3;
+                });
+            }, 50);
+
+            console.log('🌧️ تأثير المطر الغزير تم تفعيله بنجاح!');
+        })();
+    </script>
+<script id="winter-effect">
+(function(){
+  var KEY = 'index';
+  var FROZEN = (location.search.match(/[?&]t=([0-9.]+)/) || [])[1];
+  var FORCED = /[?&]decor=on/.test(location.search) ? 'show'
+             : (/[?&]decor=off/.test(location.search) ? 'hide' : null);
+  var header = document.querySelector('header.header');
+  if (!header) return;
+  function mk(c){ var d=document.createElement('div'); d.className=c; return d; }
+  var fringe = mk('winter-fringe'), bank = mk('winter-bank'), field = mk('winter-snow');
+  header.insertBefore(field, header.firstChild);
+  header.insertBefore(bank, field);
+  header.insertBefore(fringe, bank);
+
+  function build(){
+    field.innerHTML = '';
+    var H = header.offsetHeight || 400;
+    var n = Math.max(72, Math.round(window.innerWidth / 14));
+    for (var i=0;i<n;i++){
+      var f = document.createElement('i');
+      var s = 2 + Math.random()*4.8;
+      f.style.width = s.toFixed(1)+'px'; f.style.height = s.toFixed(1)+'px';
+      f.style.left = (Math.random()*100).toFixed(2)+'%';
+      f.style.setProperty('--o', (0.55 + Math.random()*0.42).toFixed(2));
+      var far = Math.random() < 0.4;
+      f.style.filter = far ? 'blur(' + (0.5 + Math.random()*0.8).toFixed(2) + 'px)' : 'none';
+      var dur = (far ? 9 : 5.5) + Math.random()*5;
+      f.style.animationDuration = dur.toFixed(2)+'s';
+      f.style.setProperty('--fall', (H+18)+'px');
+      f.style.setProperty('--drift', (Math.random()*90-45).toFixed(0)+'px');
+      var off = Math.random()*dur;
+      f.style.animationDelay = '-'+off.toFixed(2)+'s';
+      if (FROZEN) {
+        var t = parseFloat(FROZEN);
+        f.style.animationPlayState = 'paused';
+        f.style.animationDelay = '-'+(((t+off)%dur)).toFixed(2)+'s';
+      }
+      field.appendChild(f);
+    }
+  }
+  build();
+  window.addEventListener('resize', build);
+
+  function mode(){
+    if (FORCED) return FORCED;
+    var eff = (window.GYM && GYM.decor) ? GYM.decor['effects'] : undefined;
+    if (eff === false) return 'hide';
+    if (eff && typeof eff === 'object' && (eff.mode === 'hide' || eff.mode === 'remove')) return 'hide';
+    var cfg = (window.GYM && GYM.decor) ? GYM.decor['winter'] : undefined;
+    if (cfg === undefined) return 'show';
+    if (cfg === false) return 'hide';
+    if (cfg === true) return 'show';
+    if (cfg && typeof cfg === 'object') return cfg.mode || 'show';
+    return 'show';
+  }
+  function sync(){
+    var m = mode(), on = (m !== 'hide' && m !== 'remove');
+    header.classList.toggle('winter-off', !on);
+  }
+  if (window.GYM && typeof GYM.applyDecor === 'function') {
+    var _a = GYM.applyDecor;
+    GYM.applyDecor = function(p){ _a.apply(GYM, arguments); if (p === KEY) sync(); };
+  }
+  if (window.GYM && typeof GYM.onData === 'function') GYM.onData(function(){ sync(); });
+  window.addEventListener('load', function(){ build(); sync(); });
+  sync();
+})();
+</script>
+</body>
+</html>
