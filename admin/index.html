@@ -1735,9 +1735,9 @@
        لو الكود اتغيّر: نتأكد إنه مش مستخدم عند عضو تاني، وبعدها نحجز القفل باسمه. */
     var guard = Promise.resolve();
     if (newCode && newCode !== oldCode) {
+      /* ١) القفل (بيغطي الأعضاء الجدد) */
       guard = db.collection('memberCodes').doc(newCode).get().then(function (d) {
-        if (!d.exists) return null;
-        var owner = (d.data() || {}).uid || '';
+        var owner = d.exists ? ((d.data() || {}).uid || '') : '';
         if (owner && owner !== oldId) {
           return db.collection('members').doc(owner).get().then(function (md) {
             var nm = md.exists ? ((md.data() || {}).name || 'عضو تاني') : 'عضو تاني';
@@ -1746,6 +1746,12 @@
         }
         return null;
       }).then(function () {
+        /* ٢) الأعضاء القدامى اللي ليهم كود من غير قفل */
+        return db.collection('members').where('memberCode', '==', newCode).limit(5).get();
+      }).then(function (snap) {
+        var clash = null;
+        snap.forEach(function (doc) { if (!clash && doc.id !== oldId) clash = doc; });
+        if (clash) throw { code: 'code-taken', name: (clash.data() || {}).name || 'عضو تاني' };
         return db.collection('memberCodes').doc(newCode).set({ uid: oldId, at: Date.now() });
       });
     }
