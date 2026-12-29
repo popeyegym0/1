@@ -527,30 +527,70 @@
   })();
 
   /* ---------- signup ---------- */
+  /* رقم موبايل موحّد: 01xxxxxxxxx مهما اتكتب (+20 / 0020 / مسافات) */
+  function normPhone(v) {
+    var d = digits(v);
+    d = d.replace(/^00/, '');
+    if (d.indexOf('20') === 0 && d.length === 12) d = d.slice(2);
+    if (d.length === 10 && d.charAt(0) === '1') d = '0' + d;
+    return d;
+  }
+  /* كود العضوية: حروف كبيرة من غير مسافات */
+  function normCode(v) { return String(v || '').replace(/\s+/g, '').toUpperCase(); }
+  /* قفل: بيتعمل مرة واحدة بس. موجود يعني الرقم/الكود محجوز. */
+  function lockTaken(col, id) {
+    return db.collection(col).doc(id).get().then(function (d) { return !!d.exists; })
+      .catch(function () { return false; });
+  }
+  function takeLock(col, id, uid) {
+    return db.collection(col).doc(id).set({ uid: uid, at: Date.now() });
+  }
+  function dropLock(col, id) {
+    return db.collection(col).doc(id).delete().catch(function () {});
+  }
+
   $('#signup-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var msg = $('#signup-msg'), btn = $('#signup-btn');
-    var name = $('#s-name').value.trim(), phone = digits($('#s-phone').value);
-    var code = $('#s-code').value.trim(), pass = $('#s-pass').value, pass2 = $('#s-pass2').value;
+    var name = $('#s-name').value.trim(), phone = normPhone($('#s-phone').value);
+    var code = normCode($('#s-code').value), pass = $('#s-pass').value, pass2 = $('#s-pass2').value;
     if (name.length < 3) return showMsg(msg, 'err', 'اكتب اسمك بالكامل.');
-    if (phone.length < 11) return showMsg(msg, 'err', 'اكتب رقم موبايل صح (١١ رقم).');
+    if (!/^01\d{9}$/.test(phone)) return showMsg(msg, 'err', 'اكتب رقم موبايل صح (٠١ + ٩ أرقام).');
     if (!code) return showMsg(msg, 'err', 'اكتب رقم العضوية.');
     if (!signupBranch) return showMsg(msg, 'err', 'اختار الفرع.');
     if (pass.length < 6) return showMsg(msg, 'err', 'الباسورد ٦ حروف أو أرقام على الأقل.');
     if (pass !== pass2) return showMsg(msg, 'err', 'الباسورد مش متطابق.');
     if (!auth) return showMsg(msg, 'err', 'الخدمة لسه بتحمّل — استنى ثانية.');
     hideMsg(msg); busy(btn, true);
-    var uid = null;
-    auth.createUserWithEmailAndPassword(A.memberEmail(phone), pass).then(function (cred) {
+
+    var uid = null, phoneLocked = false, codeLocked = false;
+    function rollback() {
+      var jobs = [];
+      if (codeLocked) jobs.push(dropLock('memberCodes', code));
+      if (phoneLocked) jobs.push(dropLock('phones', phone));
+      return Promise.all(jobs).catch(function () {});
+    }
+
+    /* ١) فحص سريع قبل أي حاجة */
+    Promise.all([lockTaken('phones', phone), lockTaken('memberCodes', code)]).then(function (r) {
+      if (r[0]) { busy(btn, false); throw { code: 'dup-phone' }; }
+      if (r[1]) { busy(btn, false); throw { code: 'dup-code' }; }
+      /* ٢) إنشاء حساب الدخول */
+      return auth.createUserWithEmailAndPassword(A.memberEmail(phone), pass);
+    }).then(function (cred) {
       uid = cred.user.uid;
+      /* ٣) قفل الرقم — هنا بنكسب السباق أو نخسره */
+      return takeLock('phones', phone, uid).then(function () { phoneLocked = true; }, function () { throw { code: 'dup-phone' }; });
+    }).then(function () {
+      /* ٤) قفل كود العضوية */
+      return takeLock('memberCodes', code, uid).then(function () { codeLocked = true; }, function () { throw { code: 'dup-code' }; });
+    }).then(function () {
+      /* ٥) مستند العضو — القواعد بترفضه لو مفيش قفل باسمه */
       var doc = {
         name: name, phone: phone, memberCode: code, photo: photo || '',
         status: 'active', branch: signupBranch, createdAtMs: Date.now(), updatedAtMs: Date.now(), source: 'site'
       };
-      return db.collection('members').doc(uid).set(doc).catch(function (err) {
-        try { cred.user.delete(); } catch (e2) {}
-        throw err;
-      });
+      return db.collection('members').doc(uid).set(doc);
     }).then(function () {
       busy(btn, false);
       if (goNext()) return;
@@ -558,10 +598,16 @@
     }).catch(function (err) {
       busy(btn, false);
       var c = (err && err.code) || '';
-      if (c.indexOf('email-already-in-use') >= 0) showMsg(msg, 'err', 'الرقم ده معمول عليه حساب بالفعل — جرّب تسجيل الدخول.');
-      else if (c.indexOf('weak-password') >= 0) showMsg(msg, 'err', 'الباسورد ضعيف — ٦ حروف أو أرقام على الأقل.');
-      else if (c.indexOf('permission-denied') >= 0) showMsg(msg, 'err', 'الحساب اتعمل بس محتاجين نفعّل قواعد قاعدة البيانات. كلم الجيم.');
-      else showMsg(msg, 'err', 'حصلت مشكلة: ' + (c || 'حاول تاني'));
+      if (c === 'dup-phone') { rollback().then(function () { try { auth.signOut(); } catch (e) {} }); return showMsg(msg, 'err', 'الرقم ده مسجل بالفعل — سجّل دخول.'); }
+      if (c === 'dup-code') { rollback().then(function () { try { auth.signOut(); } catch (e) {} }); return showMsg(msg, 'err', 'كود العضوية ده مستخدم بالفعل — كلم الجيم لو الكود بتاعك.'); }
+      if (c.indexOf('email-already-in-use') >= 0) { try { auth.signOut(); } catch (e2) {} return showMsg(msg, 'err', 'الرقم ده مسجل بالفعل — سجّل دخول.'); }
+      if (c.indexOf('weak-password') >= 0) return showMsg(msg, 'err', 'الباسورد ضعيف — ٦ حروف أو أرقام على الأقل.');
+      if (c.indexOf('permission-denied') >= 0) {
+        rollback().then(function () { try { auth.signOut(); } catch (e3) {} });
+        return showMsg(msg, 'err', 'مش قادرين نأكد إن الرقم متاح — جرّب تاني بعد شوية.');
+      }
+      rollback().then(function () { try { auth.signOut(); } catch (e4) {} });
+      showMsg(msg, 'err', 'حصلت مشكلة: ' + (c || 'حاول تاني'));
     });
   });
 

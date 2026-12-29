@@ -35,6 +35,33 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+
+    /* ===== أقفال منع التكرار =====
+       phones/{01xxxxxxxxx} و memberCodes/{code}: مستند بيتعمل مرة واحدة بس.
+       الإنشاء بيد واحدة (create-only) — فمستحيل اتنين يسجلوا بنفس الرقم في نفس اللحظة.
+       المسح مسموح لصاحب القفل بشرط إن حسابه لسه ما اتعملش (rollback بس). */
+    match /phones/{phone} {
+      allow get: if true;                       /* الفحص قبل التسجيل */
+      allow list: if false;
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid;
+      allow update: if false;
+      allow delete: if request.auth != null
+                    && resource.data.uid == request.auth.uid
+                    && !exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+
+    match /memberCodes/{code} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+                    && request.resource.data.uid == request.auth.uid;
+      allow update: if isAdmin();
+      allow delete: if request.auth != null
+                    && resource.data.uid == request.auth.uid
+                    && !exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+
     /* حسابات الأعضاء: مفتاح المستند = uid بتاع Firebase Auth */
     match /members/{uid} {
       allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
@@ -45,7 +72,13 @@ service cloud.firestore {
                     && request.resource.data.keys().hasAll(['name', 'phone', 'status'])
                     && request.resource.data.status in ['active', 'pending']
                     && !('hash' in request.resource.data)
-                    && !('salt' in request.resource.data);
+                    && !('salt' in request.resource.data)
+                    /* لازم الرقم يكون متقفل باسم نفس العضو */
+                    && exists(/databases/$(database)/documents/phones/$(request.resource.data.phone))
+                    && get(/databases/$(database)/documents/phones/$(request.resource.data.phone)).data.uid == uid
+                    /* ونفس الكلام على كود العضوية */
+                    && exists(/databases/$(database)/documents/memberCodes/$(request.resource.data.memberCode))
+                    && get(/databases/$(database)/documents/memberCodes/$(request.resource.data.memberCode)).data.uid == uid;
 
       /* العضو يعدّل صورته/اسمه بس — الحالة والكود والفرع للأدمن */
       /* العضو بيعدّل بياناته هو (الاسم/الموبايل/الفرع/الصورة) — حقول الإدارة لأ */
