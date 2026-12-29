@@ -475,9 +475,23 @@
     setTimeout(function () { c.remove(); }, 4200);
   }
 
+  /* نتيجة لفة خسرانة: مفيش «مبروك» ولا كلام استلام ولا تحميل كارت */
+  var NO_WIN = /حظ\s*أوفر|حظ\s*اوفر|بدون\s*جايزة|مفيش\s*جايزة|حاول\s*تاني|للأسف/;
+
   function show(idx) {
     var p = prizes[idx];
+    var lose = NO_WIN.test(String(p.label || ''));
     prizeText.textContent = p.label;
+    var eyebrow = document.querySelector('.card .eyebrow');
+    var noteEl = document.getElementById('prizeNote');
+    var waEl = document.getElementById('waBtn');
+    var dlEl = document.getElementById('dlBtn');
+    var acts = document.querySelector('.card .acts');
+    if (eyebrow) eyebrow.style.display = lose ? 'none' : '';
+    if (noteEl) noteEl.style.display = lose ? 'none' : '';
+    if (waEl) waEl.style.display = lose ? 'none' : '';
+    if (dlEl) dlEl.style.display = lose ? 'none' : '';
+    if (acts) acts.style.gridTemplateColumns = lose ? '1fr' : '1fr 54px';
     try {
       var wd = document.getElementById('winWhen');
       if (wd) {
@@ -712,6 +726,7 @@
   var dlBtnEl = document.getElementById('dlBtn');
   if (dlBtnEl) dlBtnEl.addEventListener('click', downloadWinCard);
 
+  window.GYM_WHEEL_SHOW = show;   /* للاختبار */
   btn.addEventListener('click', spin);
   closeBtn.addEventListener('click', function () { box.classList.remove('on'); });
 
