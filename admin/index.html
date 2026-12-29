@@ -697,6 +697,7 @@
           <button class="btn" id="ed-pass-save" type="button"><i class="fas fa-key"></i> علّم كطلب إعادة تعيين</button>
         </div>
       </div>
+      <div class="hint" id="ed-prize-note" hidden></div>
       <div class="hint" id="ed-pass-note">العضو بيغيّر باسورده بنفسه من صفحة حسابه (زر «تغيير الباسورد»). لو نسيه خالص، بيتعمله باسورد جديد من Firebase console.</div>
     </div>
   </div>
@@ -999,7 +1000,7 @@
       '<div class="card">' +
         '<h2>لوكيشن ' + BRANCHES[id].name + '</h2>' +
         '<p class="hint">العنوان ورابط الخريطة اللي بيظهروا في صفحة الفرع على الموقع.</p>' +
-        '<div class="field"><label>العنوان</label><input id="loc-addr" value="' + esc((data.location || {}).address || '') + '" placeholder="مثال: شارع الجيش — الزقازيق"></div>' +
+        '<div class="field"><label>العنوان</label><input id="loc-addr" value="' + esc((data.location || {}).address || '') + '" placeholder="مثال: شارع الجيش — أمام مسجد النور"></div>' +
         '<div class="field" style="margin-bottom:0"><label>رابط خريطة جوجل (Embed)</label>' +
           '<input id="loc-map" dir="ltr" value="' + esc((data.location || {}).mapUrl || '') + '" placeholder="https://www.google.com/maps?q=...&output=embed">' +
         '</div>' +
@@ -1575,6 +1576,21 @@
     document.getElementById('ed-code').value = m.memberCode || '';
     document.getElementById('ed-branch').value = m.branch || '';
     document.getElementById('ed-since').value = m.createdAtMs ? new Date(m.createdAtMs).toLocaleString('ar-EG-u-nu-latn') : '—';
+    var zp = document.getElementById('ed-prize-note');
+    if (zp) {
+      if (m.lastPrizeCode) {
+        var d = m.lastPrizeAtMs ? new Date(m.lastPrizeAtMs).toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
+        zp.hidden = false;
+        zp.innerHTML = '<b>آخر جايزة:</b> ' + esc(m.lastPrize || '—') +
+          ' — <b>كود القسيمة:</b> <span style="direction:ltr;display:inline-block;font-weight:900">' + esc(m.lastPrizeCode) + '</span>' +
+          (d ? ' <span style="color:#8A93A5">(' + d + ')</span>' : '');
+      } else if (m.lastPrize) {
+        zp.hidden = false;
+        zp.innerHTML = '<b>آخر لفة:</b> ' + esc(m.lastPrize);
+      } else {
+        zp.hidden = true; zp.innerHTML = '';
+      }
+    }
     var pn = document.getElementById('ed-pass-note');
     if (pn) pn.textContent = 'العضو بيغيّر باسورده بنفسه من صفحة حسابه (زر «تغيير الباسورد»). لو نسيه خالص، بيتعمله باسورد جديد من Firebase console.';
     var ava = document.getElementById('ed-ava');

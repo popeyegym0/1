@@ -118,7 +118,9 @@
       'justify-content:center;padding:0 4px;line-height:1;box-shadow:0 0 0 2px #0A0B10;font-family:Cairo,system-ui,sans-serif}' +
     '.gym-bar a.active .gym-mail-badge{background:#fff;color:#DC143C;box-shadow:0 0 0 2px #A50E2B}' +
     '.gym-bar-spacer{display:none}' +
-    '@media(max-width:700px){.gym-mail{display:none!important}.gym-bar-spacer{display:block;height:84px}}' +
+    '@media(max-width:700px){.gym-mail{display:none!important}.gym-bar-spacer{display:block;height:84px}' +
+      '.has-gym-bar .panel-in{padding-bottom:110px!important}' +
+      '.has-gym-bar .wrap{padding-bottom:104px!important}}' +
     '.header-top-right{display:flex!important;align-items:center;gap:.55rem}' +
     '.header-top-right .hdr-search{flex:1 1 auto!important;width:auto!important;min-width:0!important}' +
     '.top-in .gym-mail-slot{margin-left:.15rem}' +
@@ -225,6 +227,7 @@
       if (a) a.classList.add('active');
     }
     bar.classList.add('on');
+    document.body.classList.add('has-gym-bar');
   }
 
   /* ---------- إنشاء إشعار ---------- */

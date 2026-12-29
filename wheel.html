@@ -82,6 +82,10 @@
     -webkit-background-clip:text; background-clip:text; color:transparent; }
   .card .note{ position:relative; font-size:.82rem; color:#9AA6BC; line-height:1.75; font-weight:600; }
   .card .when{ position:relative; margin-top:.55rem; font-size:.7rem; color:#6C778D; font-weight:800; }
+  .card .voucher{ position:relative; margin-top:.75rem; }
+  .card .v-lab{ display:block; font-size:.66rem; font-weight:900; letter-spacing:.24em; color:#8B95A8; }
+  .card .v-code{ display:block; margin-top:.15rem; font-size:1.32rem; font-weight:900; letter-spacing:.14em;
+    color:#fff; direction:ltr; font-family:'Cairo',system-ui,sans-serif; }
   .card .acts{ position:relative; display:grid; grid-template-columns:1fr 54px; gap:.55rem; margin-top:1.4rem; }
   .card .btn{ display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border:0; cursor:pointer;
     font-family:inherit; font-weight:800; font-size:.92rem; padding:.85rem 1rem; border-radius:16px; text-decoration:none;
@@ -153,7 +157,11 @@
     <img class="card-logo" src="images/logo.png" alt="Popeye Gym">
     <span class="eyebrow">مبروك</span>
     <div class="prize" id="prizeText">—</div>
-    <p class="note" id="prizeNote">الجايزة محفوظة باسمك — ابعتلنا على واتساب عشان تستلمها.</p>
+    <p class="note" id="prizeNote" hidden></p>
+    <div class="voucher" id="winVoucher" hidden>
+      <span class="v-lab">قسيمة الجايزة</span>
+      <b class="v-code" id="winCode">—</b>
+    </div>
     <div class="when" id="winWhen"></div>
     <div class="acts">
       <button class="btn dl" id="dlBtn" type="button" aria-label="تحميل كارت الفوز" title="تحميل كارت الفوز"><i class="fas fa-download"></i></button>
@@ -327,7 +335,14 @@
 
   /* ---- حالة اللفة: واحدة كل مدة معيّنة لكل حساب (من قاعدة البيانات) ---- */
   var auth = null, db = null, user = null, member = null;
-  var lastSpinMs = 0, lastPrize = '', spinCount = 0, cdTimer = null, authReady = false;
+  var lastSpinMs = 0, lastPrize = '', lastPrizeCode = '', spinCount = 0, cdTimer = null, authReady = false;
+
+  /* كود قسيمة فريد ومقروء (من غير 0/O/1/I عشان ما يتلخبطش) */
+  function makeVoucher() {
+    var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', out = '';
+    for (var i = 0; i < 5; i++) out += A.charAt(Math.floor(Math.random() * A.length));
+    return 'PG-' + out;
+  }
 
   function modeOf() {
     if (cfg.spinMode) return cfg.spinMode;
@@ -484,6 +499,10 @@
     var noteEl = document.getElementById('prizeNote');
     var waEl = document.getElementById('waBtn');
     var dlEl = document.getElementById('dlBtn');
+    var vEl = document.getElementById('winVoucher');
+    var vCode = document.getElementById('winCode');
+    if (vEl) vEl.hidden = lose;
+    if (vCode) vCode.textContent = lastPrizeCode || '—';
     var acts = document.querySelector('.card .acts');
     if (eyebrow) eyebrow.style.display = lose ? 'none' : '';
     if (noteEl) noteEl.style.display = lose ? 'none' : '';
@@ -532,6 +551,8 @@
     var idx = pickIndex();
     var prize = prizes[idx].label;
     var stamp = Date.now();
+    var lose = NO_WIN.test(String(prize || ''));
+    lastPrizeCode = lose ? '' : makeVoucher();
 
     function startAnim() {
       var need = ((-(idx * step + step / 2)) % 360 + 360) % 360;
@@ -563,9 +584,18 @@
     /* بنسجل اللفة الأول عندنا في الداتابيز — لو الحفظ فشل مفيش لف */
     db.collection('wheel_spins').doc(user.uid).set({
       lastSpinMs: stamp, lastPrize: prize, spins: (spinCount || 0) + 1,
+      lastPrizeCode: lastPrizeCode || '', lastPrizeAtMs: stamp,
       name: (member && member.name) || '', phone: (member && member.phone) || '',
       memberCode: (member && member.memberCode) || '', updatedAtMs: stamp
-    }, { merge: true }).then(startAnim).catch(function (e) {
+    }, { merge: true }).then(function () {
+      /* نسجّل القسيمة على مستند العضو كمان عشان تبان في لوحة الأدمن */
+      if (lastPrizeCode) {
+        db.collection('members').doc(user.uid).set({
+          lastPrize: prize, lastPrizeCode: lastPrizeCode, lastPrizeAtMs: stamp
+        }, { merge: true }).catch(function () {});
+      }
+      startAnim();
+    }).catch(function (e) {
       spinning = false;
       btn.disabled = false;
       btn.innerHTML = '<i class="fas fa-rotate-right"></i> لف العجلة';
@@ -645,10 +675,14 @@
     });
 
     /* النص */
-    x.fillStyle = '#9AA6BC';
-    x.font = '700 34px Cairo, system-ui, sans-serif';
-    x.fillText('الجايزة محفوظة باسمك', W / 2, y + 40);
-    x.fillText('ابعتلنا على واتساب عشان تستلمها', W / 2, y + 92);
+    x.fillStyle = '#8B95A8';
+    x.font = '900 26px Cairo, system-ui, sans-serif';
+    x.fillText('قسيمة الجايزة', W / 2, y + 40);
+    if (lastPrizeCode) {
+      x.fillStyle = '#FFFFFF';
+      x.font = '900 54px Cairo, system-ui, sans-serif';
+      x.fillText(lastPrizeCode, W / 2, y + 104);
+    }
 
     /* خط القسيمة */
     x.save();
@@ -682,7 +716,7 @@
     x.fillText('POPEYE GYM', W / 2, H - 130);
     x.fillStyle = 'rgba(255,255,255,.28)';
     x.font = '700 24px Cairo, system-ui, sans-serif';
-    x.fillText('الزقازيق — فرع الكردي · فرع الجمالية', W / 2, H - 88);
+    x.fillText('فرع الكردي · فرع الجمالية', W / 2, H - 88);
     return c;
   }
 

@@ -196,6 +196,8 @@
   .btn-soft i{font-size:.84rem;opacity:.85}
   .btn-soft.danger{color:#FF9BAF}
   .btn-soft.danger:hover{color:#FFB8C6}
+  .edit{margin-top:14px;padding:0;background:none}
+  .edit .avatar-pick{width:66px;height:66px;flex:0 0 66px;border-radius:22px}
   .pw{margin-top:14px;padding:14px;border-radius:18px;background:rgba(255,255,255,.04)}
   .pw .field input{height:50px;font-size:.86rem}
   .toast{display:none;margin-top:12px;padding:11px 14px;border-radius:14px;background:rgba(34,197,94,.14);
@@ -307,7 +309,26 @@
           <div class="row"><span>الفرع</span><b id="me-branch">—</b></div>
           <div class="row"><span>تاريخ التسجيل</span><b id="me-since">—</b></div>
         </div>
+        <form class="edit" id="edit-form" hidden>
+          <div class="field"><input id="e-name" type="text" placeholder="الاسم بالكامل" autocomplete="name"><i class="fas fa-user ico"></i></div>
+          <div class="field"><input id="e-phone" type="tel" inputmode="numeric" placeholder="رقم الموبايل" autocomplete="tel"><i class="fas fa-mobile-screen-button ico"></i></div>
+          <div class="br-chips" id="e-branch" role="group" aria-label="الفرع">
+            <button type="button" class="br-chip" data-branch="kurdy"><i class="fas fa-location-dot"></i> فرع الكردي</button>
+            <button type="button" class="br-chip" data-branch="elgmalia"><i class="fas fa-location-dot"></i> فرع الجمالية</button>
+          </div>
+          <div class="avatar-row" style="justify-content:center">
+            <div class="avatar-pick" id="e-ava" role="button" tabindex="0">
+              <span class="ph"><i class="fas fa-camera"></i></span>
+              <img id="e-ava-img" alt="">
+              <span class="cam"><i class="fas fa-camera"></i></span>
+            </div>
+            <input type="file" id="e-ava-file" accept="image/*" hidden>
+          </div>
+          <button class="btn-primary" type="submit" id="edit-save"><span class="spin"></span><span class="lbl">حفظ التعديلات</span></button>
+          <div class="msg" id="edit-msg"></div>
+        </form>
         <div class="acts">
+          <button class="btn-soft" type="button" id="edit-toggle"><i class="fas fa-pen"></i> تعديل بياناتي</button>
           <button class="btn-soft" type="button" id="pw-toggle"><i class="fas fa-key"></i> تغيير الباسورد</button>
           <button class="btn-soft danger" type="button" id="logout-btn"><i class="fas fa-right-from-bracket"></i> تسجيل خروج</button>
         </div>
@@ -570,6 +591,111 @@
     location.replace(n);
     return true;
   }
+
+  /* ---------- تعديل بيانات الحساب ---------- */
+  var editBranch = '', editPhoto = '', editOpen = false;
+
+  function openEdit() {
+    if (!meDoc) return;
+    editOpen = !editOpen;
+    var f = $('#edit-form');
+    f.hidden = !editOpen;
+    if (!editOpen) return;
+    $('#e-name').value = meDoc.name || '';
+    $('#e-phone').value = meDoc.phone || '';
+    editBranch = meDoc.branch || '';
+    editPhoto = meDoc.photo || '';
+    paintEditBranch();
+    var av = $('#e-ava'), img = $('#e-ava-img');
+    if (editPhoto) { img.src = editPhoto; av.classList.add('has'); } else { av.classList.remove('has'); }
+    hideMsg($('#edit-msg'));
+  }
+  function paintEditBranch() {
+    document.querySelectorAll('#e-branch .br-chip').forEach(function (c) {
+      c.classList.toggle('on', c.getAttribute('data-branch') === editBranch);
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('#e-branch [data-branch]');
+    if (b) { editBranch = b.getAttribute('data-branch'); paintEditBranch(); }
+  });
+  var et = $('#edit-toggle');
+  if (et) et.addEventListener('click', openEdit);
+
+  /* الصورة: تصغيرها لـ 320px قبل الحفظ */
+  function pickEditPhoto(file) {
+    if (!file) return;
+    var r = new FileReader();
+    r.onload = function (ev) {
+      var im = new Image();
+      im.onload = function () {
+        var max = 320, w = im.width, h = im.height;
+        if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+        else if (h > max) { w = Math.round(w * max / h); h = max; }
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, 0, 0, w, h);
+        editPhoto = c.toDataURL('image/jpeg', 0.78);
+        var av = $('#e-ava'); $('#e-ava-img').src = editPhoto; av.classList.add('has');
+      };
+      im.src = ev.target.result;
+    };
+    r.readAsDataURL(file);
+  }
+  var ea = $('#e-ava'), eaf = $('#e-ava-file');
+  if (ea && eaf) {
+    ea.addEventListener('click', function () { eaf.click(); });
+    eaf.addEventListener('change', function () { pickEditPhoto(eaf.files && eaf.files[0]); });
+  }
+
+  $('#edit-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = $('#edit-msg'), btn = $('#edit-save');
+    if (!meDoc || !auth || !auth.currentUser) return showMsg(msg, 'err', 'سجّل الدخول تاني.');
+    var name = $('#e-name').value.trim();
+    var phone = digits($('#e-phone').value);
+    if (name.length < 3) return showMsg(msg, 'err', 'اكتب اسمك بالكامل.');
+    if (phone.length < 11) return showMsg(msg, 'err', 'اكتب رقم موبايل صح (١١ رقم).');
+    if (!editBranch) return showMsg(msg, 'err', 'اختار الفرع.');
+    var uid = auth.currentUser.uid;
+    var oldPhone = String(meDoc.phone || '');
+    hideMsg(msg); busy(btn, true);
+
+    var data = { name: name, phone: phone, branch: editBranch, photo: editPhoto || '', updatedAtMs: Date.now() };
+
+    function saveDoc() {
+      return db.collection('members').doc(uid).update(data).then(function () {
+        meDoc = Object.assign({}, meDoc, data);
+        paintMember(meDoc);
+        busy(btn, false);
+        showMsg(msg, 'ok', 'اتحفظ ✅');
+        setTimeout(function () { hideMsg(msg); }, 2500);
+      });
+    }
+
+    /* لو الرقم اتغيّر: لازم إيميل الدخول يتغيّر معاه، وإلا الدخول هيبقى بالرقم القديم */
+    if (phone !== oldPhone) {
+      var newEmail = A.memberEmail(phone);
+      var pass = window.prompt('لتغيير رقم الموبايل لازم تأكّد الباسورد بتاعك:');
+      if (!pass) { busy(btn, false); return showMsg(msg, 'err', 'من غير الباسورد مش هنقدر نغيّر الرقم.'); }
+      var cred = window.firebase.auth.EmailAuthProvider.credential(auth.currentUser.email, pass);
+      auth.currentUser.reauthenticateWithCredential(cred).then(function () {
+        return auth.currentUser.updateEmail(newEmail);
+      }).then(saveDoc).catch(function (err) {
+        busy(btn, false);
+        var c = (err && err.code) || '';
+        if (c.indexOf('wrong-password') >= 0 || c.indexOf('invalid-credential') >= 0) showMsg(msg, 'err', 'الباسورد غلط — الرقم ما اتغيرش.');
+        else if (c.indexOf('email-already-in-use') >= 0) showMsg(msg, 'err', 'الرقم ده معمول عليه حساب تاني.');
+        else showMsg(msg, 'err', 'مش قادر أغيّر الرقم: ' + (c || 'حاول تاني'));
+      });
+      return;
+    }
+
+    saveDoc().catch(function (err) {
+      busy(btn, false);
+      var c = (err && err.code) || '';
+      showMsg(msg, 'err', c.indexOf('permission-denied') >= 0 ? 'قاعدة البيانات مش سامحة بالتعديل دلوقتي.' : ('حصلت مشكلة: ' + (c || 'حاول تاني')));
+    });
+  });
 
   /* ---------- logout ---------- */
   $('#logout-btn').addEventListener('click', function () {

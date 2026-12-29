@@ -41,12 +41,13 @@ service cloud.firestore {
                     && !('salt' in request.resource.data);
 
       /* العضو يعدّل صورته/اسمه بس — الحالة والكود والفرع للأدمن */
+      /* العضو بيعدّل بياناته هو (الاسم/الموبايل/الفرع/الصورة) — حقول الإدارة لأ */
       allow update: if isAdmin() || (
                       request.auth != null
                       && request.auth.uid == uid
                       && !request.resource.data.diff(resource.data)
                             .affectedKeys()
-                            .hasAny(['status', 'memberCode', 'branch', 'phone', 'passResetRequested'])
+                            .hasAny(['status', 'memberCode', 'passResetRequested', 'subStartMs', 'subEndMs', 'createdAtMs'])
                     );
 
       allow delete: if isAdmin();
