@@ -342,6 +342,13 @@
     return 'لفة واحدة كل ' + gapHours() + ' ساعة لكل حساب';
   }
   /* شاشة واحدة بتتغيّر حسب الحالة */
+  /* اللي مش داخل بيتحوّل على طول لصفحة تسجيل الدخول، وبعد الدخول يرجع للعجلة */
+  function goLogin() {
+    var next = 'wheel.html';
+    try { sessionStorage.setItem('pg_after_login', next); } catch (e) {}
+    location.replace('account.html?next=' + encodeURIComponent(next));
+  }
+
   function showScreen(kind) {
     var box = document.getElementById('closed');
     var game = document.getElementById('game');
@@ -349,6 +356,11 @@
     var ttl = document.getElementById('closedTitle');
     var txt = document.getElementById('closedText');
     var acts = document.getElementById('closedActs');
+    if (kind === 'none') {
+      box.classList.remove('on');
+      game.style.display = 'none';
+      return;
+    }
     if (kind === 'game') {
       box.classList.remove('on');
       game.style.display = '';
@@ -378,10 +390,10 @@
   }
 
   function refreshCooldown() {
-    if (!authReady) { showScreen('login'); return; }
+    if (!authReady) { showScreen('none'); return; }
     if (cfg.enabled === false) { showScreen('closed'); return; }
     if (window.GYM_FLAGS && window.GYM_FLAGS.accounts === false) { showScreen('soon'); return; }
-    if (!user) { showScreen('login'); return; }
+    if (!user) { goLogin(); return; }
     if (member && member.status === 'blocked') { showScreen('blocked'); return; }
     showScreen('game');
 
@@ -457,7 +469,7 @@
 
   function spin() {
     if (spinning || btn.disabled) return;
-    if (!user) { showScreen('login'); return; }
+    if (!user) { goLogin(); return; }
     if (remainMs() > 0) { refreshCooldown(); return; }
 
     spinning = true;

@@ -454,6 +454,7 @@
     hideMsg(msg); busy(btn, true);
     auth.signInWithEmailAndPassword(A.memberEmail(phone), pass).then(function () {
       busy(btn, false);
+      if (goNext()) return;
       watchUser(auth.currentUser);
     }).catch(function (err) {
       busy(btn, false);
@@ -492,6 +493,7 @@
       });
     }).then(function () {
       busy(btn, false);
+      if (goNext()) return;
       watchUser(auth.currentUser);
     }).catch(function (err) {
       busy(btn, false);
@@ -502,6 +504,21 @@
       else showMsg(msg, 'err', 'حصلت مشكلة: ' + (c || 'حاول تاني'));
     });
   });
+
+  /* لو جاي من صفحة تانية (زي العجلة) نرجّعه لها بعد الدخول */
+  function nextAfterLogin() {
+    var n = '';
+    try { n = new URLSearchParams(location.search).get('next') || ''; } catch (e) { n = ''; }
+    if (!n) { try { n = sessionStorage.getItem('pg_after_login') || ''; } catch (e2) {} }
+    return /^[a-z0-9_.-]+\.html$/i.test(n) ? n : '';
+  }
+  function goNext() {
+    var n = nextAfterLogin();
+    if (!n) return false;
+    try { sessionStorage.removeItem('pg_after_login'); } catch (e) {}
+    location.replace(n);
+    return true;
+  }
 
   /* ---------- logout ---------- */
   $('#logout-btn').addEventListener('click', function () {
