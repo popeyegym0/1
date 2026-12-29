@@ -392,7 +392,7 @@
     <div class="side-foot">
       <div class="who">
         <div class="av"><i class="fas fa-user"></i></div>
-        <div style="min-width:0"><b id="who-email">—</b><small>حساب الإدارة</small></div>
+        <div style="min-width:0"><b id="who-email">—</b><small id="who-role">حساب الإدارة</small></div>
       </div>
       <a class="btn ghost small" href="../index.html" target="_blank"><i class="fas fa-arrow-up-right-from-square"></i> فتح الموقع</a>
       <button class="btn ghost small" id="logout-btn"><i class="fas fa-right-from-bracket"></i> خروج</button>
@@ -934,7 +934,18 @@
     $('#panel-view').hidden = false;
     watchAdmins();
     var who = document.getElementById('who-email');
-    if (who) who.textContent = 'أدمن ' + ADMIN_PHONE;
+    var role = document.getElementById('who-role');
+    var u = auth.currentUser;
+    var em = (u && u.email) ? u.email.toLowerCase() : '';
+    if (who) who.textContent = (u && u.displayName) || em || ('أدمن ' + ADMIN_PHONE);
+    if (role) role.textContent = 'حساب الإدارة';
+    /* لو الإيميل ده مسجل في admins/{email} بنعرض الاسم اللي فيه */
+    if (db && em) {
+      db.collection('admins').doc(em).get().then(function (d) {
+        var nm = d.exists ? (d.data() || {}).name : '';
+        if (nm && who) who.textContent = nm;
+      }).catch(function () {});
+    }
     if (!db.__wired) {
       db.__wired = true;
       startPayments();
