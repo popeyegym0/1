@@ -153,7 +153,15 @@
     return btn;
   }
 
+  /* أي زر «تسجيل الدخول» بيتشال خالص وهو مسجّل، ويرجع بعد الخروج */
+  function paintAuth() {
+    var signed = !!(S.uid || hint());
+    var els = document.querySelectorAll('[data-hide-when-in]');
+    for (var i = 0; i < els.length; i++) els[i].style.display = signed ? 'none' : '';
+  }
+
   function paint() {
+    paintAuth();
     var show = !!(S.uid || hint());
     buttons.forEach(function (b) {
       b.classList.toggle('on', show);
