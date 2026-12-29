@@ -143,7 +143,7 @@
     </div>
 
     <button class="spin" id="spin"><i class="fas fa-rotate-right"></i> لف العجلة</button>
-    <p class="hint" id="hint">لفة واحدة كل يوم. لو كسبت هدية، <b>ابعت الرسالة على واتساب</b> واستلمها من الاستقبال.</p>
+    <p class="hint" id="hint">لفة واحدة كل يوم. لو كسبت هدية، هيظهرلك <b>كود القسيمة</b> — ورّيه للاستقبال واستلم جائزتك.</p>
     <p class="daynote" id="dayNote"></p>
   </div>
 
@@ -443,7 +443,7 @@
         ? '<i class="fas fa-lock"></i> استخدمت لفتك'
         : '<i class="fas fa-lock"></i> فاضل ' + human(rem);
       if (lastPrize) {
-        dayNote.textContent = 'هديتك: ' + lastPrize + ' — ابعت الرسالة على واتساب واستلمها من الاستقبال.';
+        dayNote.textContent = 'هديتك: ' + lastPrize + (lastPrizeCode ? ' — كود القسيمة: ' + lastPrizeCode : '') + ' — ورّيه للاستقبال واستلم جائزتك.';
         dayNote.classList.add('on');
       }
       if (cdTimer) clearInterval(cdTimer);
@@ -463,7 +463,7 @@
         dayNote.classList.remove('on');
       }
     }
-    hint.innerHTML = periodLine() + '. لو كسبت هدية، <b>ابعت الرسالة على واتساب</b> واستلمها من الاستقبال.';
+    hint.innerHTML = periodLine() + '. لو كسبت هدية، هيظهرلك <b>كود القسيمة</b> — ورّيه للاستقبال واستلم جائزتك.';
   }
 
   function confetti() {
@@ -563,7 +563,7 @@
           var dstr = new Date(stamp).toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' });
           GYM_NOTIFY.push({
             title: 'مبروك! كسبت ' + prize,
-            body: 'لفّة يوم ' + dstr + ' — الجايزة: ' + prize + '. كلّم الجيم على واتساب عشان تستلمها، والجايزة محفوظة باسمك.',
+            body: 'لفّة يوم ' + dstr + ' — الجايزة: ' + prize + (lastPrizeCode ? '. كود القسيمة: ' + lastPrizeCode : '') + '. ورّي الكود للاستقبال واستلم جائزتك.',
             kind: 'prize'
           });
         }
