@@ -102,6 +102,23 @@
     '.gym-mail-fixed .gym-mail-badge{box-shadow:0 0 0 2px #07080C}' +
     /* المساحة جوه هيدر الرئيسية: الأيقونة جنب البحث من غير ما تزحمه */
     '.gym-mail-slot{display:flex;align-items:center;flex:0 0 auto}' +
+    /* ===== البار السفلي العائم ===== */
+    '.gym-bar{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);' +
+      'display:none;align-items:center;gap:4px;padding:7px;border-radius:999px;z-index:90;' +
+      'background:rgba(9,10,15,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);' +
+      'box-shadow:0 20px 44px -16px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.07)}' +
+    '.gym-bar.on{display:flex}' +
+    '.gym-bar a{position:relative;width:58px;height:46px;border-radius:999px;display:flex;align-items:center;' +
+      'justify-content:center;color:#AEB8C7;font-size:1.05rem;text-decoration:none;transition:color .2s,background .25s,transform .2s}' +
+    '.gym-bar a:active{transform:scale(.96)}' +
+    '.gym-bar a.active{background:linear-gradient(140deg,#E8153F,#A50E2B);color:#fff;' +
+      'box-shadow:0 12px 24px -12px rgba(220,20,60,.95)}' +
+    '.gym-bar .gym-mail-badge{position:absolute;top:6px;right:12px;min-width:17px;height:17px;border-radius:9px;' +
+      'background:#DC143C;color:#fff;font-size:.58rem;font-weight:900;display:flex;align-items:center;' +
+      'justify-content:center;padding:0 4px;line-height:1;box-shadow:0 0 0 2px #0A0B10;font-family:Cairo,system-ui,sans-serif}' +
+    '.gym-bar a.active .gym-mail-badge{background:#fff;color:#DC143C;box-shadow:0 0 0 2px #A50E2B}' +
+    '.gym-bar-spacer{display:none}' +
+    '@media(max-width:700px){.gym-mail{display:none!important}.gym-bar-spacer{display:block;height:84px}}' +
     '.header-top-right{display:flex!important;align-items:center;gap:.55rem}' +
     '.header-top-right .hdr-search{flex:1 1 auto!important;width:auto!important;min-width:0!important}' +
     '.top-in .gym-mail-slot{margin-left:.15rem}' +
@@ -176,6 +193,38 @@
       }
       b.classList.toggle('has-new', n > 0 && show);
     });
+    if (barBadge) {
+      var m = S.unread || 0;
+      barBadge.hidden = !(m > 0);
+      barBadge.textContent = m > 9 ? '9+' : String(m);
+    }
+  }
+
+  /* ---------- البار السفلي ---------- */
+  var bar = null, barBadge = null;
+
+  function buildBar() {
+    if (bar) return;
+    var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+    bar = document.createElement('nav');
+    bar.className = 'gym-bar';
+    bar.setAttribute('aria-label', 'تنقل سريع');
+    bar.innerHTML =
+      '<a href="index.html" data-bar="home" title="الرئيسية"><i class="fas fa-house"></i></a>' +
+      '<a href="notifications.html" data-bar="mail" title="الإشعارات"><i class="fas fa-envelope"></i><span class="gym-mail-badge" hidden>0</span></a>' +
+      '<a href="account.html" data-bar="me" title="حسابي"><i class="fas fa-user"></i></a>';
+    document.body.appendChild(bar);
+    var sp = document.createElement('div');
+    sp.className = 'gym-bar-spacer';
+    document.body.appendChild(sp);
+    barBadge = bar.querySelector('.gym-mail-badge');
+    var map = { 'index.html': 'home', '': 'home', 'notifications.html': 'mail', 'account.html': 'me' };
+    var active = map[page] || '';
+    if (active) {
+      var a = bar.querySelector('[data-bar="' + active + '"]');
+      if (a) a.classList.add('active');
+    }
+    bar.classList.add('on');
   }
 
   /* ---------- إنشاء إشعار ---------- */
@@ -296,8 +345,9 @@
 
   /* تشغيل تلقائي: الأيقونة بتتحط في أي عنصر عليه data-gym-notify */
   function auto() {
-    if (document.body && document.body.hasAttribute('data-gym-notify-off')) { boot(); return; }
+    if (document.body && document.body.hasAttribute('data-gym-notify-off')) { injectCSS(); buildBar(); boot(); return; }
     injectCSS();
+    buildBar();
     var slots = document.querySelectorAll('[data-gym-notify]');
     if (slots.length) {
       for (var i = 0; i < slots.length; i++) mount(slots[i]);
