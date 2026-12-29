@@ -361,6 +361,7 @@
         <i class="fas fa-lock"></i>
       </div>
       <button class="lg-btn" type="submit" id="login-btn"><span class="spin"></span><span class="lbl">دخول</span></button>
+      <button type="button" id="forgot-btn" style="margin-top:10px;background:none;border:0;color:#C8102E;font-family:inherit;font-weight:800;font-size:.82rem;cursor:pointer;text-decoration:underline">نسيت الباسورد؟</button>
       <div class="err" id="login-err"></div>
     </form>
   </div>
@@ -902,6 +903,27 @@
         $('#login-err').textContent = map[err.code] || ('مشكلة في الدخول: ' + err.code);
       })
       .then(function () { btn.disabled = false; });
+  });
+
+  /* نسيت الباسورد: بيبعت لينك إعادة تعيين على إيميل الحساب */
+  var fb = document.getElementById('forgot-btn');
+  if (fb) fb.addEventListener('click', function () {
+    var raw = String($('#login-phone').value || '').trim();
+    if (raw.indexOf('@') < 0) {
+      $('#login-err').textContent = 'اكتب إيميل الحساب الأول في الخانة (مش الرقم) عشان نبعت اللينك.';
+      return;
+    }
+    $('#login-err').textContent = '';
+    fb.disabled = true;
+    auth.sendPasswordResetEmail(raw.toLowerCase()).then(function () {
+      fb.disabled = false;
+      $('#login-err').style.color = '#1B9E4B';
+      $('#login-err').textContent = 'بعتنالك لينك إعادة تعيين الباسورد على ' + raw + ' — شوف إيميلك (والسبام كمان).';
+    }).catch(function (e) {
+      fb.disabled = false;
+      $('#login-err').style.color = '';
+      $('#login-err').textContent = 'مش قادر أبعت اللينك: ' + ((e && e.code) || 'حاول تاني');
+    });
   });
 
   $('#logout-btn').addEventListener('click', function () { auth.signOut(); });
