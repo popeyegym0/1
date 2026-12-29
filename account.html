@@ -21,6 +21,11 @@
     --radius:26px;
   }
   html{-webkit-text-size-adjust:100%}
+  .back{ position:fixed; top:12px; right:12px; z-index:60; width:42px; height:42px; border-radius:0;
+    display:grid; place-items:center; text-decoration:none; color:#fff; font-size:1.05rem;
+    background:none; border:0; cursor:pointer; }
+  .back:hover{ opacity:.75; }
+
   body{
     font-family:'Cairo',system-ui,sans-serif;color:var(--ink);
     height:100dvh;line-height:1.7;overflow:hidden;position:relative;
@@ -205,6 +210,8 @@
 </style>
 </head>
 <body>
+
+<a class="back" id="back-btn" href="index.html" aria-label="رجوع"><i class="fas fa-chevron-right"></i></a>
 
 <main class="screen">
   <section class="panel">
@@ -504,6 +511,18 @@
       else showMsg(msg, 'err', 'حصلت مشكلة: ' + (c || 'حاول تاني'));
     });
   });
+
+  /* سهم الرجوع: يرجع للصفحة اللي جاي منها، ولو مفيش يرجع للرئيسية */
+  (function () {
+    var b = document.getElementById('back-btn');
+    if (!b) return;
+    b.addEventListener('click', function (e) {
+      var ref = '';
+      try { ref = document.referrer || ''; } catch (err) { ref = ''; }
+      var sameSite = ref && ref.indexOf(location.host) >= 0;
+      if (sameSite && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+  })();
 
   /* لو جاي من صفحة تانية (زي العجلة) نرجّعه لها بعد الدخول */
   function nextAfterLogin() {
