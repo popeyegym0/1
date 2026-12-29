@@ -256,7 +256,8 @@
      نص المدة: إشعار | آخر 10 أيام: إشعار | آخر 3 أيام: إشعار كل يوم */
   function fmtDate(ms) {
     try {
-      return new Date(ms).toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      var d = new Date(ms);
+      return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
     } catch (e) { return ''; }
   }
 

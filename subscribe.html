@@ -1177,6 +1177,18 @@
       state.savedId = res.ok ? res.id : '';
       state.saveReason = res.ok ? '' : (res.reason || '');
       state.pendingData = data;
+      /* إشعار للعضو نفسه إن طلبه وصل */
+      if (res.ok && window.GYM_NOTIFY) {
+        try {
+          window.GYM_NOTIFY.push({
+            title: 'طلبك وصل — قيد المراجعة',
+            body: 'طلب ' + (data.actionName || 'اشتراك') + ' (' + (data.packageName || '') + ')' +
+                  (data.amount ? ' بمبلغ ' + data.amount + ' جنيه' : '') +
+                  '. رقم الطلب ' + (data.code || '') + '. هنبلغك أول ما يتراجع.',
+            kind: 'system'
+          });
+        } catch (eN) {}
+      }
       var de = document.getElementById('done-err'), dt = document.getElementById('done-title');
       if (de) de.classList.toggle('on', !res.ok);
       if (dt) dt.textContent = res.ok ? 'تم استلام طلبك بنجاح' : 'الطلب ما اتسجلش';
