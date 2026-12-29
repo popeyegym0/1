@@ -181,7 +181,10 @@
 
   function paint() {
     paintAuth();
-    var show = !!(S.uid || hint());
+    /* من غير جلسة مسجّلة: مفيش أيقونة ولا زر إشعارات خالص */
+    var show = !!S.uid;
+    var bm = document.getElementById('gymBarMail');
+    if (bm) bm.style.display = show ? '' : 'none';
     buttons.forEach(function (b) {
       b.classList.toggle('on', show);
       var badge = b.querySelector('.gym-mail-badge');
@@ -213,13 +216,15 @@
     bar.setAttribute('aria-label', 'تنقل سريع');
     bar.innerHTML =
       '<a href="index.html" data-bar="home" title="الرئيسية"><i class="fas fa-house"></i></a>' +
-      '<a href="notifications.html" data-bar="mail" title="الإشعارات"><i class="fas fa-envelope"></i><span class="gym-mail-badge" hidden>0</span></a>' +
+      '<a href="notifications.html" data-bar="mail" id="gymBarMail" title="الإشعارات"><i class="fas fa-envelope"></i><span class="gym-mail-badge" hidden>0</span></a>' +
       '<a href="account.html" data-bar="me" title="حسابي"><i class="fas fa-user"></i></a>';
     document.body.appendChild(bar);
     var sp = document.createElement('div');
     sp.className = 'gym-bar-spacer';
     document.body.appendChild(sp);
     barBadge = bar.querySelector('.gym-mail-badge');
+    var bm0 = document.getElementById('gymBarMail');
+    if (bm0 && !S.uid) bm0.style.display = 'none';
     var map = { 'index.html': 'home', '': 'home', 'notifications.html': 'mail', 'account.html': 'me' };
     var active = map[page] || '';
     if (active) {

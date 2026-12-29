@@ -43,7 +43,7 @@ service cloud.firestore {
       allow create: if request.auth != null
                     && request.auth.uid == uid
                     && request.resource.data.keys().hasAll(['name', 'phone', 'status'])
-                    && request.resource.data.status == 'pending'
+                    && request.resource.data.status in ['active', 'pending']
                     && !('hash' in request.resource.data)
                     && !('salt' in request.resource.data);
 

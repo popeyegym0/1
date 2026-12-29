@@ -349,7 +349,7 @@
 
 <script src="gym-config.js"></script>
 <script src="gym-auth.js"></script>
-<script src="gym-notify.js?v=3"></script>
+<script src="gym-notify.js?v=4"></script>
 <script>
 (function () {
   'use strict';
@@ -545,7 +545,7 @@
       uid = cred.user.uid;
       var doc = {
         name: name, phone: phone, memberCode: code, photo: photo || '',
-        status: 'pending', branch: signupBranch, createdAtMs: Date.now(), updatedAtMs: Date.now(), source: 'site'
+        status: 'active', branch: signupBranch, createdAtMs: Date.now(), updatedAtMs: Date.now(), source: 'site'
       };
       return db.collection('members').doc(uid).set(doc).catch(function (err) {
         try { cred.user.delete(); } catch (e2) {}
