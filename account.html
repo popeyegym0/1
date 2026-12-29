@@ -571,11 +571,9 @@
       return Promise.all(jobs).catch(function () {});
     }
 
-    /* ١) فحص سريع قبل أي حاجة */
-    Promise.all([lockTaken('phones', phone), lockTaken('memberCodes', code)]).then(function (r) {
-      if (r[0]) { busy(btn, false); throw { code: 'dup-phone' }; }
-      if (r[1]) { busy(btn, false); throw { code: 'dup-code' }; }
-      /* ٢) إنشاء حساب الدخول */
+    /* الأقفال مالهاش قراءة (عشان محدش يعدّد الأرقام) — التحقق نفسه بيحصل وقت الإنشاء:
+       إيميل الدخول المكرر بيرفض الرقم المكرر، والقفل بيرفض الكود المستخدم. */
+    Promise.resolve().then(function () {
       return auth.createUserWithEmailAndPassword(A.memberEmail(phone), pass);
     }).then(function (cred) {
       uid = cred.user.uid;

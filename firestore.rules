@@ -1,10 +1,11 @@
 rules_version = '2';
 
 /* ============================================================
-   Popeye Gym — قواعد Firestore (مش مطبّقة — للمراجعة قبل الرفع)
-   الأدمن = إيميل حساب Firebase Auth بتاع اللوحة.
-   ملاحظة: القواعد الحالية للمشروع مش مقروءة من غير Firebase console،
-   فلازم تتقارن وتتدمج مش تتستبدل على العميان.
+   Popeye Gym — قواعد Firestore
+   الملف ده هو النسخة المنشورة فعليًا على المشروع (popeye-gym-f5dab).
+   أي تعديل هنا لازم يتنشر من Firebase console → Firestore → Rules،
+   وأي تعديل من الكونسول لازم يرجع هنا — الاتنين لازم يفضلوا متطابقين.
+   الأدمن = إيميل حساب Firebase Auth بتاع اللوحة، أو أي إيميل في admins/{email}.
    ============================================================ */
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -41,8 +42,9 @@ service cloud.firestore {
        الإنشاء بيد واحدة (create-only) — فمستحيل اتنين يسجلوا بنفس الرقم في نفس اللحظة.
        المسح مسموح لصاحب القفل بشرط إن حسابه لسه ما اتعملش (rollback بس). */
     match /phones/{phone} {
-      allow get: if true;                       /* الفحص قبل التسجيل */
-      allow list: if false;
+      /* مفيش قراءة خالص: ممنوع أي زائر يعرف إذا كان رقم مسجل ولا لأ.
+         التحقق بيحصل وقت إنشاء الحساب نفسه (القفل بيرفض لو موجود). */
+      allow read: if false;
       allow create: if request.auth != null
                     && request.resource.data.uid == request.auth.uid;
       allow update: if false;
@@ -52,8 +54,7 @@ service cloud.firestore {
     }
 
     match /memberCodes/{code} {
-      allow get: if true;
-      allow list: if false;
+      allow read: if false;
       allow create: if request.auth != null
                     && request.resource.data.uid == request.auth.uid;
       allow update: if isAdmin();
@@ -103,9 +104,31 @@ service cloud.firestore {
                   );
     }
 
-    /* طلبات الدفع: أي زائر يقدر يبعت طلب من صفحة الاشتراك، الأدمن بس يقرا ويعدّل */
+    /* طلبات الدفع: أي زائر يقدر يبعت طلب من صفحة الاشتراك، الأدمن بس يقرا ويعدّل.
+       الإنشاء متقيّد بشكل الطلب: حالة pending، مبلغ معقول، ووقت قريب من وقت السيرفر،
+       وحد أقصى لطول أي نص — عشان محدش يغرق الطابور بطلبات فاضية أو ضخمة. */
+    function okText(v, n) {
+      return v is string && v.size() > 0 && v.size() <= n;
+    }
     match /payments/{id} {
-      allow create: if true;
+      allow create: if request.resource.data.keys().hasAll(['status', 'createdAtMs', 'amount', 'branch', 'action'])
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.amount is number
+                    && request.resource.data.amount > 0
+                    && request.resource.data.amount <= 100000
+                    && request.resource.data.createdAtMs is int
+                    && request.resource.data.createdAtMs > request.time.toMillis() - 900000
+                    && request.resource.data.createdAtMs < request.time.toMillis() + 900000
+                    && okText(request.resource.data.branch, 40)
+                    && okText(request.resource.data.action, 20)
+                    && (!('name' in request.resource.data) || okText(request.resource.data.name, 80))
+                    && (!('phone' in request.resource.data) || okText(request.resource.data.phone, 20))
+                    && (!('membershipCode' in request.resource.data) || okText(request.resource.data.membershipCode, 30))
+                    && (!('packageName' in request.resource.data) || okText(request.resource.data.packageName, 60))
+                    && (!('method' in request.resource.data) || okText(request.resource.data.method, 20))
+                    && (!('senderNumber' in request.resource.data) || okText(request.resource.data.senderNumber, 25))
+                    && (!('screenshot' in request.resource.data) || okText(request.resource.data.screenshot, 700000))
+                    && request.resource.data.keys().size() <= 30;
       allow read, update, delete: if isAdmin();
     }
   }
