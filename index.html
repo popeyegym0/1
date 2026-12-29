@@ -5809,9 +5809,9 @@
                 <button type="button" class="bs-arrow prev" id="bsPrev" aria-label="الإعلان السابق"><i class="fas fa-chevron-right"></i></button>
                 <button type="button" class="bs-arrow next" id="bsNext" aria-label="الإعلان التالي"><i class="fas fa-chevron-left"></i></button>
                 <div class="bs-track" id="bsTrack">
-                    <a class="bs-slide" href="elgmalia.html"><img src="images/hdr-elgmalia.jpg" alt="فرع الجمالية"></a>
-                    <a class="bs-slide" href="kurdy.html"><img src="images/hdr-kurdy.jpg" alt="فرع الكردي"></a>
-                    <a class="bs-slide bs-wheel" href="wheel.html"><img src="images/wheel-banner-en.jpg" alt="Wheel of Luck"></a>
+                    <a class="bs-slide" data-ad="elgmalia" href="elgmalia.html"><img src="images/hdr-elgmalia.jpg" alt="فرع الجمالية"></a>
+                    <a class="bs-slide" data-ad="kurdy" href="kurdy.html"><img src="images/hdr-kurdy.jpg" alt="فرع الكردي"></a>
+                    <a class="bs-slide bs-wheel" data-ad="wheel" href="wheel.html"><img src="images/wheel-banner-en.jpg" alt="Wheel of Luck"></a>
                 </div>
             </div>
             <div class="bs-dots" id="bsDots"></div>
@@ -5823,14 +5823,41 @@
             var vp = document.getElementById('bsViewport');
             if (!track || !dots || !vp) return;
 
-            var n = track.children.length, i = 0, timer = null, drag = null, moved = false;
+            var n = 0, i = 0, timer = null, drag = null, moved = false, clone = null;
             var DUR = 4500;                       /* كل إعلان بيقف نفس المدة */
 
-            /* نسخة من أول إعلان في الآخر عشان اللف يبقى ناعم */
-            var first = track.children[0].cloneNode(true);
-            first.setAttribute('aria-hidden', 'true');
-            first.setAttribute('tabindex', '-1');
-            track.appendChild(first);
+            function slides() {
+                return Array.prototype.slice.call(track.querySelectorAll('.bs-slide')).filter(function (el) { return !el.hasAttribute('hidden'); });
+            }
+            /* أي إعلان يتقفل من الداتابيز بيتشال من الشريط خالص */
+            function build() {
+                if (timer) { clearInterval(timer); timer = null; }
+                if (clone && clone.parentNode) clone.parentNode.removeChild(clone);
+                clone = null;
+                var vis = slides();
+                n = vis.length;
+                i = 0;
+                dots.innerHTML = '';
+                if (!n) { vp.style.display = 'none'; if (dots.parentNode) dots.parentNode.style.display = 'none'; return; }
+                vp.style.display = '';
+                if (dots.parentNode) dots.parentNode.style.display = '';
+                for (var k = 0; k < n; k++) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'bs-dot' + (k === 0 ? ' active' : '');
+                    b.setAttribute('aria-label', 'إعلان ' + (k + 1));
+                    b.onclick = (function (idx) { return function () { go(idx); }; })(k);
+                    dots.appendChild(b);
+                }
+                if (n > 1) {
+                    clone = vis[0].cloneNode(true);
+                    clone.setAttribute('aria-hidden', 'true');
+                    clone.setAttribute('tabindex', '-1');
+                    track.appendChild(clone);
+                }
+                paint(false);
+                if (n > 1) restart();
+            }
 
             function slideW() { return vp.clientWidth || 1; }
             function paint(anim) {
@@ -5839,18 +5866,11 @@
                 track.style.transition = anim === false ? 'none' : '';
                 track.style.transform = 'translateX(' + (-i * slideW()) + 'px)';
             }
-            for (var k = 0; k < n; k++) {
-                var b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'bs-dot' + (k === 0 ? ' active' : '');
-                b.setAttribute('aria-label', 'إعلان ' + (k + 1));
-                b.onclick = (function (idx) { return function () { go(idx); }; })(k);
-                dots.appendChild(b);
-            }
             function go(idx) {
+                if (n < 1) return;
                 i = ((idx % n) + n) % n;
                 paint();
-                restart();
+                if (n > 1) restart();
             }
             function restart() {
                 if (timer) clearInterval(timer);
@@ -5919,8 +5939,8 @@
             });
             window.addEventListener('resize', function () { paint(false); });
 
-            paint(false);
-            restart();
+            build();
+            window.GYM_SLIDER = { refresh: build };
         })();
         </script>
 
@@ -11898,6 +11918,28 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
 
   if (!CFG || !CFG.projectId) return;
 
+  /* ===== الإعلانات: أي إعلان مقفول من لوحة الأدمن بيختفي خالص من الشريط ===== */
+  function applyAds() {
+    var w = GYM.wheelCfg, hides = {};
+    if (w && w.enabled === false) hides.wheel = true;
+    ['kurdy', 'elgmalia'].forEach(function (b) {
+      var br = GYM.branches && GYM.branches[b];
+      if (br && (br.hidden === true || br.active === false || br.enabled === false)) hides[b] = true;
+    });
+    var slides = document.querySelectorAll('.bs-slide[data-ad]');
+    for (var i = 0; i < slides.length; i++) {
+      var id = slides[i].getAttribute('data-ad');
+      if (hides[id]) slides[i].setAttribute('hidden', '');
+      else slides[i].removeAttribute('hidden');
+      if (id === 'wheel' && w && w.banner) {
+        var im = slides[i].querySelector('img');
+        if (im && im.getAttribute('src') !== w.banner) im.setAttribute('src', w.banner);
+      }
+    }
+    if (window.GYM_SLIDER) window.GYM_SLIDER.refresh();
+  }
+  window.GYM_APPLY_ADS = applyAds;
+
   var V = '10.12.2';
   Promise.all([
     loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-app-compat.js'),
@@ -11908,13 +11950,18 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
     try { db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
     db.collection('branches').onSnapshot(function (sn) {
       sn.docs.forEach(function (d) { GYM.branches[d.id] = d.data(); });
-      cacheSet(); emit();
+      cacheSet(); emit(); applyAds();
     }, function (e) { console.warn('gym data: branches', e && e.code); });
     db.collection('settings').doc('decor').onSnapshot(function (d) {
       GYM.decor = d.exists ? (d.data() || {}) : {};
       document.documentElement.classList.add('decor-ready');
       cacheSet(); emit();
     }, function (e) { console.warn('gym data: decor', e && e.code); document.documentElement.classList.add('decor-ready'); });
+    db.collection('settings').doc('wheel').onSnapshot(function (d) {
+      GYM.wheelCfg = d.exists ? (d.data() || {}) : null;
+      applyAds();
+    }, function (e) { console.warn('gym data: wheel', e && e.code); });
+
     db.collection('settings').doc('main').onSnapshot(function (d) {
       if (d.exists) { GYM.settings = d.data(); }
       cacheSet(); emit();
