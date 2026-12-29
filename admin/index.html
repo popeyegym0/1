@@ -351,10 +351,10 @@
     </div>
     <form class="lg-card" id="login-form">
       <h2>تسجيل الدخول</h2>
-      <p class="lg-hint">رقم موبايل الإدارة والباسورد</p>
+      <p class="lg-hint">الإيميل أو رقم الموبايل والباسورد</p>
       <div class="lg-field">
-        <input type="tel" id="login-phone" inputmode="numeric" autocomplete="username" placeholder="رقم الموبايل" required>
-        <i class="fas fa-mobile-screen-button"></i>
+        <input type="text" id="login-phone" autocomplete="username" dir="auto" placeholder="الإيميل أو رقم الموبايل" required>
+        <i class="fas fa-user-shield"></i>
       </div>
       <div class="lg-field">
         <input type="password" id="login-pass" autocomplete="current-password" placeholder="الباسورد" required>
@@ -867,8 +867,11 @@
   }
 
   var ADMIN_PHONE = '01011181495';
+  /* خانة واحدة: إيميل أو رقم */
   function adminEmail(raw) {
-    var p = String(raw || '').replace(/[^\d]/g, '');
+    var v = String(raw || '').trim();
+    if (v.indexOf('@') >= 0) return v.toLowerCase();
+    var p = v.replace(/[^\d]/g, '');
     if (p === ADMIN_PHONE) return ADMIN_EMAIL || 'popeygem@gmail.com';
     return p + '@admin.popeyegym.app';
   }
@@ -876,11 +879,17 @@
   $('#login-form').addEventListener('submit', function (e) {
     e.preventDefault();
     var btn = $('#login-btn');
-    var phone = String($('#login-phone').value || '').replace(/[^\d]/g, '');
+    var raw = String($('#login-phone').value || '').trim();
     $('#login-err').textContent = '';
-    if (phone.length < 11) { $('#login-err').textContent = 'اكتب رقم موبايل صح (١١ رقم).'; return; }
+    if (!raw) { $('#login-err').textContent = 'اكتب الإيميل أو رقم الموبايل.'; return; }
+    if (raw.indexOf('@') >= 0) {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(raw)) { $('#login-err').textContent = 'الإيميل مش مظبوط.'; return; }
+    } else if (raw.replace(/[^\d]/g, '').length < 11) {
+      $('#login-err').textContent = 'اكتب رقم موبايل صح (١١ رقم) أو إيميل.';
+      return;
+    }
     btn.disabled = true;
-    auth.signInWithEmailAndPassword(adminEmail(phone), $('#login-pass').value)
+    auth.signInWithEmailAndPassword(adminEmail(raw), $('#login-pass').value)
       .catch(function (err) {
         var map = {
           'auth/invalid-email': 'رقم الموبايل مش مظبوط.',
