@@ -73,9 +73,8 @@
     width:300px; height:300px; border-radius:50%; pointer-events:none;
     background:radial-gradient(circle, rgba(220,20,60,.38), rgba(220,20,60,0) 66%); }
   @keyframes pop{ from{ transform:scale(.92); opacity:0 } to{ transform:scale(1); opacity:1 } }
-  .card .card-logo{ position:relative; width:66px; height:66px; margin:0 auto .85rem; display:block;
-    object-fit:contain; border-radius:20px; background:rgba(255,255,255,.06); padding:7px;
-    box-shadow:inset 0 0 0 1px rgba(255,255,255,.1), 0 16px 30px -16px rgba(0,0,0,.8); }
+  .card .card-logo{ position:relative; width:78px; height:78px; margin:0 auto .7rem; display:block;
+    object-fit:contain; border-radius:0; background:none; padding:0; box-shadow:none; }
   .card .eyebrow{ position:relative; display:inline-block; font-size:.68rem; font-weight:900;
     letter-spacing:.3em; color:#F5C46B; }
   .card .prize{ position:relative; margin:.7rem 0 .55rem; font-size:2rem; font-weight:900; line-height:1.25;
@@ -157,7 +156,6 @@
     <p class="note" id="prizeNote">الجايزة محفوظة باسمك — ابعتلنا على واتساب عشان تستلمها.</p>
     <div class="when" id="winWhen"></div>
     <div class="acts">
-      <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> ابعت الهدية على واتساب</a>
       <button class="btn dl" id="dlBtn" type="button" aria-label="تحميل كارت الفوز" title="تحميل كارت الفوز"><i class="fas fa-download"></i></button>
       <button class="btn close" id="closeBtn" type="button">تمام</button>
     </div>
@@ -165,7 +163,7 @@
 </div>
 
 <script src="gym-config.js"></script>
-<script src="gym-notify.js"></script>
+<script src="gym-notify.js?v=3"></script>
 <script>
 (function () {
   'use strict';
@@ -197,7 +195,7 @@
   var box = document.getElementById('result');
   var prizeText = document.getElementById('prizeText');
   var prizeNote = document.getElementById('prizeNote');
-  var waBtn = document.getElementById('waBtn');
+  var waBtn = document.getElementById('waBtn');   /* اتشال من الصفحة */
   var closeBtn = document.getElementById('closeBtn');
   var dayNote = document.getElementById('dayNote');
   var hint = document.getElementById('hint');
@@ -491,7 +489,8 @@
     if (noteEl) noteEl.style.display = lose ? 'none' : '';
     if (waEl) waEl.style.display = lose ? 'none' : '';
     if (dlEl) dlEl.style.display = lose ? 'none' : '';
-    if (acts) acts.style.gridTemplateColumns = lose ? '1fr' : '1fr 54px';
+    if (acts) acts.style.gridTemplateColumns = '1fr';
+    if (dlEl) { dlEl.style.gridColumn = ''; dlEl.style.justifySelf = 'center'; dlEl.style.width = '54px'; }
     try {
       var wd = document.getElementById('winWhen');
       if (wd) {
@@ -502,7 +501,7 @@
     var who = member && member.name ? ('\nالاسم: ' + member.name + (member.phone ? ' — ' + member.phone : '') +
       (member.memberCode ? ' — عضوية ' + member.memberCode : '')) : '';
     var msg = 'مبروك! كسبت من عجلة الحظ: ' + p.label + who + '\nعايز أستلم الهدية من Popeye Gym.';
-    waBtn.href = 'https://wa.me/' + String(cfg.whatsapp || DEFAULTS.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
+    if (waBtn) waBtn.href = 'https://wa.me/' + String(cfg.whatsapp || DEFAULTS.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
     box.classList.add('on');
     confetti();
   }
@@ -622,16 +621,10 @@
 
     /* اللوجو */
     if (logoImg.complete && logoImg.naturalWidth) {
-      var S = 190, LX = (W - S) / 2, LY = 130;
-      x.save();
-      rr(x, LX, LY, S, S, 46);
-      x.fillStyle = 'rgba(255,255,255,.07)'; x.fill();
-      x.clip();
-      var pad = 22;
+      var S = 210, LX = (W - S) / 2, LY = 120;
       var iw = logoImg.naturalWidth, ih = logoImg.naturalHeight;
-      var sc = Math.min((S - pad * 2) / iw, (S - pad * 2) / ih);
+      var sc = Math.min(S / iw, S / ih);
       x.drawImage(logoImg, LX + (S - iw * sc) / 2, LY + (S - ih * sc) / 2, iw * sc, ih * sc);
-      x.restore();
     }
 
     /* مبروك */

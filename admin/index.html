@@ -1972,7 +1972,7 @@
       };
       return md.ref.set(patch, { merge: true }).then(function () {
         var isNew = String(o.action || '') === 'new';
-        var title = isNew ? 'اشتراكك اتفعّل ✅' : 'اشتراكك اتجدد ✅';
+        var title = isNew ? 'اشتراكك اتفعّل' : 'اشتراكك اتجدد';
         var body = (isNew ? 'أهلاً بيك في Popeye Gym. ' : 'تم تأكيد تجديد اشتراكك. ') +
           'الباقة: ' + (o.packageName || '—') +
           (o.amount ? ' — ' + Number(o.amount) + ' جنيه' : '') +
