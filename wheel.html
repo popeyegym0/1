@@ -60,23 +60,43 @@
     box-shadow:0 16px 34px -14px rgba(220,20,60,.8); }
   .gate-btn:hover{ filter:brightness(1.07); }
   .result{ position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
-    padding:1.2rem; background:rgba(4,6,12,.78); backdrop-filter:blur(6px); }
+    padding:1.1rem; background:radial-gradient(circle at 50% 28%, rgba(220,20,60,.22), rgba(4,6,12,.88) 62%);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
   .result.on{ display:flex; }
-  .card{ position:relative; width:min(100%,380px); text-align:center; padding:1.8rem 1.4rem 1.4rem;
-    border-radius:22px; background:linear-gradient(165deg,#141A28,#0C101A 60%);
-    border:1px solid rgba(245,196,94,.32); box-shadow:0 40px 80px -24px rgba(0,0,0,.9); animation:pop .35s ease-out; }
-  @keyframes pop{ from{ transform:scale(.9); opacity:0 } to{ transform:scale(1); opacity:1 } }
-  .card .crown{ font-size:2.2rem; line-height:1; }
-  .card h2{ font-size:1.15rem; font-weight:800; margin-top:.5rem; color:#E7EDF7; }
-  .card .prize{ margin:1rem 0 .35rem; font-size:1.85rem; font-weight:900; line-height:1.3;
-    background:linear-gradient(100deg,#FFF3D6,#FFC46B 45%,#DC143C 95%);
+  .card{ position:relative; width:min(100%,400px); text-align:center; padding:2.1rem 1.5rem 1.35rem;
+    border-radius:28px; overflow:hidden;
+    background:linear-gradient(170deg,#171E2E 0%,#0B0F18 64%);
+    border:1px solid rgba(245,196,94,.26);
+    box-shadow:0 44px 90px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.06);
+    animation:pop .38s cubic-bezier(.2,.9,.3,1.18); }
+  .card::before{ content:''; position:absolute; top:-150px; left:50%; transform:translateX(-50%);
+    width:300px; height:300px; border-radius:50%; pointer-events:none;
+    background:radial-gradient(circle, rgba(220,20,60,.38), rgba(220,20,60,0) 66%); }
+  @keyframes pop{ from{ transform:scale(.92); opacity:0 } to{ transform:scale(1); opacity:1 } }
+  .card .card-logo{ position:relative; width:66px; height:66px; margin:0 auto .85rem; display:block;
+    object-fit:contain; border-radius:20px; background:rgba(255,255,255,.06); padding:7px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.1), 0 16px 30px -16px rgba(0,0,0,.8); }
+  .card .eyebrow{ position:relative; display:inline-block; font-size:.68rem; font-weight:900;
+    letter-spacing:.3em; color:#F5C46B; }
+  .card .prize{ position:relative; margin:.7rem 0 .55rem; font-size:2rem; font-weight:900; line-height:1.25;
+    background:linear-gradient(100deg,#FFF3D6,#FFC46B 45%,#FF5C7C 96%);
     -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .card p{ font-size:.82rem; color:#9AA6BC; line-height:1.7; }
-  .card .acts{ display:grid; gap:.6rem; margin-top:1.2rem; }
+  .card .note{ position:relative; font-size:.82rem; color:#9AA6BC; line-height:1.75; font-weight:600; }
+  .card .when{ position:relative; margin-top:.55rem; font-size:.7rem; color:#6C778D; font-weight:800; }
+  .card .acts{ position:relative; display:grid; grid-template-columns:1fr 54px; gap:.55rem; margin-top:1.4rem; }
   .card .btn{ display:inline-flex; align-items:center; justify-content:center; gap:.5rem; border:0; cursor:pointer;
-    font-family:inherit; font-weight:800; font-size:.95rem; padding:.85rem 1rem; border-radius:14px; text-decoration:none; }
-  .card .wa{ background:linear-gradient(140deg,#25D366,#128C7E); color:#fff; }
-  .card .close{ background:rgba(255,255,255,.09); color:#E7EDF7; }
+    font-family:inherit; font-weight:800; font-size:.92rem; padding:.85rem 1rem; border-radius:16px; text-decoration:none;
+    transition:filter .2s, background .2s, transform .15s; }
+  .card .btn:active{ transform:scale(.985); }
+  .card .wa{ background:linear-gradient(140deg,#25D366,#128C7E); color:#fff;
+    box-shadow:0 14px 30px -14px rgba(37,211,102,.75); }
+  .card .wa:hover{ filter:brightness(1.06); }
+  .card .dl{ padding:0; background:rgba(255,255,255,.09); color:#E7EDF7; font-size:1.02rem; }
+  .card .dl:hover{ background:rgba(255,255,255,.16); }
+  .card .dl.busy{ opacity:.6; pointer-events:none; }
+  .card .close{ grid-column:1 / -1; background:none; color:#8B95A8; font-size:.86rem; padding:.6rem; }
+  .card .close:hover{ color:#C7D0DE; }
+  @media (max-width:360px){ .card .prize{ font-size:1.72rem } }
   .confetti{ position:fixed; inset:0; pointer-events:none; z-index:55; overflow:hidden; }
   .confetti i{ position:absolute; top:-20px; width:8px; height:16px; border-radius:2px; animation:fall linear forwards; }
   @keyframes fall{ to{ transform:translateY(105vh) rotate(720deg); opacity:.2 } }
@@ -131,18 +151,21 @@
 
 <div class="result" id="result">
   <div class="card">
-    <div class="crown">🏆</div>
-    <h2>مبروك! كسبت</h2>
+    <img class="card-logo" src="images/logo.png" alt="Popeye Gym">
+    <span class="eyebrow">مبروك</span>
     <div class="prize" id="prizeText">—</div>
-    <p id="prizeNote">ابعت الهدية على واتساب وهنسجّلها باسمك.</p>
+    <p class="note" id="prizeNote">الجايزة محفوظة باسمك — ابعتلنا على واتساب عشان تستلمها.</p>
+    <div class="when" id="winWhen"></div>
     <div class="acts">
       <a class="btn wa" id="waBtn" href="#" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> ابعت الهدية على واتساب</a>
+      <button class="btn dl" id="dlBtn" type="button" aria-label="تحميل كارت الفوز" title="تحميل كارت الفوز"><i class="fas fa-download"></i></button>
       <button class="btn close" id="closeBtn" type="button">تمام</button>
     </div>
   </div>
 </div>
 
 <script src="gym-config.js"></script>
+<script src="gym-notify.js"></script>
 <script>
 (function () {
   'use strict';
@@ -447,6 +470,13 @@
   function show(idx) {
     var p = prizes[idx];
     prizeText.textContent = p.label;
+    try {
+      var wd = document.getElementById('winWhen');
+      if (wd) {
+        var dd = new Date(lastSpinMs || Date.now()).toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        wd.textContent = 'لفّة يوم ' + dd + (member && member.memberCode ? ' · عضوية ' + member.memberCode : '');
+      }
+    } catch (eW) {}
     var who = member && member.name ? ('\nالاسم: ' + member.name + (member.phone ? ' — ' + member.phone : '') +
       (member.memberCode ? ' — عضوية ' + member.memberCode : '')) : '';
     var msg = 'مبروك! كسبت من عجلة الحظ: ' + p.label + who + '\nعايز أستلم الهدية من Popeye Gym.';
@@ -488,6 +518,18 @@
       svg.style.transition = 'transform 5.4s cubic-bezier(.12,.86,.06,1)';
       svg.style.transform = 'rotate(' + rot + 'deg)';
       lastSpinMs = stamp; lastPrize = prize; spinCount = spinCount + 1;
+      /* إشعار في الموقع لكل جايزة غير «حظ أوفر» */
+      try {
+        var noWin = /حظ\s*أوفر|حظ\s*اوفر|حظ\s*اوفر|بدون\s*جايزة|مفيش\s*جايزة|حاول\s*تاني|للأسف/.test(String(prize));
+        if (!noWin && window.GYM_NOTIFY) {
+          var dstr = new Date(stamp).toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' });
+          GYM_NOTIFY.push({
+            title: 'مبروك! كسبت ' + prize,
+            body: 'لفّة يوم ' + dstr + ' — الجايزة: ' + prize + '. كلّم الجيم على واتساب عشان تستلمها، والجايزة محفوظة باسمك.',
+            kind: 'prize'
+          });
+        }
+      } catch (eN) {}
       setTimeout(function () {
         spinning = false;
         show(idx);
@@ -507,6 +549,158 @@
       hint.innerHTML = 'مش قادر أسجّل اللفة دلوقتي (' + ((e && e.code) || 'خطأ') + ') — جرّب تاني بعد شوية.';
     });
   }
+
+  /* ===== تحميل كارت الفوز كصورة (بيتحفظ في المعرض) ===== */
+  var logoImg = new Image();
+  logoImg.src = 'images/logo.png';
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function wrap(ctx, text, maxW) {
+    var words = String(text || '').split(' ');
+    var lines = [], line = '';
+    for (var i = 0; i < words.length; i++) {
+      var t = line ? line + ' ' + words[i] : words[i];
+      if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = words[i]; }
+      else line = t;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function drawWinCard(prize) {
+    var W = 1080, H = 1350;
+    var c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    x.textAlign = 'center';
+    x.direction = 'rtl';
+
+    var g = x.createLinearGradient(0, 0, W * 0.4, H);
+    g.addColorStop(0, '#1A2233'); g.addColorStop(.55, '#0B0F18'); g.addColorStop(1, '#180A10');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+
+    var rg = x.createRadialGradient(W / 2, -220, 40, W / 2, 120, 1000);
+    rg.addColorStop(0, 'rgba(220,20,60,.50)'); rg.addColorStop(.55, 'rgba(220,20,60,.16)'); rg.addColorStop(1, 'rgba(220,20,60,0)');
+    x.fillStyle = rg; x.fillRect(0, 0, W, H);
+
+    x.strokeStyle = 'rgba(245,196,94,.32)'; x.lineWidth = 5;
+    rr(x, 30, 30, W - 60, H - 60, 54); x.stroke();
+    x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 2;
+    rr(x, 48, 48, W - 96, H - 96, 44); x.stroke();
+
+    /* اللوجو */
+    if (logoImg.complete && logoImg.naturalWidth) {
+      var S = 190, LX = (W - S) / 2, LY = 130;
+      x.save();
+      rr(x, LX, LY, S, S, 46);
+      x.fillStyle = 'rgba(255,255,255,.07)'; x.fill();
+      x.clip();
+      var pad = 22;
+      var iw = logoImg.naturalWidth, ih = logoImg.naturalHeight;
+      var sc = Math.min((S - pad * 2) / iw, (S - pad * 2) / ih);
+      x.drawImage(logoImg, LX + (S - iw * sc) / 2, LY + (S - ih * sc) / 2, iw * sc, ih * sc);
+      x.restore();
+    }
+
+    /* مبروك */
+    x.fillStyle = '#F5C46B';
+    x.font = '900 34px Cairo, system-ui, sans-serif';
+    x.fillText('مبروك', W / 2, 430);
+
+    /* الجايزة */
+    x.font = '900 96px Cairo, system-ui, sans-serif';
+    var lines = wrap(x, prize, W - 200);
+    var y = 560;
+    lines.slice(0, 3).forEach(function (ln) {
+      var pg = x.createLinearGradient(W * 0.2, 0, W * 0.8, 0);
+      pg.addColorStop(0, '#FFF3D6'); pg.addColorStop(.45, '#FFC46B'); pg.addColorStop(1, '#FF5C7C');
+      x.fillStyle = pg;
+      x.fillText(ln, W / 2, y);
+      y += 118;
+    });
+
+    /* النص */
+    x.fillStyle = '#9AA6BC';
+    x.font = '700 34px Cairo, system-ui, sans-serif';
+    x.fillText('الجايزة محفوظة باسمك', W / 2, y + 40);
+    x.fillText('ابعتلنا على واتساب عشان تستلمها', W / 2, y + 92);
+
+    /* خط القسيمة */
+    x.save();
+    x.strokeStyle = 'rgba(255,255,255,.10)';
+    x.lineWidth = 2;
+    x.setLineDash([10, 12]);
+    x.beginPath();
+    x.moveTo(W * 0.18, y + 130);
+    x.lineTo(W * 0.82, y + 130);
+    x.stroke();
+    x.restore();
+
+    /* بيانات العضو */
+    if (member && member.name) {
+      x.fillStyle = '#E7EDF7';
+      x.font = '900 40px Cairo, system-ui, sans-serif';
+      x.fillText(member.name, W / 2, y + 190);
+    }
+    var dObj = new Date(lastSpinMs || Date.now());
+    var dstr = ('0' + dObj.getDate()).slice(-2) + '/' + ('0' + (dObj.getMonth() + 1)).slice(-2) + '/' + dObj.getFullYear();
+    x.fillStyle = '#6C778D';
+    x.font = '800 30px Cairo, system-ui, sans-serif';
+    var my = y + 244;
+    if (member && member.memberCode) { x.fillText('عضوية ' + member.memberCode, W / 2, my); my += 44; }
+    /* الأرقام بيتلفت لوحدها في الكانفس — بنقفل اتجاهها */
+    x.fillText('\u202A' + dstr + '\u202C', W / 2, my);
+
+    /* الفوتر */
+    x.fillStyle = 'rgba(255,255,255,.55)';
+    x.font = '900 32px Cairo, system-ui, sans-serif';
+    x.fillText('POPEYE GYM', W / 2, H - 130);
+    x.fillStyle = 'rgba(255,255,255,.28)';
+    x.font = '700 24px Cairo, system-ui, sans-serif';
+    x.fillText('الزقازيق — فرع الكردي · فرع الجمالية', W / 2, H - 88);
+    return c;
+  }
+
+  function downloadWinCard() {
+    var b = document.getElementById('dlBtn');
+    if (b) b.classList.add('busy');
+    var go = function () {
+      try {
+        var c = drawWinCard(lastPrize || (prizeText && prizeText.textContent) || 'جايزة');
+        c.toBlob(function (blob) {
+          try {
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'popeye-gym-win-' + Date.now() + '.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+          } catch (eD) {}
+          if (b) b.classList.remove('busy');
+        }, 'image/png');
+      } catch (eC) { if (b) b.classList.remove('busy'); }
+    };
+    if (document.fonts && document.fonts.load) {
+      Promise.all([
+        document.fonts.load('900 96px Cairo'),
+        document.fonts.load('700 34px Cairo'),
+        document.fonts.load('800 30px Cairo')
+      ]).then(go).catch(go);
+    } else go();
+  }
+
+  var dlBtnEl = document.getElementById('dlBtn');
+  if (dlBtnEl) dlBtnEl.addEventListener('click', downloadWinCard);
 
   btn.addEventListener('click', spin);
   closeBtn.addEventListener('click', function () { box.classList.remove('on'); });

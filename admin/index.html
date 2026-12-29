@@ -1923,10 +1923,75 @@
   $$('#pay-modal [data-close]').forEach(function (el) { el.addEventListener('click', closePay); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePay(); });
 
+  /* عدد شهور الباقة من الـ id اللي جاي من صفحة الاشتراك */
+  var PKG_MONTHS = { day: 0, month: 1, '2months': 2, month6: 1, '2months6': 2, week: 0 };
+  function pkgMonths(o) {
+    var m = PKG_MONTHS[String(o && o.packageId || '')];
+    if (m === undefined || m === null) {
+      var t = String((o && o.packageName) || '');
+      if (t.indexOf('يوم') >= 0) m = 0;
+      else if (t.indexOf('شهرين') >= 0) m = 2;
+      else m = 1;
+    }
+    return m;
+  }
+  function addMonths(ms, n) {
+    var d = new Date(ms);
+    var day = d.getDate();
+    d.setMonth(d.getMonth() + n);
+    if (d.getDate() < day) d.setDate(0);   /* آخر يوم في الشهر لو الشهر أقصر */
+    return d.getTime();
+  }
+  function dayTxt(ms) {
+    try { return new Date(ms).toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+    catch (e) { return ''; }
+  }
+
+  /* قبول الطلب: بيحدّث اشتراك العضو (تاريخ النهاية) وبيبعتله إشعار في الموقع */
+  function applyApproval(o) {
+    var phone = String((o && o.phone) || '').replace(/\D/g, '');
+    if (!phone) return Promise.resolve(false);
+    return db.collection('members').where('phone', '==', phone).limit(1).get().then(function (sn) {
+      if (sn.empty) return false;
+      var md = sn.docs[0];
+      var m = md.data() || {};
+      var months = pkgMonths(o);
+      var DAY = 86400000;
+      var now = Date.now();
+      var startFrom = Number(m.subEndMs) || 0;
+      var base = startFrom > now ? startFrom : now;
+      var end = months > 0 ? addMonths(base, months) : base + DAY;
+      var patch = {
+        status: m.status === 'blocked' || m.status === 'banned' ? m.status : 'active',
+        subStartMs: startFrom > now ? (Number(m.subStartMs) || now) : now,
+        subEndMs: end,
+        lastPackage: (o.packageName || ''),
+        lastAmount: Number(o.amount) || 0,
+        lastPayAtMs: now,
+        updatedAtMs: now
+      };
+      return md.ref.set(patch, { merge: true }).then(function () {
+        var isNew = String(o.action || '') === 'new';
+        var title = isNew ? 'اشتراكك اتفعّل ✅' : 'اشتراكك اتجدد ✅';
+        var body = (isNew ? 'أهلاً بيك في Popeye Gym. ' : 'تم تأكيد تجديد اشتراكك. ') +
+          'الباقة: ' + (o.packageName || '—') +
+          (o.amount ? ' — ' + Number(o.amount) + ' جنيه' : '') +
+          '. اشتراكك ساري لحد ' + dayTxt(end) + '.';
+        return db.collection('notifications').doc(md.id).collection('items')
+          .doc('pay-' + (o.code || o.id || now))
+          .set({
+            title: title, body: body, kind: 'renewal', read: false,
+            createdAtMs: now, payCode: o.code || '', amount: Number(o.amount) || 0, endMs: end
+          }).catch(function () { return false; });
+      });
+    }).catch(function (e) { console.warn('approval sync', e && e.code); return false; });
+  }
+
   function reviewPay(id, status) {
     if (!db || !id) return;
     var patch = { status: status, reviewedAt: Date.now(), reviewedBy: (auth.currentUser && auth.currentUser.email) || '' };
     db.collection('payments').doc(id).set(patch, { merge: true }).then(function () {
+      if (status === 'approved' && currentPay) applyApproval(currentPay);
       toast(status === 'approved' ? 'الطلب اتقبل' : (status === 'rejected' ? 'الطلب اترفض' : 'الطلب رجع مستني'));
       closePay();
     }).catch(function (e) {

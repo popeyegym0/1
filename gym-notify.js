@@ -1,0 +1,305 @@
+/* ============================================================
+   Popeye Gym — الإشعارات داخل الموقع (بريد الأعضاء)
+   بيشتغل على أي صفحة: بيظهر أيقونة البريد لو العضو مسجّل دخول،
+   وبيعدّ الإشعارات اللي لسه مقروءة، وبيولّد تنبيهات التجديد.
+   البيانات: notifications/{uid}/items/{id}
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var V = '10.12.2';
+  var CFG = window.GYM_FIREBASE_CONFIG || null;
+  var HINT = 'gym_notify_hint';       /* آخر uid عرفناه — عشان الأيقونة تظهر فورًا */
+  var S = { uid: null, member: null, unread: 0, loaded: false };
+  var db = null, auth = null;
+  var bootP = null, watchOn = false;
+  var onState = [];
+  var buttons = [];
+
+  function hint() { try { return localStorage.getItem(HINT) || ''; } catch (e) { return ''; } }
+  function setHint(v) { try { if (v) localStorage.setItem(HINT, v); else localStorage.removeItem(HINT); } catch (e) {} }
+
+  function load(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src; s.async = false;
+      s.onload = function () { res(); };
+      s.onerror = function () { rej(new Error('load fail')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function boot() {
+    if (bootP) return bootP;
+    bootP = new Promise(function (resolve) {
+      function ready() {
+        var app = null;
+        try { app = window.firebase.app(); } catch (e1) { app = null; }
+        if (!app) {
+          try { app = window.firebase.initializeApp(CFG); } catch (e2) { app = null; }
+        }
+        if (!app) { resolve(null); return; }
+        try {
+          db = app.firestore();
+          auth = app.auth();
+        } catch (e3) { resolve(null); return; }
+        auth.onAuthStateChanged(function (u) {
+          S.uid = u ? u.uid : null;
+          S.loaded = true;
+          if (!S.uid) {
+            S.member = null; S.unread = 0; setHint('');
+            paint(); emit(); resolve(S);
+            return;
+          }
+          setHint(S.uid);
+          paint();
+          db.collection('members').doc(S.uid).get().then(function (d) {
+            S.member = d.exists ? d.data() : null;
+            paint(); emit(); resolve(S);
+            watchUnread();
+            ensureRenewal();
+          }).catch(function () { paint(); emit(); resolve(S); });
+        });
+      }
+      if (window.firebase && typeof window.firebase.firestore === 'function') { ready(); return; }
+      /* لو الصفحة بتحمّل Firebase بنفسها بنستناها شوية قبل ما نحمّله إحنا */
+      var tries = 0;
+      var iv = setInterval(function () {
+        tries++;
+        if (window.firebase && typeof window.firebase.firestore === 'function') {
+          clearInterval(iv); ready(); return;
+        }
+        if (tries > 6) {
+          clearInterval(iv);
+          Promise.all([
+            load('https://www.gstatic.com/firebasejs/' + V + '/firebase-app-compat.js'),
+            load('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore-compat.js'),
+            load('https://www.gstatic.com/firebasejs/' + V + '/firebase-auth-compat.js')
+          ]).then(ready).catch(function () { resolve(null); });
+        }
+      }, 250);
+    });
+    return bootP;
+  }
+
+
+  /* ستايل أيقونة البريد — بيتحط لوحده عشان كل الصفحات تبقى زي بعض */
+  var CSS = '' +
+    '.gym-mail{position:relative;display:none;align-items:center;justify-content:center;' +
+      'width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;' +
+      'font-size:.92rem;border:0;cursor:pointer;flex:0 0 auto;padding:0;line-height:1;' +
+      'box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:background .2s,transform .2s}' +
+    '.gym-mail.on{display:inline-flex}' +
+    '.gym-mail:hover{background:rgba(255,255,255,.24);transform:translateY(-1px)}' +
+    '.gym-mail.has-new{background:rgba(255,255,255,.2)}' +
+    '.gym-mail .gym-mail-badge{position:absolute;top:-5px;left:-5px;min-width:18px;height:18px;' +
+      'border-radius:9px;background:#DC143C;color:#fff;font-size:.6rem;font-weight:900;' +
+      'display:flex;align-items:center;justify-content:center;padding:0 4px;line-height:1;' +
+      'box-shadow:0 0 0 2px rgba(255,255,255,.85);font-family:Cairo,system-ui,sans-serif}' +
+    '.gym-mail-fixed{position:fixed;top:12px;left:12px;z-index:70;background:rgba(12,14,20,.5);' +
+      '-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}' +
+    '.gym-mail-fixed:hover{background:rgba(12,14,20,.72)}' +
+    '.gym-mail-fixed .gym-mail-badge{box-shadow:0 0 0 2px #07080C}' +
+    /* المساحة جوه هيدر الرئيسية: الأيقونة جنب البحث من غير ما تزحمه */
+    '.gym-mail-slot{display:flex;align-items:center;flex:0 0 auto}' +
+    '.header-top-right{display:flex!important;align-items:center;gap:.55rem}' +
+    '.header-top-right .hdr-search{flex:1 1 auto!important;width:auto!important;min-width:0!important}' +
+    '.top-in .gym-mail-slot{margin-left:.15rem}' +
+    '@media(max-width:700px){.header-top-right .hdr-search{width:auto!important}';
+
+  function injectCSS() {
+    if (document.getElementById('gym-mail-css')) return;
+    var st = document.createElement('style');
+    st.id = 'gym-mail-css';
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+
+  function emit() { onState.forEach(function (f) { try { f(S); } catch (e) {} }); }
+
+  /* ---------- عدّاد غير المقروء ---------- */
+  function watchUnread() {
+    if (watchOn || !db || !S.uid) return;
+    watchOn = true;
+    db.collection('notifications').doc(S.uid).collection('items')
+      .where('read', '==', false)
+      .onSnapshot(function (snap) {
+        S.unread = snap.size;
+        paint();
+        emit();
+      }, function () {
+        /* قاعدة البيانات مش سامحة — منخبي الأيقونة ومش بنقفل الصفحة */
+        setHint('');
+        watchOn = false;
+      });
+  }
+
+  /* ---------- زر الهيدر ---------- */
+  function build(btn) {
+    btn.innerHTML = '<i class="fas fa-envelope"></i><span class="gym-mail-badge" hidden>0</span>';
+    btn.addEventListener('click', function () { location.href = 'notifications.html'; });
+    return btn;
+  }
+
+  function mount(slot) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'gym-mail';
+    btn.setAttribute('aria-label', 'الإشعارات');
+    build(btn);
+    if (slot) slot.appendChild(btn); else document.body.appendChild(btn);
+    buttons.push(btn);
+    paint();
+    return btn;
+  }
+
+  function paint() {
+    var show = !!(S.uid || hint());
+    buttons.forEach(function (b) {
+      b.classList.toggle('on', show);
+      var badge = b.querySelector('.gym-mail-badge');
+      if (!badge) return;
+      var n = S.unread || 0;
+      if (n > 0 && show) {
+        badge.hidden = false;
+        badge.textContent = n > 9 ? '9+' : String(n);
+      } else {
+        badge.hidden = true;
+      }
+      b.classList.toggle('has-new', n > 0 && show);
+    });
+  }
+
+  /* ---------- إنشاء إشعار ---------- */
+  function put(uid, id, data) {
+    if (!db || !uid) return Promise.resolve(false);
+    var ref = db.collection('notifications').doc(uid).collection('items').doc(id);
+    return ref.get().then(function (d) {
+      if (d.exists) return false;
+      return ref.set(data).then(function () { return true; });
+    }).catch(function () { return false; });
+  }
+
+  function push(obj) {
+    if (!S.uid) return Promise.resolve(false);
+    var id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    return put(S.uid, id, {
+      title: obj.title || 'إشعار',
+      body: obj.body || '',
+      kind: obj.kind || 'system',
+      read: false,
+      createdAtMs: Date.now()
+    });
+  }
+
+  /* ---------- تنبيهات التجديد ----------
+     نص المدة: إشعار | آخر 10 أيام: إشعار | آخر 3 أيام: إشعار كل يوم */
+  function fmtDate(ms) {
+    try {
+      return new Date(ms).toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    } catch (e) { return ''; }
+  }
+
+  function ensureRenewal() {
+    var m = S.member, uid = S.uid;
+    if (!m || !uid) return;
+    var end = Number(m.subEndMs) || 0;
+    if (!end) return;
+    var start = Number(m.subStartMs) || (end - 30 * 86400000);
+    var now = Date.now();
+    var DAY = 86400000;
+    var daysLeft = Math.ceil((end - now) / DAY);
+    var stamp = new Date(end).toISOString().slice(0, 10);
+    var jobs = [];
+
+    if (now < end) {
+      var term = Math.max(DAY, end - start);
+      if (now >= start + term / 2) {
+        jobs.push(['half-' + stamp, {
+          title: 'نص اشتراكك خلص',
+          body: 'فاضل نص المدة على آخر الاشتراك (' + fmtDate(end) + '). تقدر تجدّد من صفحة الاشتراك في أي وقت.',
+          kind: 'renewal'
+        }]);
+      }
+      if (daysLeft <= 10 && daysLeft > 3) {
+        jobs.push(['d10-' + stamp, {
+          title: 'فاضل ' + daysLeft + ' يوم على اشتراكك',
+          body: 'اشتراكك بينتهي ' + fmtDate(end) + '. جدّد دلوقتي عشان ما تقطعش التمرين.',
+          kind: 'renewal'
+        }]);
+      }
+      if (daysLeft <= 3) {
+        jobs.push(['d3-' + stamp + '-' + new Date().toISOString().slice(0, 10), {
+          title: 'فاضل ' + (daysLeft > 0 ? daysLeft + ' يوم' : 'ساعات') + ' على اشتراكك',
+          body: 'اشتراكك بينتهي ' + fmtDate(end) + '. جدّد النهاردة عشان تكمّل من غير انقطاع.',
+          kind: 'renewal'
+        }]);
+      }
+    } else {
+      jobs.push(['expired-' + stamp, {
+        title: 'اشتراكك خلص',
+        body: 'اشتراكك كان بينتهي ' + fmtDate(end) + '. جدّد من صفحة الاشتراك وارجع كمّل تمرينك.',
+        kind: 'renewal'
+      }]);
+    }
+
+    var i = 0;
+    (function next() {
+      if (i >= jobs.length) return;
+      var j = jobs[i++];
+      put(uid, j[0], {
+        title: j[1].title, body: j[1].body, kind: j[1].kind,
+        read: false, createdAtMs: Date.now(), auto: true
+      }).then(next, next);
+    })();
+  }
+
+  /* ---------- واجهة برمجية ---------- */
+  window.GYM_NOTIFY = {
+    boot: boot,
+    mount: mount,
+    push: push,
+    state: function () { return S; },
+    onState: function (fn) { onState.push(fn); if (S.loaded) { try { fn(S); } catch (e) {} } },
+    fmtDate: fmtDate,
+    /* مستخدمة في صفحة الإشعارات */
+    list: function () {
+      if (!S.uid || !db) return Promise.resolve([]);
+      return db.collection('notifications').doc(S.uid).collection('items')
+        .limit(80).get().then(function (snap) {
+          var out = [];
+          snap.forEach(function (d) {
+            var v = d.data() || {};
+            v.id = d.id;
+            out.push(v);
+          });
+          out.sort(function (a, b) { return (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0); });
+          return out;
+        });
+    },
+    markRead: function (ids) {
+      if (!S.uid || !db || !ids || !ids.length) return Promise.resolve(0);
+      var col = db.collection('notifications').doc(S.uid).collection('items');
+      return Promise.all(ids.map(function (id) {
+        return col.doc(id).set({ read: true }, { merge: true }).catch(function () {});
+      })).then(function () { return ids.length; });
+    }
+  };
+
+  /* تشغيل تلقائي: الأيقونة بتتحط في أي عنصر عليه data-gym-notify */
+  function auto() {
+    if (document.body && document.body.hasAttribute('data-gym-notify-off')) { boot(); return; }
+    injectCSS();
+    var slots = document.querySelectorAll('[data-gym-notify]');
+    if (slots.length) {
+      for (var i = 0; i < slots.length; i++) mount(slots[i]);
+    } else {
+      var b = mount(null);
+      b.classList.add('gym-mail-fixed');
+    }
+    boot();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto);
+  else auto();
+})();

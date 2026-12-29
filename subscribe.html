@@ -311,6 +311,13 @@
     font-size:.68rem;font-weight:800;line-height:1.35;white-space:nowrap;flex:0 0 auto;
   }
   .rc-body{padding:16px}
+  .done-err{display:none;margin:12px auto 0;max-width:26rem;padding:14px 16px;border-radius:16px;
+    background:rgba(220,20,60,.12);color:#FFB3C1;text-align:center;font-weight:800;font-size:.8rem;line-height:1.6}
+  .done-err.on{display:block}
+  .done-err i{display:block;font-size:1.15rem;margin-bottom:6px}
+  .done-err b{display:block;font-size:.9rem;margin-bottom:3px;color:#FFC7D2}
+  .done-err span{display:block;margin-bottom:10px}
+  .done-err .btn{margin:0 auto}
   .rc-code{
     display:flex;align-items:center;justify-content:space-between;gap:10px;
     background:#F7F8FB;border-radius:14px;padding:11px 13px;margin-bottom:14px;
@@ -443,6 +450,7 @@
     <img class="logo" src="images/logo.png" alt="Popeye Gym">
     <div class="titles"><b>Popeye Gym</b><small>SUBSCRIBE</small></div>
     <div class="spacer"></div>
+    <span data-gym-notify class="gym-mail-slot"></span>
     <a class="home-btn" href="index.html"><i class="fas fa-house"></i> الرئيسية</a>
   </div>
 </header>
@@ -648,7 +656,13 @@
     <section class="step" id="step-done">
       <div class="done-card">
         <div class="done-ring"><i class="fas fa-check"></i></div>
-        <h2>تم استلام طلبك بنجاح</h2>
+        <h2 id="done-title">تم استلام طلبك بنجاح</h2>
+        <div class="done-err" id="done-err">
+          <i class="fas fa-triangle-exclamation"></i>
+          <b>الطلب ما وصلش للسيرفر</b>
+          <span>النت قطع أو في مشكلة مؤقتة — بياناتك لسه هنا، دوس «إعادة الإرسال».</span>
+          <button type="button" class="btn btn-main" id="done-retry"><i class="fas fa-rotate-right"></i> إعادة الإرسال</button>
+        </div>
         <div id="done-code" hidden></div>
         <div id="done-sum" hidden></div>
         <div class="actions" style="justify-content:center">
@@ -729,6 +743,7 @@
 
 <script src="gym-config.js"></script>
 <script src="gym-live.js"></script>
+<script src="gym-notify.js"></script>
 <script>
 (function () {
   'use strict';
@@ -1161,6 +1176,10 @@
       state.saved = !!res.ok;
       state.savedId = res.ok ? res.id : '';
       state.saveReason = res.ok ? '' : (res.reason || '');
+      state.pendingData = data;
+      var de = document.getElementById('done-err'), dt = document.getElementById('done-title');
+      if (de) de.classList.toggle('on', !res.ok);
+      if (dt) dt.textContent = res.ok ? 'تم استلام طلبك بنجاح' : 'الطلب ما اتسجلش';
       buildReceipt(data);
       btn.disabled = false;
       $('#submit-txt').textContent = 'تأكيد وإرسال الطلب';
@@ -1171,6 +1190,26 @@
         '<span>' + esc(data.packageName) + '</span>' +
         '<span>' + money(data.amount) + '</span>';
       setStep('done');
+    });
+  });
+
+  /* إعادة إرسال الطلب لو الحفظ فشل */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#done-retry');
+    if (!b || !state.pendingData) return;
+    b.disabled = true;
+    b.innerHTML = '<span class="spinner"></span> بنبعت…';
+    saveRequest(state.pendingData).then(function (r) {
+      if (r.ok) {
+        state.saved = true;
+        state.savedId = r.id;
+        var de = document.getElementById('done-err'), dt = document.getElementById('done-title');
+        if (de) de.classList.remove('on');
+        if (dt) dt.textContent = 'تم استلام طلبك بنجاح';
+      } else {
+        b.disabled = false;
+        b.innerHTML = '<i class="fas fa-rotate-right"></i> إعادة الإرسال';
+      }
     });
   });
 

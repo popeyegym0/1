@@ -121,6 +121,16 @@
     padding:8px;border-radius:10px}
   .field .toggle:hover{color:var(--ink)}
 
+  /* اختيار الفرع في التسجيل */
+  .br-chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px}
+  .br-chip{display:flex;align-items:center;justify-content:center;gap:8px;height:54px;border-radius:16px;
+    background:var(--field);color:var(--muted);font-weight:800;font-size:.84rem;
+    box-shadow:inset 0 0 0 1px var(--ring);transition:background .2s,color .2s,box-shadow .2s}
+  .br-chip i{font-size:.8rem;opacity:.8}
+  .br-chip:hover{background:var(--field-2);color:var(--ink)}
+  .br-chip.on{background:rgba(220,20,60,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(220,20,60,.6)}
+  .br-chip.on i{color:#FF6B8A;opacity:1}
+
   /* avatar */
   .avatar-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
   .avatar-pick{position:relative;width:74px;height:74px;flex:0 0 74px;border-radius:26px;overflow:hidden;
@@ -169,21 +179,23 @@
   .me .ava .ini{font-size:2rem;font-weight:900;color:#fff}
   .me h2{font-size:1.3rem;font-weight:900}
   .me .sub{color:var(--muted);font-size:.82rem;font-weight:700;margin-top:2px}
-  .badge{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:8px 16px;border-radius:999px;
-    font-size:.78rem;font-weight:900;background:rgba(245,166,35,.15);color:#F7C978}
-  .badge.ok{background:rgba(34,197,94,.15);color:#8BE9AE}
-  .badge.no{background:rgba(220,20,60,.15);color:#FFB3C1}
+  .badge{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:0;border-radius:0;
+    font-size:.82rem;font-weight:900;background:none;color:#F7C978}
+  .badge.ok{background:none;color:#8BE9AE}
+  .badge.no{background:none;color:#FFB3C1}
   .badge i{font-size:.72rem}
-  .me .rows{margin-top:20px;background:rgba(255,255,255,.045);border-radius:20px;padding:6px 16px;text-align:right}
+  .me .rows{margin-top:22px;background:none;border-radius:0;padding:0;text-align:right}
   .me .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;font-size:.86rem}
   .me .row + .row{box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
   .me .row span{color:var(--dim);font-weight:700;font-size:.8rem}
   .me .row b{font-weight:900}
   .me .acts{display:grid;gap:10px;margin-top:18px}
-  .btn-soft{height:52px;border-radius:16px;background:rgba(255,255,255,.07);font-weight:800;font-size:.88rem;
-    display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:background .2s}
-  .btn-soft:hover{background:rgba(255,255,255,.12)}
+  .btn-soft{height:46px;border-radius:0;background:none;font-weight:800;font-size:.9rem;color:var(--muted);
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;transition:color .2s,opacity .2s}
+  .btn-soft:hover{background:none;color:var(--ink)}
+  .btn-soft i{font-size:.84rem;opacity:.85}
   .btn-soft.danger{color:#FF9BAF}
+  .btn-soft.danger:hover{color:#FFB8C6}
   .pw{margin-top:14px;padding:14px;border-radius:18px;background:rgba(255,255,255,.04)}
   .pw .field input{height:50px;font-size:.86rem}
   .toast{display:none;margin-top:12px;padding:11px 14px;border-radius:14px;background:rgba(34,197,94,.14);
@@ -265,6 +277,10 @@
             <input id="s-code" type="text" inputmode="numeric" placeholder="رقم العضوية">
             <i class="fas fa-id-card ico"></i>
           </div>
+          <div class="br-chips" id="s-branch" role="group" aria-label="الفرع">
+            <button type="button" class="br-chip" data-branch="kurdy"><i class="fas fa-location-dot"></i> فرع الكردي</button>
+            <button type="button" class="br-chip" data-branch="elgmalia"><i class="fas fa-location-dot"></i> فرع الجمالية</button>
+          </div>
           <div class="field">
             <input id="s-pass" type="password" autocomplete="new-password" placeholder="الباسورد">
             <i class="fas fa-lock ico"></i>
@@ -292,7 +308,6 @@
           <div class="row"><span>تاريخ التسجيل</span><b id="me-since">—</b></div>
         </div>
         <div class="acts">
-          <a class="btn-primary" href="subscribe.html" style="text-decoration:none"><span class="lbl">تجديد الاشتراك</span></a>
           <button class="btn-soft" type="button" id="pw-toggle"><i class="fas fa-key"></i> تغيير الباسورد</button>
           <button class="btn-soft danger" type="button" id="logout-btn"><i class="fas fa-right-from-bracket"></i> تسجيل خروج</button>
         </div>
@@ -313,6 +328,7 @@
 
 <script src="gym-config.js"></script>
 <script src="gym-auth.js"></script>
+<script src="gym-notify.js"></script>
 <script>
 (function () {
   'use strict';
@@ -474,6 +490,21 @@
     });
   });
 
+  /* ---------- اختيار الفرع ---------- */
+  var signupBranch = '';
+  (function () {
+    var box = document.getElementById('s-branch');
+    if (!box) return;
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-branch]');
+      if (!b) return;
+      signupBranch = b.getAttribute('data-branch');
+      box.querySelectorAll('.br-chip').forEach(function (c) {
+        c.classList.toggle('on', c.getAttribute('data-branch') === signupBranch);
+      });
+    });
+  })();
+
   /* ---------- signup ---------- */
   $('#signup-form').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -483,6 +514,7 @@
     if (name.length < 3) return showMsg(msg, 'err', 'اكتب اسمك بالكامل.');
     if (phone.length < 11) return showMsg(msg, 'err', 'اكتب رقم موبايل صح (١١ رقم).');
     if (!code) return showMsg(msg, 'err', 'اكتب رقم العضوية.');
+    if (!signupBranch) return showMsg(msg, 'err', 'اختار الفرع.');
     if (pass.length < 6) return showMsg(msg, 'err', 'الباسورد ٦ حروف أو أرقام على الأقل.');
     if (pass !== pass2) return showMsg(msg, 'err', 'الباسورد مش متطابق.');
     if (!auth) return showMsg(msg, 'err', 'الخدمة لسه بتحمّل — استنى ثانية.');
@@ -492,7 +524,7 @@
       uid = cred.user.uid;
       var doc = {
         name: name, phone: phone, memberCode: code, photo: photo || '',
-        status: 'pending', branch: '', createdAtMs: Date.now(), updatedAtMs: Date.now(), source: 'site'
+        status: 'pending', branch: signupBranch, createdAtMs: Date.now(), updatedAtMs: Date.now(), source: 'site'
       };
       return db.collection('members').doc(uid).set(doc).catch(function (err) {
         try { cred.user.delete(); } catch (e2) {}

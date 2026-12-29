@@ -5639,6 +5639,21 @@
         .bs-slide { flex: 0 0 100%; margin-inline-end: 0; display: block; line-height: 0; border-radius: 14px; overflow: hidden; }
         .bs-slide img { width: 100%; height: auto; display: block; }
         .bs-slide.bs-wheel { background: #0b0b0b; }
+        .bs-viewport { touch-action: pan-y; cursor: grab; }
+        .bs-viewport.bs-dragging { cursor: grabbing; }
+        .bs-viewport.bs-dragging .bs-track { transition: none !important; }
+        .bs-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+            width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; color: #fff; font-size: .95rem;
+            background: rgba(10,10,14,.42); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+            box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); transition: background .2s, opacity .2s, transform .2s;
+            opacity: 0; }
+        .bs-viewport:hover .bs-arrow, .bs-arrow:focus-visible { opacity: 1; }
+        .bs-arrow:hover { background: rgba(200,16,46,.85); }
+        .bs-arrow:active { transform: translateY(-50%) scale(.94); }
+        .bs-arrow.prev { right: 10px; }
+        .bs-arrow.next { left: 10px; }
+        @media (max-width: 700px) { .bs-arrow { display: none; } }
         .bs-dots { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: .75rem 0 0; }
         .bs-dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: #cfcfcf; cursor: pointer; transition: width .3s, background .3s; }
         .bs-dot.active { width: 26px; border-radius: 5px; background: var(--primary-color, #c8102e); }
@@ -5718,28 +5733,6 @@
             .header-bottom .nav-row .direct-nav-btn { padding: .42rem .5rem !important; font-size: .78rem !important;
                 justify-content: center !important; width: 100% !important; box-sizing: border-box !important; }
         }
-        /* ===== زر «حساب السعرات الذكي»: لمعة وسباركل يدل إنه جديد ===== */
-        .header-bottom .nav-row .direct-nav-btn.nav-ai { position: relative !important; overflow: hidden !important; }
-        .header-bottom .nav-row .direct-nav-btn.nav-ai::after {
-            content: '' !important; display: block !important;
-            position: absolute; top: -12%; left: -75%; width: 55%; height: 124%;
-            background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,.55), rgba(255,255,255,0));
-            transform: skewX(-18deg);
-            animation: navaiShine 3.6s ease-in-out infinite !important; pointer-events: none;
-        }
-        @keyframes navaiShine { 0% { left: -75%; } 42% { left: 135%; } 100% { left: 135%; } }
-        .header-bottom .nav-row .direct-nav-btn.nav-ai .new-spark {
-            display: inline-block; font-size: .72rem; line-height: 1; color: #ffe6a3;
-            animation: navaiSpark 1.9s ease-in-out infinite;
-        }
-        @keyframes navaiSpark {
-            0%, 100% { transform: scale(1) rotate(0deg); opacity: .8; }
-            50% { transform: scale(1.45) rotate(18deg); opacity: 1; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .header-bottom .nav-row .direct-nav-btn.nav-ai::after,
-            .header-bottom .nav-row .direct-nav-btn.nav-ai .new-spark { animation: none !important; }
-        }
 </style>
 
     </head>
@@ -5766,6 +5759,7 @@
                     </div>
                 </div>
                 <div class="header-top-right">
+                    <span data-gym-notify class="gym-mail-slot"></span>
                     <div class="hdr-search">
                         <i class="fas fa-search"></i>
                         <input type="text" id="hdrSearchInput" placeholder="ابحث عن منتج..." autocomplete="off"
@@ -5791,9 +5785,6 @@
                         <div class="direct-nav-btn" onclick="showUltraCaloriesCalculator()">
                             <span>حساب السعرات</span>
                         </div>
-                        <a href="smart-calories.html" class="direct-nav-btn nav-ai">
-                            <span>حساب سعرات الطعام الذكي</span>
-                        </a>
                         <a href="inbody.html" class="direct-nav-btn inbody-btn">
                             <span>InBody تحليل</span>
                         </a>
@@ -5814,7 +5805,9 @@
 
         <!-- ===== شريط إعلانات الفروع ===== -->
         <section class="banner-slider" aria-label="عروض الفروع">
-            <div class="bs-viewport">
+            <div class="bs-viewport" id="bsViewport">
+                <button type="button" class="bs-arrow prev" id="bsPrev" aria-label="الإعلان السابق"><i class="fas fa-chevron-right"></i></button>
+                <button type="button" class="bs-arrow next" id="bsNext" aria-label="الإعلان التالي"><i class="fas fa-chevron-left"></i></button>
                 <div class="bs-track" id="bsTrack">
                     <a class="bs-slide" href="elgmalia.html"><img src="images/hdr-elgmalia.jpg" alt="فرع الجمالية"></a>
                     <a class="bs-slide" href="kurdy.html"><img src="images/hdr-kurdy.jpg" alt="فرع الكردي"></a>
@@ -5827,39 +5820,106 @@
         (function () {
             var track = document.getElementById('bsTrack');
             var dots = document.getElementById('bsDots');
-            if (!track || !dots) return;
-            var n = track.children.length, i = 0, timer = null;
+            var vp = document.getElementById('bsViewport');
+            if (!track || !dots || !vp) return;
+
+            var n = track.children.length, i = 0, timer = null, drag = null, moved = false;
+            var DUR = 4500;                       /* كل إعلان بيقف نفس المدة */
+
+            /* نسخة من أول إعلان في الآخر عشان اللف يبقى ناعم */
             var first = track.children[0].cloneNode(true);
             first.setAttribute('aria-hidden', 'true');
             first.setAttribute('tabindex', '-1');
             track.appendChild(first);
-            var vp = document.querySelector('.bs-viewport');
-            function paint() {
+
+            function slideW() { return vp.clientWidth || 1; }
+            function paint(anim) {
                 var d = dots.children;
                 for (var j = 0; j < d.length; j++) d[j].className = 'bs-dot' + (j === i ? ' active' : '');
-                var s = track.children[i];
-                track.style.transform = 'translateX(' + (-s.offsetLeft) + 'px)';
+                track.style.transition = anim === false ? 'none' : '';
+                track.style.transform = 'translateX(' + (-i * slideW()) + 'px)';
             }
             for (var k = 0; k < n; k++) {
                 var b = document.createElement('button');
                 b.type = 'button';
                 b.className = 'bs-dot' + (k === 0 ? ' active' : '');
-                b.setAttribute('aria-label', 'شريحة ' + (k + 1));
-                b.onclick = (function (idx) { return function () { i = idx; paint(); restart(); }; })(k);
+                b.setAttribute('aria-label', 'إعلان ' + (k + 1));
+                b.onclick = (function (idx) { return function () { go(idx); }; })(k);
                 dots.appendChild(b);
             }
-            function restart() { if (timer) clearInterval(timer); timer = setInterval(function () { i = (i + 1) % n; paint(); }, 4500); }
-            vp.addEventListener('mouseenter', function () { if (timer) clearInterval(timer); });
+            function go(idx) {
+                i = ((idx % n) + n) % n;
+                paint();
+                restart();
+            }
+            function restart() {
+                if (timer) clearInterval(timer);
+                timer = setInterval(function () { i = (i + 1) % n; paint(); }, DUR);
+            }
+            function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+            /* أسهم الكمبيوتر */
+            var pv = document.getElementById('bsPrev'), nx = document.getElementById('bsNext');
+            if (pv) pv.addEventListener('click', function (e) { e.preventDefault(); go(i - 1); });
+            if (nx) nx.addEventListener('click', function (e) { e.preventDefault(); go(i + 1); });
+
+            /* سحب بالإصبع أو الماوس */
+            function down(x) {
+                drag = { x0: x, dx: 0 };
+                moved = false;
+                stop();
+                vp.classList.add('bs-dragging');
+            }
+            function move(x) {
+                if (!drag) return;
+                drag.dx = x - drag.x0;
+                if (Math.abs(drag.dx) > 6) moved = true;
+                track.style.transform = 'translateX(' + (-i * slideW() + drag.dx) + 'px)';
+            }
+            function up() {
+                if (!drag) return;
+                var dx = drag.dx;
+                vp.classList.remove('bs-dragging');
+                drag = null;
+                var th = Math.max(36, slideW() * 0.16);
+                if (Math.abs(dx) > th) go(i + (dx < 0 ? 1 : -1));
+                else paint();
+                restart();
+            }
+
+            vp.addEventListener('touchstart', function (e) { down(e.touches[0].clientX); }, { passive: true });
+            vp.addEventListener('touchmove', function (e) { move(e.touches[0].clientX); }, { passive: true });
+            vp.addEventListener('touchend', up, { passive: true });
+            vp.addEventListener('touchcancel', up, { passive: true });
+
+            vp.addEventListener('mousedown', function (e) {
+                if (e.button !== 0) return;
+                e.preventDefault();
+                down(e.clientX);
+                var mv = function (ev) { move(ev.clientX); };
+                var upFn = function () {
+                    document.removeEventListener('mousemove', mv);
+                    document.removeEventListener('mouseup', upFn);
+                    up();
+                };
+                document.addEventListener('mousemove', mv);
+                document.addEventListener('mouseup', upFn);
+            });
+
+            /* بعد السحب منفتحش اللينك بالغلط */
+            vp.addEventListener('click', function (e) {
+                if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+            }, true);
+
+            /* ماوس فوقه = يوقف، يبعد = يكمل */
+            vp.addEventListener('mouseenter', stop);
             vp.addEventListener('mouseleave', restart);
-            var sx = null;
-            vp.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; if (timer) clearInterval(timer); }, { passive: true });
-            vp.addEventListener('touchend', function (e) {
-                if (sx === null) return;
-                var dx = e.changedTouches[0].clientX - sx;
-                if (Math.abs(dx) > 35) { i = (i + (dx < 0 ? 1 : -1) + n) % n; paint(); }
-                sx = null; restart();
-            }, { passive: true });
-            paint();
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) stop(); else restart();
+            });
+            window.addEventListener('resize', function () { paint(false); });
+
+            paint(false);
             restart();
         })();
         </script>
@@ -11975,6 +12035,7 @@ document.addEventListener('click', function (e) {
     if (!wrap && box) box.style.display = 'none';
 });
 </script>
+<script src="gym-notify.js"></script>
 </body>
 </html>
 

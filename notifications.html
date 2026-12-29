@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>الإشعارات — Popeye Gym</title>
+<meta name="theme-color" content="#07080C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  [hidden]{display:none!important}
+  :root{
+    --red:#DC143C; --red-2:#8E0B24; --gold:#F5A623; --green:#22C55E;
+    --bg:#07080C; --ink:#F4F6FA; --muted:#98A1B2; --dim:#6B7484;
+    --field:rgba(255,255,255,.055); --ring:rgba(255,255,255,.07);
+  }
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Cairo',system-ui,sans-serif;color:var(--ink);min-height:100dvh;line-height:1.7;
+    background-color:#07080C;
+    background-image:
+      radial-gradient(1100px 720px at 92% -12%, rgba(220,20,60,.40), transparent 60%),
+      radial-gradient(900px 620px at -6% 108%, rgba(245,166,35,.12), transparent 62%);
+    background-repeat:no-repeat;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  ::selection{background:rgba(220,20,60,.35)}
+
+  .back{ position:fixed; top:12px; right:12px; z-index:60; width:42px; height:42px;
+    display:grid; place-items:center; color:#fff; font-size:1.05rem; background:none; border:0; cursor:pointer; }
+  .back:hover{ opacity:.75; }
+
+  main{position:relative;z-index:2;max-width:760px;margin:0 auto;padding:26px 18px 60px}
+
+  .hd{text-align:center;padding:14px 0 18px}
+  .hd .ico{width:64px;height:64px;margin:0 auto 12px;border-radius:22px;display:grid;place-items:center;
+    font-size:1.4rem;color:#fff;background:linear-gradient(140deg,#DC143C,#A50E2B);
+    box-shadow:0 18px 40px -18px rgba(220,20,60,.9)}
+  .hd h1{font-size:1.28rem;font-weight:900;letter-spacing:.2px}
+  .hd p{font-size:.78rem;color:var(--dim);font-weight:700;margin-top:4px}
+
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 14px}
+  .cnt{font-size:.74rem;color:var(--dim);font-weight:800}
+  .readall{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:999px;
+    background:var(--field);color:var(--muted);font-size:.74rem;font-weight:800;
+    box-shadow:inset 0 0 0 1px var(--ring);transition:background .2s,color .2s}
+  .readall:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+  .readall:disabled{opacity:.45;cursor:default}
+
+  .list{display:flex;flex-direction:column;gap:11px}
+  .item{display:flex;gap:13px;align-items:flex-start;padding:15px 15px 15px 13px;border-radius:20px;
+    background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px var(--ring);
+    transition:background .2s, transform .2s}
+  .item:hover{background:rgba(255,255,255,.07)}
+  .item .ic{width:44px;height:44px;flex:0 0 44px;border-radius:15px;display:grid;place-items:center;font-size:.95rem}
+  .item .ic.renewal{background:rgba(220,20,60,.16);color:#FF6B8A}
+  .item .ic.prize{background:rgba(245,166,35,.15);color:var(--gold)}
+  .item .ic.system{background:rgba(255,255,255,.08);color:var(--muted)}
+  .item .tx{flex:1;min-width:0}
+  .item .tt{font-size:.9rem;font-weight:900;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .item .bd{font-size:.8rem;color:var(--muted);font-weight:600;margin-top:3px;line-height:1.65}
+  .item .dt{font-size:.68rem;color:var(--dim);font-weight:800;margin-top:7px;letter-spacing:.2px}
+  .item .dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:0 0 8px;margin-top:6px;
+    box-shadow:0 0 0 4px rgba(220,20,60,.18)}
+  .item.read{background:rgba(255,255,255,.025)}
+  .item.read .tt{font-weight:800;color:#C9D1DE}
+  .item.read .dot{background:transparent;box-shadow:none}
+
+  .empty{text-align:center;padding:46px 16px;color:var(--dim)}
+  .empty i{font-size:1.9rem;margin-bottom:12px;display:block;opacity:.7}
+  .empty b{display:block;font-size:.92rem;color:var(--muted);font-weight:900;margin-bottom:5px}
+  .empty span{font-size:.78rem;font-weight:700}
+
+  .skeleton{height:78px;border-radius:20px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.08),rgba(255,255,255,.04));
+    background-size:200% 100%;animation:sk 1.2s linear infinite}
+  @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  @media (prefers-reduced-motion: reduce){.skeleton{animation:none}}
+</style>
+</head>
+<body data-gym-notify-off>
+
+<a class="back" id="back-btn" aria-label="رجوع"><i class="fas fa-chevron-right"></i></a>
+
+<main>
+  <header class="hd">
+    <div class="ico"><i class="fas fa-envelope-open-text"></i></div>
+    <h1>الإشعارات</h1>
+    <p>كل حاجة عن اشتراكك وجوايزك</p>
+  </header>
+
+  <div class="bar">
+    <button class="readall" id="readall" type="button"><i class="fas fa-check-double"></i> تحديد الكل كمقروء</button>
+    <span class="cnt" id="cnt"></span>
+  </div>
+
+  <div class="list" id="list">
+    <div class="skeleton"></div>
+    <div class="skeleton"></div>
+  </div>
+
+  <div class="empty" id="empty" hidden>
+    <i class="fas fa-inbox"></i>
+    <b>مفيش إشعارات لسه</b>
+    <span>أول ما يبقى في حاجة تخص اشتراكك أو جايزة من العجلة هتلاقيها هنا.</span>
+  </div>
+</main>
+
+<script src="gym-config.js"></script>
+<script src="gym-auth.js"></script>
+<script src="gym-notify.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var items = [];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function when(ms) {
+    var d = new Date(Number(ms) || 0);
+    if (!ms) return '';
+    try {
+      var today = new Date();
+      var sameDay = d.toDateString() === today.toDateString();
+      var t = d.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+      if (sameDay) return 'النهاردة · ' + t;
+      var y = new Date(today.getTime() - 86400000);
+      if (d.toDateString() === y.toDateString()) return 'امبارح · ' + t;
+      return d.toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' · ' + t;
+    } catch (e) { return ''; }
+  }
+
+  var ICON = {
+    renewal: 'fa-calendar-check',
+    prize: 'fa-gift',
+    system: 'fa-bell'
+  };
+
+  function render() {
+    var list = $('#list'), empty = $('#empty'), cnt = $('#cnt'), readall = $('#readall');
+    var unread = items.filter(function (i) { return !i.read; }).length;
+    cnt.textContent = items.length ? (unread ? unread + ' غير مقروء' : 'كله متقرأ') : '';
+    readall.disabled = !unread;
+
+    if (!items.length) {
+      list.innerHTML = '';
+      list.hidden = true;
+      empty.hidden = false;
+      return;
+    }
+    empty.hidden = true;
+    list.hidden = false;
+    list.innerHTML = items.map(function (i, ix) {
+      var kind = i.kind === 'renewal' || i.kind === 'prize' ? i.kind : 'system';
+      return '<article class="item' + (i.read ? ' read' : '') + '" data-ix="' + ix + '">' +
+        '<div class="ic ' + kind + '"><i class="fas ' + (ICON[kind] || ICON.system) + '"></i></div>' +
+        '<div class="tx">' +
+          '<div class="tt">' + esc(i.title || 'إشعار') + '</div>' +
+          (i.body ? '<div class="bd">' + esc(i.body) + '</div>' : '') +
+          '<div class="dt">' + esc(when(i.createdAtMs)) + '</div>' +
+        '</div>' +
+        (i.read ? '' : '<span class="dot"></span>') +
+      '</article>';
+    }).join('');
+  }
+
+  function markAll(ids) {
+    if (!ids.length) return;
+    GYM_NOTIFY.markRead(ids).then(function () {
+      items.forEach(function (i) { if (ids.indexOf(i.id) >= 0) i.read = true; });
+      render();
+    });
+  }
+
+  function load() {
+    GYM_NOTIFY.list().then(function (rows) {
+      items = rows;
+      render();
+      /* أول ما الصفحة تتفتح، كل اللي فيها بيتقري — والبادج بيتفضّى */
+      var unreadIds = items.filter(function (i) { return !i.read; }).map(function (i) { return i.id; });
+      if (unreadIds.length) setTimeout(function () { markAll(unreadIds); }, 700);
+    }).catch(function () {
+      items = [];
+      render();
+    });
+  }
+
+  $('#readall').addEventListener('click', function () {
+    markAll(items.filter(function (i) { return !i.read; }).map(function (i) { return i.id; }));
+  });
+
+  /* الرجوع: نفس سلوك صفحة الحساب */
+  $('#back-btn').addEventListener('click', function (e) {
+    var ref = '';
+    try { ref = document.referrer || ''; } catch (err) { ref = ''; }
+    if (ref && ref.indexOf(location.host) >= 0 && history.length > 1) { e.preventDefault(); history.back(); }
+    else location.href = 'index.html';
+  });
+
+  GYM_NOTIFY.boot().then(function () {
+    var S = GYM_NOTIFY.state();
+    if (!S || !S.uid) { location.replace('account.html?next=notifications.html'); return; }
+    load();
+  });
+})();
+</script>
+</body>
+</html>
