@@ -42,25 +42,29 @@ service cloud.firestore {
        الإنشاء بيد واحدة (create-only) — فمستحيل اتنين يسجلوا بنفس الرقم في نفس اللحظة.
        المسح مسموح لصاحب القفل بشرط إن حسابه لسه ما اتعملش (rollback بس). */
     match /phones/{phone} {
-      /* مفيش قراءة خالص: ممنوع أي زائر يعرف إذا كان رقم مسجل ولا لأ.
-         التحقق بيحصل وقت إنشاء الحساب نفسه (القفل بيرفض لو موجود). */
-      allow read: if false;
-      allow create: if request.auth != null
-                    && request.resource.data.uid == request.auth.uid;
+      /* مفيش قراءة للزوار: ممنوع أي حد يعرف إذا كان رقم مسجل ولا لأ.
+         الأدمن بس بيقرا (لوحة الإدارة بتحتاج تتأكد قبل الحفظ). */
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create: if (request.auth != null
+                        && request.resource.data.uid == request.auth.uid) || isAdmin();
       allow update: if false;
-      allow delete: if request.auth != null
-                    && resource.data.uid == request.auth.uid
-                    && !exists(/databases/$(database)/documents/members/$(request.auth.uid));
+      allow delete: if isAdmin()
+                    || (request.auth != null
+                        && resource.data.uid == request.auth.uid
+                        && !exists(/databases/$(database)/documents/members/$(request.auth.uid)));
     }
 
     match /memberCodes/{code} {
-      allow read: if false;
-      allow create: if request.auth != null
-                    && request.resource.data.uid == request.auth.uid;
+      allow get: if isAdmin();
+      allow list: if false;
+      allow create: if (request.auth != null
+                        && request.resource.data.uid == request.auth.uid) || isAdmin();
       allow update: if isAdmin();
-      allow delete: if request.auth != null
-                    && resource.data.uid == request.auth.uid
-                    && !exists(/databases/$(database)/documents/members/$(request.auth.uid));
+      allow delete: if isAdmin()
+                    || (request.auth != null
+                        && resource.data.uid == request.auth.uid
+                        && !exists(/databases/$(database)/documents/members/$(request.auth.uid)));
     }
 
     /* حسابات الأعضاء: مفتاح المستند = uid بتاع Firebase Auth */

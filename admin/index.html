@@ -1728,8 +1728,33 @@
     var oldId = currentMem.id;
     var done = function () { toast('اتحفظ'); closeMember(); };
     var fail = function (e) { toast('مش قادر أحفظ: ' + ((e && e.code) || (e && e.message) || '')); };
-    /* مفتاح المستند = uid بتاع حساب الدخول، فمش بيتغير مع رقم الموبايل */
-    db.collection('members').doc(oldId).update(data).then(done).catch(fail);
+    var normCode = function (v) { return String(v || '').replace(/\s+/g, '').toUpperCase(); };
+    var oldCode = normCode((currentMem.data && currentMem.data().memberCode) || '');
+    var newCode = normCode(code);
+    /* مفتاح المستند = uid بتاع حساب الدخول، فمش بيتغير مع رقم الموبايل.
+       لو الكود اتغيّر: نتأكد إنه مش مستخدم عند عضو تاني، وبعدها نحجز القفل باسمه. */
+    var guard = Promise.resolve();
+    if (newCode && newCode !== oldCode) {
+      guard = db.collection('memberCodes').doc(newCode).get().then(function (d) {
+        if (!d.exists) return null;
+        var owner = (d.data() || {}).uid || '';
+        if (owner && owner !== oldId) {
+          return db.collection('members').doc(owner).get().then(function (md) {
+            var nm = md.exists ? ((md.data() || {}).name || 'عضو تاني') : 'عضو تاني';
+            throw { code: 'code-taken', name: nm };
+          }, function () { throw { code: 'code-taken', name: 'عضو تاني' }; });
+        }
+        return null;
+      }).then(function () {
+        return db.collection('memberCodes').doc(newCode).set({ uid: oldId, at: Date.now() });
+      });
+    }
+    guard.then(function () {
+      return db.collection('members').doc(oldId).update(data);
+    }).then(done).catch(function (e) {
+      if (e && e.code === 'code-taken') { toast('الكود ' + newCode + ' مستخدم عند ' + e.name + ' — اختار كود تاني'); return; }
+      fail(e);
+    });
   }
   document.getElementById('ed-save').addEventListener('click', saveMember);
 
