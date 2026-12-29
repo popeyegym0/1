@@ -401,6 +401,11 @@
       ttl.textContent = 'لازم تدخل بحسابك عشان تلف';
       txt.textContent = 'العجلة للأعضاء المسجلين بس. دخول برقم الموبايل والباسورد، ولو مفيش حساب اعمل واحد في دقيقة.';
       acts.hidden = false;
+    } else if (kind === 'pending') {
+      ico.innerHTML = '<i class="fas fa-user-clock"></i>';
+      ttl.textContent = 'حسابك قيد المراجعة';
+      txt.textContent = 'العجلة بتفتح بعد ما الجيم يفعّل اشتراكك. أول ما حسابك يتأكد، العجلة هتفتح لك على طول.';
+      acts.hidden = false;
     } else if (kind === 'blocked') {
       ico.innerHTML = '<i class="fas fa-ban"></i>';
       ttl.textContent = 'الحساب موقوف';
@@ -417,7 +422,10 @@
     if (cfg.enabled === false) { showScreen('closed'); return; }
     if (window.GYM_FLAGS && window.GYM_FLAGS.accounts === false) { showScreen('soon'); return; }
     if (!user) { goLogin(); return; }
-    if (member && member.status === 'blocked') { showScreen('blocked'); return; }
+    var st = String((member && member.status) || 'pending');
+    if (st === 'blocked' || st === 'banned') { showScreen('blocked'); return; }
+    /* العجلة للأعضاء المفعّلين بس — المعلّق يستنى تأكيد الجيم */
+    if (!member || (st !== 'active' && st !== 'approved')) { showScreen('pending'); return; }
     showScreen('game');
 
     var rem = remainMs();
@@ -500,6 +508,8 @@
   function spin() {
     if (spinning || btn.disabled) return;
     if (!user) { goLogin(); return; }
+    var st = String((member && member.status) || 'pending');
+    if (!member || (st !== 'active' && st !== 'approved')) { refreshCooldown(); return; }
     if (remainMs() > 0) { refreshCooldown(); return; }
 
     spinning = true;

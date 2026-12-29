@@ -55,7 +55,11 @@ service cloud.firestore {
     /* سجل لفات عجلة الحظ: كل عضو عنده مستند واحد بمفتاح uid */
     match /wheel_spins/{uid} {
       allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
-      allow write: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow write: if isAdmin() || (
+                    request.auth != null
+                    && request.auth.uid == uid
+                    && get(/databases/$(database)/documents/members/$(uid)).data.status in ['active', 'approved']
+                  );
     }
 
     /* طلبات الدفع: أي زائر يقدر يبعت طلب من صفحة الاشتراك، الأدمن بس يقرا ويعدّل */
