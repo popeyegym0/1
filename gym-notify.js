@@ -10,7 +10,7 @@
   var V = '10.12.2';
   var CFG = window.GYM_FIREBASE_CONFIG || null;
   var HINT = 'gym_notify_hint';       /* آخر uid عرفناه — عشان الأيقونة تظهر فورًا */
-  var S = { uid: null, member: null, unread: 0, loaded: false };
+  var S = { uid: null, member: null, unread: 0, loaded: false, ready: false };
   var db = null, auth = null;
   var bootP = null, watchOn = false;
   var onState = [];
@@ -46,6 +46,7 @@
         auth.onAuthStateChanged(function (u) {
           S.uid = u ? u.uid : null;
           S.loaded = true;
+          S.ready = true;
           if (!S.uid) {
             S.member = null; S.unread = 0; setHint('');
             paint(); emit(); resolve(S);
@@ -61,21 +62,32 @@
           }).catch(function () { paint(); emit(); resolve(S); });
         });
       }
-      if (window.firebase && typeof window.firebase.firestore === 'function') { ready(); return; }
-      /* لو الصفحة بتحمّل Firebase بنفسها بنستناها شوية قبل ما نحمّله إحنا */
+      /* لازم الاتنين مع بعض: Firestore وAuth. لو الصفحة حمّلت واحد بس
+         (زي الرئيسية) لازم نكمّل التاني قبل ما نقرا الجلسة، وإلا مفيش auth خالص. */
+      function sdkReady() {
+        return !!(window.firebase
+          && typeof window.firebase.firestore === 'function'
+          && typeof window.firebase.auth === 'function');
+      }
+      function loadMissing() {
+        var files = [];
+        if (!window.firebase || typeof window.firebase.initializeApp !== 'function') files.push('firebase-app-compat.js');
+        if (!window.firebase || typeof window.firebase.firestore !== 'function') files.push('firebase-firestore-compat.js');
+        if (!window.firebase || typeof window.firebase.auth !== 'function') files.push('firebase-auth-compat.js');
+        return Promise.all(files.map(function (f) {
+          return load('https://www.gstatic.com/firebasejs/' + V + '/' + f);
+        }));
+      }
+      if (sdkReady()) { ready(); return; }
       var tries = 0;
       var iv = setInterval(function () {
         tries++;
-        if (window.firebase && typeof window.firebase.firestore === 'function') {
-          clearInterval(iv); ready(); return;
-        }
+        if (sdkReady()) { clearInterval(iv); ready(); return; }
         if (tries > 6) {
           clearInterval(iv);
-          Promise.all([
-            load('https://www.gstatic.com/firebasejs/' + V + '/firebase-app-compat.js'),
-            load('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore-compat.js'),
-            load('https://www.gstatic.com/firebasejs/' + V + '/firebase-auth-compat.js')
-          ]).then(ready).catch(function () { resolve(null); });
+          loadMissing().then(function () {
+            if (sdkReady()) ready(); else resolve(null);
+          }).catch(function () { resolve(null); });
         }
       }, 250);
     });
@@ -124,6 +136,8 @@
     '.header-top-right{display:flex!important;align-items:center;gap:.55rem}' +
     '.header-top-right .hdr-search{flex:1 1 auto!important;width:auto!important;min-width:0!important}' +
     '.top-in .gym-mail-slot{margin-left:.15rem}' +
+    /* لحد ما نعرف الجلسة: زرار الدخول مخفي (من غير ما يهتز) */
+    'html.gym-auth-wait [data-hide-when-in]{visibility:hidden!important}' +
     '@media(max-width:700px){.header-top-right .hdr-search{width:auto!important}';
 
   function injectCSS() {
@@ -172,11 +186,31 @@
     return btn;
   }
 
-  /* أي زر «تسجيل الدخول» بيتشال خالص وهو مسجّل، ويرجع بعد الخروج */
+  /* أي زر «تسجيل الدخول» بيتشال خالص وهو مسجّل، ويرجع بعد الخروج.
+     القرار بيتم من onAuthStateChanged بس — مفيش تخمين من آخر جلسة معروفة. */
   function paintAuth() {
-    var signed = !!(S.uid || hint());
+    if (!S.ready) return;                       /* لحد ما الجلسة تتحسم، الزرار مخفي بالـ CSS */
+    document.documentElement.classList.remove('gym-auth-wait');
+    var signed = !!S.uid;
     var els = document.querySelectorAll('[data-hide-when-in]');
     for (var i = 0; i < els.length; i++) els[i].style.display = signed ? 'none' : '';
+    var outs = document.querySelectorAll('[data-show-when-in]');
+    for (var j = 0; j < outs.length; j++) outs[j].style.display = signed ? '' : 'none';
+  }
+
+  /* أي جزء من الصفحة بيترسم بعد الجلسة (هيدر، بار، سلايدر) بيتظبط تاني */
+  var paintT = null;
+  function repaint() {
+    if (paintT) return;
+    paintT = setTimeout(function () { paintT = null; paintAuth(); }, 60);
+  }
+  function watchDom() {
+    if (!window.MutationObserver || !document.body) return;
+    try {
+      new MutationObserver(repaint).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+    window.addEventListener('pageshow', repaint);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) repaint(); });
   }
 
   function paint() {
@@ -354,6 +388,12 @@
 
   /* تشغيل تلقائي: الأيقونة بتتحط في أي عنصر عليه data-gym-notify */
   function auto() {
+    document.documentElement.classList.add('gym-auth-wait');
+    watchDom();
+    /* شبكة أمان: لو Firebase ما حملش خالص، منسيبش الزرار مخفي للأبد */
+    setTimeout(function () {
+      if (!S.ready) { S.ready = true; paintAuth(); }
+    }, 6000);
     if (document.body && document.body.hasAttribute('data-gym-notify-off')) { injectCSS(); buildBar(); boot(); return; }
     injectCSS();
     buildBar();
