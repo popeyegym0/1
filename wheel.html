@@ -293,21 +293,15 @@
       svg.appendChild(el('path', { d: d, fill: COLORS[i % COLORS.length], stroke: 'rgba(255,215,150,.45)', 'stroke-width': 3 }));
 
       var mid = a1 + step / 2;
-      var iconPt = pt(mid, R * 0.80);
-      var flipI = (mid > 180 && mid < 360) ? 180 : 0;
-      var gi = el('g', { transform: 'translate(' + iconPt[0].toFixed(1) + ',' + iconPt[1].toFixed(1) +
-        ') rotate(' + (mid - 90 + flipI) + ') scale(' + (n > 10 ? 0.48 : 0.62) + ') translate(-50,-50)' });
-      drawIcon(gi, prizes[i].icon || 'star');
-      svg.appendChild(gi);
-
-      var lp = pt(mid, R * 0.54);
+      /* القطاعات نص بس — مفيش أيقونات */
+      var lp = pt(mid, R * 0.62);
       var flip = (mid > 180 && mid < 360) ? 180 : 0;
       var gl = el('g', { transform: 'translate(' + lp[0].toFixed(1) + ',' + lp[1].toFixed(1) + ') rotate(' + (mid - 90 + flip) + ')' });
       var label = String(prizes[i].label);
-      var fs = 30;
-      if (label.length > 10) fs = 24;
-      if (label.length > 14) fs = 19;
-      if (label.length > 18) fs = 16;
+      var fs = 34;
+      if (label.length > 10) fs = 27;
+      if (label.length > 14) fs = 22;
+      if (label.length > 18) fs = 18;
       if (n > 10) fs = Math.round(fs * 0.8);
       var tl = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: '#FFF4DE',
         'font-family': 'Cairo, sans-serif', 'font-weight': 900, 'font-size': fs });
