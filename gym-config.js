@@ -18,6 +18,6 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
    accounts: تسجيل ودخول الأعضاء | subscribe: صفحة الاشتراك وطلبات الدفع
    ============================================================ */
 window.GYM_FLAGS = {
-  accounts: false,
-  subscribe: false
+  accounts: true,
+  subscribe: true
 };
