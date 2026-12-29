@@ -501,6 +501,17 @@
           </div>
           <div id="adm-list" style="margin-top:10px"></div>
         </div>
+        <div class="card" style="margin-top:14px">
+          <h2 style="font-size:1.05rem;font-weight:900">تغيير باسورد الأدمن</h2>
+          <p class="hint" style="margin:4px 0 10px">بيغيّر باسورد الحساب اللي إنت داخل بيه دلوقتي.</p>
+          <div style="display:grid;gap:8px;max-width:420px">
+            <input id="cp-old" type="password" placeholder="الباسورد الحالي" autocomplete="current-password" style="padding:11px 12px;border-radius:12px;border:1px solid #E6E8EE;font-family:inherit">
+            <input id="cp-new" type="password" placeholder="الباسورد الجديد" autocomplete="new-password" style="padding:11px 12px;border-radius:12px;border:1px solid #E6E8EE;font-family:inherit">
+            <input id="cp-new2" type="password" placeholder="تأكيد الباسورد الجديد" autocomplete="new-password" style="padding:11px 12px;border-radius:12px;border:1px solid #E6E8EE;font-family:inherit">
+            <button class="btn small" id="cp-save" type="button"><i class="fas fa-key"></i> حفظ الباسورد</button>
+            <div id="cp-msg" style="font-size:.8rem;font-weight:800"></div>
+          </div>
+        </div>
       </div>
 
       <!-- ===== المنتجات ===== -->
@@ -2075,6 +2086,38 @@
   /* ============================================================
      نهاية طلبات الدفع
      ============================================================ */
+
+  /* ---------------- تغيير باسورد الأدمن ---------------- */
+  var cpBtn = document.getElementById('cp-save');
+  if (cpBtn) cpBtn.addEventListener('click', function () {
+    var msg = document.getElementById('cp-msg');
+    function say(t, ok) { msg.style.color = ok ? '#1B9E4B' : '#C8102E'; msg.textContent = t; }
+    var oldP = document.getElementById('cp-old').value;
+    var n1 = document.getElementById('cp-new').value;
+    var n2 = document.getElementById('cp-new2').value;
+    if (!oldP) return say('اكتب الباسورد الحالي', false);
+    if (n1.length < 6) return say('الباسورد الجديد ٦ حروف على الأقل', false);
+    if (n1 !== n2) return say('التأكيد مش متطابق', false);
+    var u = auth.currentUser;
+    if (!u) return say('سجّل الدخول تاني', false);
+    cpBtn.disabled = true;
+    var cred = firebase.auth.EmailAuthProvider.credential(u.email, oldP);
+    u.reauthenticateWithCredential(cred).then(function () {
+      return u.updatePassword(n1);
+    }).then(function () {
+      cpBtn.disabled = false;
+      say('الباسورد اتغيّر ✅', true);
+      document.getElementById('cp-old').value = '';
+      document.getElementById('cp-new').value = '';
+      document.getElementById('cp-new2').value = '';
+    }).catch(function (e) {
+      cpBtn.disabled = false;
+      var c = (e && e.code) || '';
+      if (c.indexOf('wrong-password') >= 0 || c.indexOf('invalid-credential') >= 0) say('الباسورد الحالي غلط', false);
+      else if (c.indexOf('weak-password') >= 0) say('الباسورد الجديد ضعيف', false);
+      else say('مش قادر: ' + (c || 'حاول تاني'), false);
+    });
+  });
 
   /* ---------------- الأدمنز ---------------- */
   var ADMINS = [];
