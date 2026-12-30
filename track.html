@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#DC143C">
+<title>تتبع جسمي - Popeye Gym</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--red:#DC143C;--red-2:#B01030;--gold:#F5A623;--ink:#151A22;--ink-2:#3C4451;--muted:#78818F;--line:#EAEDF2;--bg:#F5F6F9;--card:#fff;--shadow:0 10px 30px rgba(20,25,35,.07)}
+  html,body{height:100%}
+  body{font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh}
+  button{font-family:inherit;cursor:pointer;border:0;background:none}
+  a{color:inherit;text-decoration:none}
+  .screen{max-width:600px;margin:0 auto;padding:0 18px 40px}
+  .bar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg) 78%,rgba(245,246,249,0));padding:14px 0 12px;display:flex;align-items:center;gap:12px}
+  .back{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:1rem}
+  .bar h1{font-size:1.05rem;font-weight:900}
+  .bar .sp{flex:1}
+  .hint{font-size:.8rem;color:var(--muted);font-weight:600}
+  .card{background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:16px 18px;margin-bottom:14px}
+  .card h2{font-size:.95rem;font-weight:900;margin-bottom:2px}
+  .card p.s{font-size:.76rem;color:var(--muted);font-weight:600;margin-bottom:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .fld{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border-radius:14px;padding:10px 14px}
+  .fld span{font-size:.8rem;font-weight:800;color:var(--ink-2)}
+  .fld input{width:74px;border:0;outline:0;background:transparent;text-align:center;font-family:inherit;font-size:1rem;font-weight:900;color:var(--ink)}
+  .fld input::-webkit-outer-spin-button,.fld input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+  .ph{position:relative;aspect-ratio:3/4;border-radius:16px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-size:.7rem;font-weight:800;overflow:hidden}
+  .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .ph i{font-size:1.1rem}
+  .ph input{display:none}
+  .btn{width:100%;border-radius:18px;padding:15px;font-size:.95rem;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--red),var(--red-2));box-shadow:0 14px 30px rgba(220,20,60,.24);margin-top:14px}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#fff;color:var(--ink);box-shadow:var(--shadow);border:1.5px solid var(--line)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border-radius:99px;padding:9px 16px;background:var(--bg);font-size:.8rem;font-weight:800;color:var(--ink-2);transition:.15s}
+  .chip.sel{background:var(--red);color:#fff}
+  .tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px}
+  .tabs button{border-radius:99px;padding:7px 13px;background:var(--bg);font-size:.74rem;font-weight:800;color:var(--ink-2);white-space:nowrap}
+  .tabs button.sel{background:var(--ink);color:#fff}
+  canvas{width:100%;height:auto;display:block}
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ba .col{display:flex;flex-direction:column;gap:6px}
+  .ba .col .lbl{font-size:.72rem;font-weight:900;color:var(--muted);text-align:center}
+  .ba .col .imgbox{aspect-ratio:3/4;border-radius:16px;background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.7rem;font-weight:800}
+  .ba .col img{width:100%;height:100%;object-fit:cover}
+  .hist{display:flex;flex-direction:column;gap:8px}
+  .hist .row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;font-weight:700;color:var(--ink-2);padding:9px 12px;background:var(--bg);border-radius:12px}
+  .hist .row b{color:var(--ink);font-weight:900}
+  .msg{font-size:.78rem;font-weight:800;text-align:center;min-height:20px;margin-top:10px}
+  .empty{font-size:.8rem;color:var(--muted);font-weight:700;text-align:center;padding:14px 0}
+  .dl-row{display:flex;gap:30px;justify-content:center;align-items:flex-start;margin-top:6px}
+  .icobtn{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;color:var(--ink-2);font-family:inherit;font-size:.68rem;font-weight:800;transition:transform .16s ease,color .16s ease;padding:4px}
+  .icobtn svg{width:25px;height:25px;opacity:.85}
+  .icobtn:hover{color:var(--red)}
+  .icobtn:hover svg{opacity:1}
+  .icobtn:active{transform:scale(.88)}
+  .due{display:flex;align-items:center;gap:10px;background:rgba(245,166,35,.12);color:#8A5A00;border-radius:16px;padding:12px 14px;font-size:.8rem;font-weight:800;margin-bottom:14px}
+  .due i{font-size:1rem}
+</style>
+</head>
+<body>
+<div class="screen">
+  <div class="bar">
+    <button class="back" id="backBtn" aria-label="رجوع"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <h1>تتبع جسمي</h1>
+    <div class="sp"></div>
+    <span class="hint" id="meName"></span>
+  </div>
+
+  <div id="dueBox"></div>
+
+  <div class="card" id="sumCard" hidden>
+    <h2>من الأول لآخر قياس</h2>
+    <p class="s" id="sumSub">—</p>
+    <div class="ba" id="sumBox"></div>
+    <div class="hist" id="diffBox" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+    <h2>قياسات النهاردة</h2>
+    <p class="s">اكتب اللي قدرت عليه — مش لازم كله.</p>
+    <div class="grid2">
+      <label class="fld"><span>الوزن</span><input id="m-weight" type="number" inputmode="decimal" step="0.1" placeholder="كجم"></label>
+      <label class="fld"><span>الصدر</span><input id="m-chest" type="number" inputmode="decimal" step="0.1" placeholder="سم"></label>
+      <label class="fld"><span>الوسط</span><input id="m-waist" type="number" inputmode="decimal" step="0.1" placeholder="سم"></label>
+      <label class="fld"><span>الذراع</span><input id="m-arm" type="number" inputmode="decimal" step="0.1" placeholder="سم"></label>
+      <label class="fld"><span>الفخذ</span><input id="m-thigh" type="number" inputmode="decimal" step="0.1" placeholder="سم"></label>
+    </div>
+    <div class="photos">
+      <label class="ph" id="ph-front"><span>أمامي</span><input type="file" accept="image/*" data-angle="front"></label>
+      <label class="ph" id="ph-side"><span>جانبي</span><input type="file" accept="image/*" data-angle="side"></label>
+      <label class="ph" id="ph-back"><span>خلفي</span><input type="file" accept="image/*" data-angle="back"></label>
+    </div>
+    <button class="btn" id="saveBtn">احفظ قياسات النهاردة</button>
+    <div class="msg" id="saveMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>معدل التحديث</h2>
+    <p class="s">هنفكّرك ترفع قياساتك الجديدة في الميعاد اللي تختاره.</p>
+    <div class="chips" id="rateChips">
+      <button class="chip" data-rate="7">كل أسبوع</button>
+      <button class="chip" data-rate="14">كل أسبوعين</button>
+      <button class="chip" data-rate="30">كل شهر</button>
+    </div>
+    <div class="msg" id="rateMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>تغيّر القياسات</h2>
+    <p class="s" id="chartSub">—</p>
+    <div class="chips" id="periodChips" style="margin-bottom:10px">
+      <button class="chip" data-period="30">آخر شهر</button>
+      <button class="chip" data-period="90">٣ شهور</button>
+      <button class="chip" data-period="180">٦ شهور</button>
+      <button class="chip" data-period="0">من البداية</button>
+    </div>
+    <div class="tabs" id="metricTabs">
+      <button data-m="weight" class="sel">الوزن</button>
+      <button data-m="chest">الصدر</button>
+      <button data-m="waist">الوسط</button>
+      <button data-m="arm">الذراع</button>
+      <button data-m="thigh">الفخذ</button>
+    </div>
+    <canvas id="chart" width="700" height="360"></canvas>
+  </div>
+
+  <div class="card">
+    <h2>قبل / بعد</h2>
+    <p class="s">أول صورة رفعتها وآخر صورة — جنب بعض.</p>
+    <div class="ba" id="baBox"><div class="empty">لسه مفيش صور مرفوعة.</div></div>
+  </div>
+
+  <div class="card">
+    <h2>كارت التقدم</h2>
+    <p class="s">صورة أو PDF بنفس شكل إيصال Popeye Gym.</p>
+    <div class="dl-row">
+      <button class="icobtn" id="dlBtn" title="تحميل صورة الكارت PNG" aria-label="تحميل صورة الكارت PNG">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 15.5l-4.6-4.2a2 2 0 0 0-2.7 0L4 19"/></svg>
+        <span>صورة PNG</span>
+      </button>
+      <button class="icobtn" id="pdfBtn" title="تحميل الكارت PDF" aria-label="تحميل الكارت PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="M9.6 14.4 12 17l2.4-2.6"/></svg>
+        <span>PDF</span>
+      </button>
+      <button class="icobtn" id="shareBtn" title="مشاركة الكارت" aria-label="مشاركة الكارت">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7 15.7 6.3"/><path d="M8.3 13.3l7.4 4.4"/></svg>
+        <span>مشاركة</span>
+      </button>
+    </div>
+    <div class="msg" id="cardMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>آخر القياسات</h2>
+    <div class="hist" id="histBox"><div class="empty">لسه مفيش قياسات.</div></div>
+  </div>
+</div>
+
+<script src="gym-config.js"></script>
+<script src="gym-receipt.js"></script>
+<script>
+(function () {
+  var FB = { db:null, auth:null, user:null, member:null };
+  var LOGS = [];
+  var RATE = 7;
+  var METRIC = 'weight';
+  var PERIOD = 0;   /* 0 = من البداية */
+  var PHOTOS = { front:null, side:null, back:null };
+  var $ = function (s) { return document.querySelector(s); };
+  var all = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  function loadScript(src) {
+    return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  }
+
+  var CFG = window.GYM_FIREBASE_CONFIG || null;
+  if (!CFG) { $('#saveMsg').textContent = 'الإعدادات مش محمّلة.'; return; }
+  var V = '10.12.2';
+  Promise.all([
+    loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-app-compat.js'),
+    loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-firestore-compat.js'),
+    loadScript('https://www.gstatic.com/firebasejs/' + V + '/firebase-auth-compat.js')
+  ]).then(function () {
+    var app = firebase.apps.length ? firebase.app() : firebase.initializeApp(CFG);
+    FB.db = app.firestore();
+    try { FB.db.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch (e) {}
+    FB.auth = app.auth();
+    FB.auth.onAuthStateChanged(function (u) {
+      FB.user = u || null;
+      if (!u) { location.replace('account.html?next=track.html'); return; }
+      boot();
+    });
+  }).catch(function () { $('#saveMsg').textContent = 'مشكلة في التحميل — جرّب تحديث الصفحة.'; });
+
+  function boot() {
+    FB.db.collection('members').doc(FB.user.uid).get().then(function (d) {
+      FB.member = d.exists ? (d.data() || {}) : {};
+      $('#meName').textContent = FB.member.name || '';
+      var t = FB.member.track || {};
+      RATE = Number(t.rate) || 7;
+      PERIOD = Number(t.period) || 0;
+      paintRate(); paintPeriod();
+      maybeDue(t);
+      if (FB.member.bodyNeeds && FB.member.bodyNeeds.weight) {
+        var w = $('#m-weight'); if (!w.value) w.value = FB.member.bodyNeeds.weight;
+      }
+    }).catch(function(){});
+    loadLogs();
+  }
+
+  function paintPeriod() {
+    all('#periodChips .chip').forEach(function (c) {
+      c.classList.toggle('sel', Number(c.getAttribute('data-period')) === PERIOD);
+    });
+  }
+  function viewLogs() {
+    if (!PERIOD) return LOGS;
+    var cut = Date.now() - PERIOD * 86400000;
+    return LOGS.filter(function (l) { return l.atMs >= cut; });
+  }
+
+  function paintRate() {
+    all('#rateChips .chip').forEach(function (c) {
+      c.classList.toggle('sel', Number(c.getAttribute('data-rate')) === RATE);
+    });
+  }
+
+  function maybeDue(t) {
+    var next = Number(t.nextDueMs) || 0;
+    if (!next || Date.now() < next) return;
+    $('#dueBox').innerHTML = '<div class="due"><i>⏰</i><span>معاد تتبع جسمك — ارفع قياساتك الجديدة.</span></div>';
+    var key = 'track-' + next;
+    FB.db.collection('notifications').doc(FB.user.uid).collection('items').doc(key).get().then(function (d) {
+      if (d.exists) return;
+      return FB.db.collection('notifications').doc(FB.user.uid).collection('items').doc(key).set({
+        title: 'معاد تتبع جسمك',
+        body: 'ارفع قياساتك الجديدة عشان تشوف الفرق.',
+        kind: 'system',
+        link: 'track.html',
+        createdAtMs: Date.now(),
+        read: false
+      });
+    }).catch(function(){});
+  }
+
+  function loadLogs() {
+    FB.db.collection('members').doc(FB.user.uid).collection('bodyLogs')
+      .orderBy('atMs', 'asc').limit(60).get().then(function (qs) {
+        LOGS = [];
+        qs.forEach(function (d) { var o = d.data() || {}; o.id = d.id; LOGS.push(o); });
+        draw();
+      }).catch(function (e) { console.warn('logs', e && e.code); draw(); });
+  }
+
+  /* ---------- صور: ضغط قبل التخزين ---------- */
+  all('.ph input').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      compress(f).then(function (dataUrl) {
+        var angle = inp.getAttribute('data-angle');
+        PHOTOS[angle] = dataUrl;
+        var box = inp.closest('.ph');
+        box.innerHTML = '<img src="' + dataUrl + '" alt=""><input type="file" accept="image/*" data-angle="' + angle + '">';
+        var ni = box.querySelector('input');
+        ni.addEventListener('change', function () { ni.dispatchEvent(new Event('change')); });
+      });
+    });
+  });
+
+  function compress(file) {
+    return new Promise(function (ok, no) {
+      var r = new FileReader();
+      r.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var max = 900, w = img.width, h = img.height;
+          if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+          else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+          var c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(img, 0, 0, w, h);
+          ok(c.toDataURL('image/jpeg', 0.62));
+        };
+        img.onerror = no;
+        img.src = r.result;
+      };
+      r.onerror = no;
+      r.readAsDataURL(file);
+    });
+  }
+
+  /* ---------- حفظ قياسات ---------- */
+  $('#saveBtn').addEventListener('click', function () {
+    var msg = $('#saveMsg');
+    var num = function (id) { var v = parseFloat($(id).value); return isNaN(v) ? null : v; };
+    var entry = {
+      atMs: Date.now(),
+      weight: num('#m-weight'), chest: num('#m-chest'), waist: num('#m-waist'),
+      arm: num('#m-arm'), thigh: num('#m-thigh')
+    };
+    if (!entry.weight && !entry.chest && !entry.waist && !entry.arm && !entry.thigh
+        && !PHOTOS.front && !PHOTOS.side && !PHOTOS.back) {
+      msg.style.color = '#B01030'; msg.textContent = 'اكتب قياس واحد على الأقل أو ارفع صورة.'; return;
+    }
+    if (entry.weight && (entry.weight < 30 || entry.weight > 250)) {
+      msg.style.color = '#B01030'; msg.textContent = 'الوزن لازم يكون بين ٣٠ و ٢٥٠ كجم.'; return;
+    }
+    var photos = {};
+    ['front','side','back'].forEach(function (k) { if (PHOTOS[k]) photos[k] = PHOTOS[k]; });
+    if (Object.keys(photos).length) entry.photos = photos;
+
+    msg.style.color = '#78818F'; msg.textContent = 'بيتحفظ...';
+    var col = FB.db.collection('members').doc(FB.user.uid).collection('bodyLogs');
+    col.add(entry).then(function () {
+      var next = Date.now() + RATE * 86400000;
+      return FB.db.collection('members').doc(FB.user.uid).set({ track: { rate: RATE, lastAtMs: Date.now(), nextDueMs: next } }, { merge: true });
+    }).then(function () {
+      msg.style.color = '#12813F'; msg.textContent = 'اتحفظ — هتشوف الفرق في الرسمة تحت.';
+      PHOTOS = { front:null, side:null, back:null };
+      all('.ph').forEach(function (b, i) {
+        var names = ['أمامي','جانبي','خلفي'], keys = ['front','side','back'];
+        b.innerHTML = '<span>' + names[i] + '</span><input type="file" accept="image/*" data-angle="' + keys[i] + '">';
+      });
+      ['#m-weight','#m-chest','#m-waist','#m-arm','#m-thigh'].forEach(function (id) { $(id).value = ''; });
+      bindPhotoInputs();
+      loadLogs();
+    }).catch(function (e) {
+      msg.style.color = '#B01030'; msg.textContent = 'مقدرتش أحفظ — جرّب تاني.';
+      console.warn('save', e && e.code);
+    });
+  });
+
+  function bindPhotoInputs() {
+    all('.ph input').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        var f = inp.files && inp.files[0]; if (!f) return;
+        compress(f).then(function (dataUrl) {
+          var angle = inp.getAttribute('data-angle');
+          PHOTOS[angle] = dataUrl;
+          var box = inp.closest('.ph');
+          box.innerHTML = '<img src="' + dataUrl + '" alt=""><input type="file" accept="image/*" data-angle="' + angle + '">';
+          bindPhotoInputs();
+        });
+      });
+    });
+  }
+
+  all('#periodChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      PERIOD = Number(c.getAttribute('data-period')) || 0;
+      paintPeriod(); draw();
+      FB.db.collection('members').doc(FB.user.uid).set({ track: { rate: RATE, period: PERIOD, lastAtMs: (FB.member && FB.member.track && FB.member.track.lastAtMs) || 0, nextDueMs: (FB.member && FB.member.track && FB.member.track.nextDueMs) || 0 } }, { merge: true }).catch(function(){});
+    });
+  });
+
+  /* ---------- معدل التحديث ---------- */
+  all('#rateChips .chip').forEach(function (c) {
+    c.addEventListener('click', function () {
+      RATE = Number(c.getAttribute('data-rate'));
+      paintRate();
+      var last = LOGS.length ? LOGS[LOGS.length - 1].atMs : Date.now();
+      var next = last + RATE * 86400000;
+      FB.db.collection('members').doc(FB.user.uid).set({ track: { rate: RATE, lastAtMs: last, nextDueMs: next } }, { merge: true })
+        .then(function () { var m = $('#rateMsg'); m.style.color = '#12813F'; m.textContent = 'تمام — هنفكّرك في الميعاد.'; })
+        .catch(function () {});
+    });
+  });
+
+  /* ---------- الرسم ---------- */
+  all('#metricTabs button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      all('#metricTabs button').forEach(function (x) { x.classList.remove('sel'); });
+      b.classList.add('sel'); METRIC = b.getAttribute('data-m'); draw();
+    });
+  });
+
+  var LABEL = { weight:'الوزن (كجم)', chest:'الصدر (سم)', waist:'الوسط (سم)', arm:'الذراع (سم)', thigh:'الفخذ (سم)' };
+
+  function draw() {
+    var pts = viewLogs().filter(function (l) { return typeof l[METRIC] === 'number'; });
+    var c = $('#chart'), g = c.getContext('2d');
+    var W = c.width, H = c.height;
+    g.clearRect(0, 0, W, H);
+    if (!pts.length) {
+      $('#chartSub').textContent = 'لسه مفيش قياسات كفاية للرسمة.';
+      g.fillStyle = '#B9C0CC'; g.font = '700 22px Cairo, sans-serif'; g.textAlign = 'center';
+      g.fillText('مفيش بيانات', W / 2, H / 2); return;
+    }
+    $('#chartSub').textContent = LABEL[METRIC] + ' · ' + pts.length + ' قياس';
+    var pad = { l: 46, r: 18, t: 18, b: 34 };
+    var vals = pts.map(function (p) { return p[METRIC]; });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    if (mx === mn) { mx = mn + 1; }
+    var span = mx - mn; mn -= span * 0.15; mx += span * 0.15;
+    var X = function (i) { return pad.l + (W - pad.l - pad.r) * (pts.length === 1 ? 0.5 : i / (pts.length - 1)); };
+    var Y = function (v) { return pad.t + (H - pad.t - pad.b) * (1 - (v - mn) / (mx - mn)); };
+    /* شبكة خفيفة */
+    g.strokeStyle = '#EFF1F5'; g.lineWidth = 1;
+    for (var i = 0; i <= 3; i++) {
+      var y = pad.t + (H - pad.t - pad.b) * i / 3;
+      g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke();
+      g.fillStyle = '#9AA3B2'; g.font = '600 18px Cairo, sans-serif'; g.textAlign = 'left';
+      g.fillText(Math.round(mx - (mx - mn) * i / 3), 4, y + 6);
+    }
+    /* خط + تعبئة */
+    g.beginPath();
+    pts.forEach(function (p, i) { var x = X(i), y = Y(p[METRIC]); i ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.strokeStyle = '#DC143C'; g.lineWidth = 4; g.lineJoin = 'round'; g.stroke();
+    g.lineTo(X(pts.length - 1), H - pad.b); g.lineTo(X(0), H - pad.b); g.closePath();
+    var grd = g.createLinearGradient(0, pad.t, 0, H - pad.b);
+    grd.addColorStop(0, 'rgba(220,20,60,.18)'); grd.addColorStop(1, 'rgba(220,20,60,0)');
+    g.fillStyle = grd; g.fill();
+    pts.forEach(function (p, i) {
+      g.beginPath(); g.arc(X(i), Y(p[METRIC]), 5, 0, Math.PI * 2);
+      g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#DC143C'; g.lineWidth = 3; g.stroke();
+    });
+    /* تواريخ */
+    g.fillStyle = '#9AA3B2'; g.font = '600 16px Cairo, sans-serif';
+    var first = new Date(pts[0].atMs), last = new Date(pts[pts.length - 1].atMs);
+    var fmt = function (d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); };
+    g.textAlign = 'right'; g.fillText(fmt(first), pad.l + 26, H - 8);
+    g.textAlign = 'right'; g.fillText(fmt(last), W - pad.r, H - 8);
+    paintBA(); paintSummary();
+  }
+
+  function paintBA() {
+    var withPhotos = viewLogs().filter(function (l) { return l.photos && Object.keys(l.photos).length; });
+    var box = $('#baBox');
+    if (withPhotos.length < 1) { box.innerHTML = '<div class="empty">لسه مفيش صور مرفوعة.</div>'; return; }
+    var first = withPhotos[0], last = withPhotos[withPhotos.length - 1];
+    var angle = ['front','side','back'].filter(function (a) { return first.photos[a] || last.photos[a]; })[0] || 'front';
+    var img = function (entry, a) {
+      return entry.photos && entry.photos[a]
+        ? '<img src="' + entry.photos[a] + '" alt="">'
+        : '<span>مفيش صورة</span>';
+    };
+    var d = function (ms) { var x = new Date(ms); return ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2); };
+    box.innerHTML =
+      '<div class="col"><div class="lbl">قبل · ' + d(first.atMs) + '</div><div class="imgbox">' + img(first, angle) + '</div></div>' +
+      '<div class="col"><div class="lbl">بعد · ' + d(last.atMs) + '</div><div class="imgbox">' + img(last, angle) + '</div></div>';
+  }
+
+  function paintHist() {
+    var box = $('#histBox');
+    if (!LOGS.length) { box.innerHTML = '<div class="empty">لسه مفيش قياسات.</div>'; return; }
+    var rows = viewLogs().slice().reverse().slice(0, 8).map(function (l) {
+      var d = new Date(l.atMs);
+      var ds = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+      var parts = [];
+      if (l.weight) parts.push('وزن ' + l.weight);
+      if (l.waist) parts.push('وسط ' + l.waist);
+      if (l.chest) parts.push('صدر ' + l.chest);
+      if (l.arm) parts.push('ذراع ' + l.arm);
+      if (l.thigh) parts.push('فخذ ' + l.thigh);
+      return '<div class="row"><b>' + ds + '</b><span>' + (parts.join(' · ') || 'صور') + '</span></div>';
+    });
+    box.innerHTML = rows.join('');
+  }
+
+  function paintSummary() {
+    var v = viewLogs();
+    var card = document.getElementById('sumCard');
+    if (!v.length) { card.hidden = true; return; }
+    card.hidden = false;
+    var first = v[0], last = v[v.length - 1];
+    var d = function (ms) { var x = new Date(ms); return ('0' + x.getDate()).slice(-2) + '/' + ('0' + (x.getMonth() + 1)).slice(-2); };
+    document.getElementById('sumSub').textContent = PERIOD ? ('آخر ' + PERIOD + ' يوم · ' + v.length + ' قياس') : ('من البداية · ' + v.length + ' قياس');
+    var img = function (e) {
+      var a = ['front','side','back'].filter(function (k) { return e.photos && e.photos[k]; })[0];
+      return a ? '<img src="' + e.photos[a] + '" alt="">' : '<span>مفيش صورة</span>';
+    };
+    document.getElementById('sumBox').innerHTML =
+      '<div class="col"><div class="lbl">أول قياس · ' + d(first.atMs) + '</div><div class="imgbox">' + img(first) + '</div></div>' +
+      '<div class="col"><div class="lbl">آخر قياس · ' + d(last.atMs) + '</div><div class="imgbox">' + img(last) + '</div></div>';
+    var keys = [['weight','الوزن','كجم'],['chest','الصدر','سم'],['waist','الوسط','سم'],['arm','الذراع','سم'],['thigh','الفخذ','سم']];
+    var rows = '';
+    keys.forEach(function (k) {
+      var a = first[k[0]], b = last[k[0]];
+      if (typeof a !== 'number' || typeof b !== 'number') return;
+      var diff = Math.round((b - a) * 10) / 10;
+      var sign = diff > 0 ? '+' : (diff < 0 ? '−' : '');
+      var col = diff < 0 ? '#12813F' : (diff > 0 ? '#B01030' : '#78818F');
+      rows += '<div class="row"><b>' + k[1] + '</b><span>' + a + ' → ' + b + ' ' + k[2] +
+        ' <b style="color:' + col + '">(' + sign + Math.abs(diff) + ')</b></span></div>';
+    });
+    document.getElementById('diffBox').innerHTML = rows || '<div class="empty">محتاج قياسين على الأقل عشان يبان الفرق.</div>';
+  }
+
+  function receiptOpts() {
+    var v = viewLogs(); if (!v.length) return null;
+    var first = v[0], last = v[v.length - 1];
+    var rows = [];
+    [['weight','الوزن','كجم'],['chest','الصدر','سم'],['waist','الوسط','سم'],['arm','الذراع','سم'],['thigh','الفخذ','سم']].forEach(function (k) {
+      if (typeof last[k[0]] === 'number') {
+        var a = first[k[0]], b = last[k[0]];
+        var d = (typeof a === 'number') ? (Math.round((b - a) * 10) / 10) : null;
+        rows.push([k[1], b + ' ' + k[2] + (d === null ? '' : ' (' + (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ')')]);
+      }
+    });
+    if (!rows.length) return null;
+    return {
+      badge: 'تتبع جسمي',
+      headline: 'تقدمك في ' + (PERIOD ? ('آخر ' + PERIOD + ' يوم') : 'الرحلة'),
+      rows: rows,
+      label: 'من ' + (('0' + new Date(first.atMs).getDate()).slice(-2)) + '/' + (('0' + (new Date(first.atMs).getMonth() + 1)).slice(-2)) + ' لـ ' + (('0' + new Date(last.atMs).getDate()).slice(-2)) + '/' + (('0' + (new Date(last.atMs).getMonth() + 1)).slice(-2)),
+      member: { name: (FB.member && FB.member.name) || '', memberCode: (FB.member && FB.member.memberCode) || '' },
+      atMs: last.atMs,
+      note: 'القياسات مسجّلة من حساب العضو على Popeye Gym.'
+    };
+  }
+  function cardSay(t, ok) {
+    var m = document.getElementById('cardMsg');
+    if (!m) return;
+    m.style.color = ok ? '#12813F' : '#78818F'; m.textContent = t;
+  }
+  document.getElementById('dlBtn').addEventListener('click', function () {
+    var o = receiptOpts(); if (!o) { cardSay('محتاج قياس واحد على الأقل.', false); return; }
+    cardSay('بيتجهز الكارت...', false);
+    window.GYM_RECEIPT.downloadPng(o, 'popeye-track').then(function () { cardSay('الصورة اتحملت.', true); });
+  });
+  document.getElementById('pdfBtn').addEventListener('click', function () {
+    var o = receiptOpts(); if (!o) { cardSay('محتاج قياس واحد على الأقل.', false); return; }
+    cardSay('بيتجهز الـ PDF...', false);
+    window.GYM_RECEIPT.downloadPdf(o, 'popeye-track').then(function () { cardSay('الـ PDF اتحمل.', true); })
+      .catch(function () { cardSay('مقدرتش أطلع الـ PDF — جرّب الصورة.', false); });
+  });
+  document.getElementById('shareBtn').addEventListener('click', function () {
+    var o = receiptOpts(); if (!o) { cardSay('محتاج قياس واحد على الأقل.', false); return; }
+    window.GYM_RECEIPT.share(o, 'popeye-track');
+  });
+
+  var _draw = draw;
+  draw = function () { _draw(); paintHist(); };
+
+  $('#backBtn').addEventListener('click', function () {
+    var ref = ''; try { ref = document.referrer || ''; } catch (e) {}
+    if (ref && ref.indexOf(location.host) >= 0 && history.length > 1) history.back();
+    else location.href = 'index.html';
+  });
+
+  bindPhotoInputs();
+})();
+</script>
+</body>
+</html>

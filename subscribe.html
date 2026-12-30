@@ -698,6 +698,7 @@
 
       <div class="actions no-print" style="justify-content:center">
         <button class="btn btn-main" id="img-btn"><i class="fas fa-download"></i> تحميل الإيصال كصورة</button>
+        <button class="btn btn-ghost" id="pdf-btn"><i class="fas fa-file-pdf"></i> تحميل PDF</button>
         <button class="btn btn-ghost" id="rc-copy"><i class="fas fa-copy"></i> نسخ الإيصال</button>
         <button class="btn btn-ghost" id="again-btn">طلب جديد</button>
       </div>
@@ -742,6 +743,7 @@
 </style>
 
 <script src="gym-config.js"></script>
+<script src="gym-receipt.js"></script>
 <script src="gym-live.js"></script>
 <script src="gym-notify.js?v=6"></script>
 <script>
@@ -1311,57 +1313,35 @@
     }
   });
 
-  $('#img-btn').addEventListener('click', function () {
+  /* إيصال موحّد: نفس كارت/قسيمة Popeye Gym */
+  function receiptOpts() {
     var d = window.__lastData, pairs = window.__lastRows || [];
-    if (!d) return;
-    var W = 900, rowH = 54, H = 210 + pairs.length * rowH + 250;
-    var c = document.createElement('canvas'); c.width = W; c.height = H;
-    var x = c.getContext('2d');
-    x.direction = 'rtl'; x.textAlign = 'right';
-    x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
-    x.fillStyle = '#DC143C'; x.fillRect(0, 0, W, 160);
-    x.fillStyle = 'rgba(255,255,255,.16)'; x.beginPath(); x.arc(80, 40, 120, 0, 7); x.fill();
-    var logo = new Image();
-    var paint = function () {
-      x.fillStyle = '#fff'; x.font = 'bold 40px Cairo, Arial, sans-serif'; x.fillText('Popeye Gym', W - 40, 70);
-      x.font = 'bold 22px Cairo, Arial, sans-serif'; x.fillStyle = 'rgba(255,255,255,.9)';
-      x.fillText('إيصال طلب اشتراك — بوباي جيم', W - 40, 110);
-      var y = 210;
-      x.fillStyle = '#F5F6F9'; x.fillRect(40, y - 40, W - 80, 74);
-      x.fillStyle = '#78818F'; x.font = 'bold 20px Cairo, Arial, sans-serif'; x.fillText('رقم الطلب', W - 64, y + 8);
-      x.fillStyle = '#151A22'; x.font = 'bold 30px Cairo, Arial, sans-serif'; x.fillText(d.code, W - 200, y + 8);
-      y += 100;
-      pairs.forEach(function (r) {
-        x.fillStyle = '#78818F'; x.font = 'bold 20px Cairo, Arial, sans-serif'; x.fillText(r[0], W - 64, y);
-        x.fillStyle = '#151A22'; x.font = 'bold 22px Cairo, Arial, sans-serif'; x.fillText(String(r[1]), W - 330, y);
-        x.strokeStyle = '#EEF0F4'; x.lineWidth = 1; x.beginPath(); x.moveTo(40, y + 20); x.lineTo(W - 40, y + 20); x.stroke();
-        y += rowH;
-      });
-      y += 20;
-      x.fillStyle = '#FFF7E6'; x.fillRect(40, y - 26, W - 80, 82);
-      x.fillStyle = '#8A5B00'; x.font = 'bold 22px Cairo, Arial, sans-serif'; x.fillText('المبلغ المطلوب', W - 64, y + 26);
-      x.font = 'bold 34px Cairo, Arial, sans-serif'; x.fillText(money(d.amount), W - 330, y + 26);
-      y += 110;
-      x.fillStyle = '#B45309'; x.font = 'bold 20px Cairo, Arial, sans-serif';
-      x.fillText('بانتظار تأكيد الدفع — احتفظ بالإيصال لحد تفعيل الاشتراك', W - 64, y);
-      x.fillStyle = '#98A1B2'; x.font = 'bold 18px Cairo, Arial, sans-serif';
-      x.fillText('Popeye Gym — الكردي والجمالية', W - 64, H - 50);
-      c.toBlob(function (blob) {
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'popeye-receipt-' + d.code + '.png';
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-        toast('الإيصال اتحمّل كصورة');
-      }, 'image/png');
+    if (!d) return null;
+    var rows = pairs.map(function (r) { return [String(r[0]), String(r[1])]; });
+    return {
+      badge: 'إيصال طلب اشتراك',
+      headline: d.packageName || 'طلب اشتراك',
+      rows: rows,
+      label: 'رقم الطلب',
+      code: d.code,
+      member: { name: d.name || '', memberCode: d.membershipCode || '' },
+      atMs: Date.now(),
+      note: 'المبلغ المطلوب: ' + money(d.amount) + ' — بانتظار تأكيد الدفع. احتفظ بالإيصال لحد تفعيل الاشتراك.'
     };
-    logo.onload = function () {
-      try { x.drawImage(logo, W - 150, 34, 92, 92); } catch (e) {}
-      paint();
-    };
-    logo.onerror = paint;
-    logo.src = 'images/logo.png';
+  }
+  $('#img-btn').addEventListener('click', function () {
+    var o = receiptOpts(); if (!o) return;
+    window.GYM_RECEIPT.downloadPng(o, 'popeye-receipt-' + o.code).then(function () { toast('الإيصال اتحمّل كصورة'); });
   });
+  if ($('#pdf-btn')) {
+    $('#pdf-btn').addEventListener('click', function () {
+      var o = receiptOpts(); if (!o) return;
+      window.GYM_RECEIPT.downloadPdf(o, 'popeye-receipt-' + o.code)
+        .then(function () { toast('الإيصال اتحمّل PDF'); })
+        .catch(function () { toast('مقدرتش أطلع الـ PDF'); });
+    });
+  }
+
   $('#done-receipt').addEventListener('click', function () { setStep(5); });
   $('#again-btn2').addEventListener('click', function () { $('#again-btn').click(); });
 

@@ -101,7 +101,13 @@
   .tag.ok{background:rgba(18,129,63,.12);color:#12813F}
   .tag.warn{background:rgba(245,166,35,.16);color:#8A5A00}
   .tag.bad{background:rgba(220,20,60,.12);color:#B01030}
-  .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .acts{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+  .dl-row{display:flex;gap:30px;justify-content:center;align-items:flex-start;margin-top:16px}
+  .icobtn{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;color:var(--ink-2);font-family:inherit;font-size:.68rem;font-weight:800;letter-spacing:.2px;transition:transform .16s ease,color .16s ease;padding:4px}
+  .icobtn svg{width:25px;height:25px;opacity:.85}
+  .icobtn:hover{color:var(--red)}
+  .icobtn:hover svg{opacity:1}
+  .icobtn:active{transform:scale(.88)}
   .acts .btn{font-size:.88rem;padding:14px}
   .acts .btn.ghost{background:#fff;color:var(--ink);box-shadow:var(--shadow);border:1.5px solid var(--line)}
   .acts .btn.wide{grid-column:1 / -1}
@@ -285,10 +291,18 @@
       </div>
 
       <div class="acts">
-        <button class="btn" id="saveBtn"><i class="fas fa-bookmark"></i> احفظ نتيجتي</button>
-        <button class="btn ghost" id="shareBtn2"><i class="fas fa-share-nodes"></i> شارك النتيجة</button>
-        <button class="btn ghost" id="dlBtn"><i class="fas fa-image"></i> حمّل الصورة</button>
-        <button class="btn ghost" id="pdfBtn"><i class="fas fa-file-pdf"></i> حمّل PDF</button>
+        <button class="btn" id="shareBtn2"><i class="fas fa-share-nodes"></i> شارك النتيجة</button>
+      </div>
+      <div class="dl-row">
+        <button class="icobtn" id="dlBtn" title="تحميل صورة النتيجة PNG" aria-label="تحميل صورة النتيجة PNG">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M21 15.5l-4.6-4.2a2 2 0 0 0-2.7 0L4 19"/></svg>
+          <span>صورة PNG</span>
+        </button>
+        <button class="icobtn" id="pdfBtn" title="تحميل النتيجة PDF" aria-label="تحميل النتيجة PDF">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 11v6"/><path d="M9.6 14.4 12 17l2.4-2.6"/></svg>
+          <span>PDF</span>
+        </button>
+      </div>
       </div>
       <div class="saved" id="saveMsg"></div>
 
@@ -300,6 +314,7 @@
 </div>
 
 <script src="gym-config.js"></script>
+<script src="gym-receipt.js"></script>
 <script>
 (function () {
   var STEPS = ['s-weight','s-height','s-age','s-gender','s-activity','s-goal'];
@@ -501,215 +516,61 @@
     LAST = { weight: w, height: h, age: a, gender: D.gender, act: D.act, goal: D.goal,
              cal: cal, pro: pro, carb: carb, fat: fat, bmi: bmiR, bf: bfR, lean: lean, water: waterR,
              goalName: goalName, updatedAtMs: Date.now() };
-    $('#saveMsg').textContent = '';
   }
 
-  /* ---------- حفظ النتيجة في الحساب ---------- */
-  document.getElementById('saveBtn').addEventListener('click', function () {
-    var msg = $('#saveMsg');
-    if (!LAST) return;
-    if (!FB.user) { location.href = 'account.html?next=body-needs.html'; return; }
-    msg.style.color = '#78818F'; msg.textContent = 'بيتحفظ...';
-    FB.db.collection('members').doc(FB.user.uid).set({ bodyNeeds: LAST }, { merge: true })
-      .then(function () { msg.style.color = '#12813F'; msg.textContent = 'اتحفظت في حسابك — هتلاقيها هنا كل مرة.'; })
-      .catch(function (e) { msg.style.color = '#B01030'; msg.textContent = 'مقدرتش أحفظ — جرّب تاني.'; console.warn('save', e && e.code); });
-  });
-
-  /* ---------- كارت الصورة (مشاركة + تحميل) ---------- */
-  function buildCard() {
-    var R = LAST; if (!R) return null;
-    var W = 1080, H = 1350, c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    var g = c.getContext('2d');
-    var bg = g.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#1A0709'); bg.addColorStop(.55, '#0B0B0E'); bg.addColorStop(1, '#1C0509');
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    var glow = g.createRadialGradient(W * .78, H * .12, 40, W * .78, H * .12, 700);
-    glow.addColorStop(0, 'rgba(220,20,60,.55)'); glow.addColorStop(1, 'rgba(220,20,60,0)');
-    g.fillStyle = glow; g.fillRect(0, 0, W, H);
-    g.textAlign = 'center';
-    g.fillStyle = '#fff'; g.font = '900 62px Cairo, sans-serif';
-    g.fillText('Popeye Gym', W / 2, 150);
-    g.fillStyle = '#F5A623'; g.font = '900 46px Cairo, sans-serif';
-    g.fillText('احتياج جسمي اليومي', W / 2, 222);
-    g.fillStyle = 'rgba(255,255,255,.62)'; g.font = '700 30px Cairo, sans-serif';
-    g.fillText(R.goalName + ' · ' + R.weight + ' كجم · ' + R.height + ' سم · ' + R.age + ' سنة', W / 2, 285);
-
-    var cards = [
-      { v: R.cal, u: 'سعرة', t: 'سعرات اليوم', col: '#DC143C' },
-      { v: R.pro, u: 'جم', t: 'بروتين', col: '#22C55E' },
-      { v: R.carb, u: 'جم', t: 'كارب', col: '#F5A623' },
-      { v: R.fat, u: 'جم', t: 'دهون', col: '#9B7BE0' }
-    ];
-    var cw = 460, ch = 200, x0 = (W - cw * 2 - 40) / 2, y0 = 360;
-    cards.forEach(function (cd, i) {
-      var x = x0 + (i % 2) * (cw + 40), y = y0 + Math.floor(i / 2) * (ch + 34);
-      g.fillStyle = 'rgba(255,255,255,.06)';
-      roundRect(g, x, y, cw, ch, 34); g.fill();
-      g.fillStyle = cd.col; g.font = '900 84px Cairo, sans-serif';
-      g.fillText(cd.v, x + cw / 2, y + 108);
-      g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '800 32px Cairo, sans-serif';
-      g.fillText(cd.t + ' · ' + cd.u, x + cw / 2, y + 162);
-    });
-
-    var rows = [
-      ['BMI', String(R.bmi)], ['نسبة الدهون', R.bf + '%'],
-      ['الكتلة اللادهنية', R.lean + ' كجم'], ['الماية', R.water + ' لتر']
-    ];
-    g.font = '800 34px Cairo, sans-serif';
-    rows.forEach(function (r, i) {
-      var y = 900 + i * 62;
-      g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.62)'; g.fillText(r[0], W / 2 + 430, y);
-      g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText(r[1], W / 2 - 430, y);
-    });
-    g.textAlign = 'center';
-    g.fillStyle = 'rgba(255,255,255,.42)'; g.font = '700 26px Cairo, sans-serif';
-    g.fillText('popeyegym0.github.io/1/body-needs.html', W / 2, H - 46);
-    return c;
+  /* ---------- حفظ تلقائي في حساب العضو (من غير زرار) ---------- */
+  function autoSave() {
+    if (!LAST || !FB.user || !FB.db) return;
+    FB.db.collection('members').doc(FB.user.uid).set({ bodyNeeds: LAST }, { merge: true }).catch(function(){});
   }
-  function roundRect(g, x, y, w, h, r) {
-    g.beginPath(); g.moveTo(x + r, y);
-    g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
-    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
-  }
-  function cardBlob() {
-    return new Promise(function (ok) {
-      var c = buildCard(); if (!c) return ok(null);
-      if (c.toBlob) c.toBlob(function (b) { ok(b); }, 'image/png');
-      else ok(null);
-    });
-  }
-  document.getElementById('dlBtn').addEventListener('click', function () {
-    cardBlob().then(function (b) {
-      if (!b) return;
-      var a = document.createElement('a');
-      a.href = URL.createObjectURL(b);
-      a.download = 'popeye-body-needs.png';
-      document.body.appendChild(a); a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
-      $('#saveMsg').style.color = '#12813F'; $('#saveMsg').textContent = 'الصورة اتحملت.';
-    });
-  });
-  /* ---------- PDF بألوان الموقع: الاسم والتاريخ وكل الأرقام ---------- */
-  function buildPdfCanvas() {
-    var R = LAST; if (!R) return null;
-    var W = 1240, H = 1754, c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    var g = c.getContext('2d');
-    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
-    /* هيدر */
-    var hd = g.createLinearGradient(0, 0, W, 260);
-    hd.addColorStop(0, '#DC143C'); hd.addColorStop(1, '#8E0B24');
-    g.fillStyle = hd; g.fillRect(0, 0, W, 250);
-    g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '900 64px Cairo, sans-serif';
-    g.fillText('Popeye Gym', W - 70, 110);
-    g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '800 34px Cairo, sans-serif';
-    g.fillText('تقرير احتياج الجسم اليومي', W - 70, 170);
-    g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.85)'; g.font = '700 26px Cairo, sans-serif';
-    var dt = new Date();
-    var dd = ('0' + dt.getDate()).slice(-2), mm = ('0' + (dt.getMonth() + 1)).slice(-2);
-    var hh = ('0' + dt.getHours()).slice(-2), mi = ('0' + dt.getMinutes()).slice(-2);
-    g.fillText(dd + '/' + mm + '/' + dt.getFullYear(), 70, 110);
-    g.fillText(hh + ':' + mi, 70, 152);
-
-    /* بيانات العضو */
-    var name = (FB.member && FB.member.name) ? FB.member.name : 'عضو Popeye Gym';
-    g.textAlign = 'right'; g.fillStyle = '#151A22'; g.font = '900 40px Cairo, sans-serif';
-    g.fillText(name, W - 70, 340);
-    g.fillStyle = '#78818F'; g.font = '700 28px Cairo, sans-serif';
-    g.fillText(R.goalName + ' · ' + R.weight + ' كجم · ' + R.height + ' سم · ' + R.age + ' سنة', W - 70, 392);
-
-    /* كروت الأرقام */
-    var items = [
-      ['سعرات اليوم', R.cal + ' سعرة', '#DC143C'],
-      ['بروتين', R.pro + ' جم', '#12813F'],
-      ['كارب', R.carb + ' جم', '#B8791B'],
-      ['دهون', R.fat + ' جم', '#7A4FBF'],
-      ['BMI', String(R.bmi), '#151A22'],
-      ['نسبة الدهون', R.bf + '%', '#151A22'],
-      ['الكتلة اللادهنية', R.lean + ' كجم', '#151A22'],
-      ['احتياج الماية', R.water + ' لتر', '#151A22']
-    ];
-    var cw = 520, ch = 140, x0 = (W - cw * 2 - 60) / 2, y0 = 452;
-    items.forEach(function (it, i) {
-      var x = x0 + (i % 2) * (cw + 60), y = y0 + Math.floor(i / 2) * (ch + 28);
-      g.fillStyle = '#F5F6F9'; roundRect(g, x, y, cw, ch, 28); g.fill();
-      g.textAlign = 'right'; g.fillStyle = '#3C4451'; g.font = '800 28px Cairo, sans-serif';
-      g.fillText(it[0], x + cw - 34, y + 58);
-      g.fillStyle = it[2]; g.font = '900 52px Cairo, sans-serif';
-      g.fillText(it[1], x + cw - 34, y + 118);
-    });
-
-    /* تفاصيل */
-    var rows = [
-      ['مؤشر كتلة الجسم (BMI)', String(R.bmi)],
-      ['الوزن المثالي التقريبي', (function(){ var m = $('#xBmi').textContent.match(/[٠-٩0-9]+–[٠-٩0-9]+ كجم/); return m ? m[0] : '—'; })()],
-      ['نسبة الدهون التقريبية', R.bf + '%'],
-      ['الكتلة اللادهنية', R.lean + ' كجم'],
-      ['احتياج الماية', R.water + ' لتر'],
-      ['النشاط', (R.act === 1.2 ? 'قاعد' : R.act === 1.375 ? 'خفيف' : R.act === 1.55 ? 'متوسط' : 'عالي')],
-      ['الهدف', R.goalName]
-    ];
-    var ry = 1230;
-    g.textAlign = 'right'; g.fillStyle = '#151A22'; g.font = '900 30px Cairo, sans-serif';
-    g.fillText('التفاصيل', W - 70, ry); ry += 44;
-    rows.forEach(function (r) {
-      g.fillStyle = '#78818F'; g.font = '700 26px Cairo, sans-serif'; g.textAlign = 'right';
-      g.fillText(r[0], W - 70, ry);
-      g.fillStyle = '#151A22'; g.font = '800 26px Cairo, sans-serif'; g.textAlign = 'left';
-      g.fillText(String(r[1]), 70, ry);
-      g.strokeStyle = '#EAEDF2'; g.beginPath(); g.moveTo(70, ry + 14); g.lineTo(W - 70, ry + 14); g.stroke();
-      ry += 52;
-    });
-    g.textAlign = 'center'; g.fillStyle = '#78818F'; g.font = '700 22px Cairo, sans-serif';
-    g.fillText('الأرقام تقديرية بمعادلة Mifflin-St Jeor — عدّلها مع الكابتن حسب استجابة جسمك.', W / 2, H - 70);
-    return c;
-  }
-
-  function loadJsPDF() {
-    if (window.jspdf && window.jspdf.jsPDF) return Promise.resolve(window.jspdf.jsPDF);
-    return new Promise(function (ok, no) {
-      var sc = document.createElement('script');
-      sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
-      sc.onload = function () { ok(window.jspdf && window.jspdf.jsPDF); };
-      sc.onerror = no;
-      document.head.appendChild(sc);
-    });
-  }
-
-  document.getElementById('pdfBtn').addEventListener('click', function () {
-    var msg = $('#saveMsg');
-    if (!LAST) return;
-    msg.style.color = '#78818F'; msg.textContent = 'بيتجهز الـ PDF...';
-    loadJsPDF().then(function (jsPDF) {
-      if (!jsPDF) throw new Error('no jspdf');
-      var c = buildPdfCanvas();
-      var pdf = new jsPDF({ unit: 'pt', format: 'a4' });
-      var pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight();
-      pdf.addImage(c.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, pw, ph);
-      pdf.save('popeye-body-needs.pdf');
-      msg.style.color = '#12813F'; msg.textContent = 'الـ PDF اتحمل.';
-    }).catch(function (e) {
-      msg.style.color = '#B01030'; msg.textContent = 'مقدرتش أطلع الـ PDF — جرّب تحمّل الصورة.';
-      console.warn('pdf', e && e.message);
-    });
-  });
-
-  document.getElementById('shareBtn2').addEventListener('click', function () {
-    cardBlob().then(function (b) {
-      if (!b) return;
-      var f = null;
-      try { f = new File([b], 'popeye-body-needs.png', { type: 'image/png' }); } catch (e) {}
-      if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
-        navigator.share({ files: [f], title: 'احتياج جسمي — Popeye Gym', text: 'احسب احتياج جسمك انت كمان' }).catch(function(){});
-      } else {
-        document.getElementById('dlBtn').click();
-      }
-    });
-  });
 
   document.getElementById('n6').addEventListener('click', function () {
-    calc(); show(6);
+    calc(); autoSave(); show(6);
+  });
+
+  /* ---------- كارت/إيصال موحّد (نفس تصميم قسيمة الجايزة) ---------- */
+  function receiptOpts() {
+    var R = LAST; if (!R) return null;
+    var bmiTag = (document.getElementById('bmiTag') || {}).textContent || '';
+    return {
+      badge: 'احتياجك اليومي',
+      headline: R.goalName + ' على ' + R.weight + ' كجم',
+      rows: [
+        ['سعرات اليوم', R.cal + ' سعرة'],
+        ['بروتين', R.pro + ' جم'],
+        ['كارب', R.carb + ' جم'],
+        ['دهون', R.fat + ' جم'],
+        ['BMI', R.bmi + (bmiTag ? ' · ' + bmiTag : '')],
+        ['نسبة الدهون', R.bf + '%'],
+        ['الكتلة اللادهنية', R.lean + ' كجم'],
+        ['احتياج الماية', R.water + ' لتر']
+      ],
+      label: 'نتيجة حساب احتياج الجسم',
+      member: { name: (FB.member && FB.member.name) || '', memberCode: (FB.member && FB.member.memberCode) || '' },
+      atMs: R.updatedAtMs,
+      note: 'الأرقام تقديرية بمعادلة Mifflin-St Jeor — عدّلها مع الكابتن حسب استجابة جسمك.'
+    };
+  }
+  function receiptSay(txt, ok) {
+    var m = $('#saveMsg');
+    if (!m) return;
+    m.style.color = ok ? '#12813F' : '#78818F';
+    m.textContent = txt;
+  }
+  document.getElementById('dlBtn').addEventListener('click', function () {
+    var o = receiptOpts(); if (!o) return;
+    receiptSay('بيتجهز الكارت...', false);
+    window.GYM_RECEIPT.downloadPng(o, 'popeye-body-needs').then(function () { receiptSay('الصورة اتحملت.', true); });
+  });
+  document.getElementById('pdfBtn').addEventListener('click', function () {
+    var o = receiptOpts(); if (!o) return;
+    receiptSay('بيتجهز الـ PDF...', false);
+    window.GYM_RECEIPT.downloadPdf(o, 'popeye-body-needs').then(function () { receiptSay('الـ PDF اتحمل.', true); })
+      .catch(function () { receiptSay('مقدرتش أطلع الـ PDF — جرّب الصورة.', false); });
+  });
+  document.getElementById('shareBtn2').addEventListener('click', function () {
+    var o = receiptOpts(); if (!o) return;
+    window.GYM_RECEIPT.share(o, 'popeye-body-needs');
   });
 
   document.getElementById('againBtn').addEventListener('click', function () {
