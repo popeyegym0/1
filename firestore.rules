@@ -116,6 +116,16 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+
+    /* إشعارات العضو داخل الموقع: notifications/{uid}/items/{id}
+       العضو بيقرا ويكتب إشعاراته هو بس، والأدمن بيكتب لأي عضو.
+       (ده المسار اللي صفحة الإشعارات وجرس الشريط بيقروا منه.) */
+    match /notifications/{uid}/items/{id} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+      allow delete: if (request.auth != null && request.auth.uid == uid) || isAdmin();
+    }
+
     /* قسايم عجلة الحظ: العضو بيسجّل قسيمته بنفسه، والأدمن بس بيقرا/يعدّل حالة الاستلام */
     match /prizes/{code} {
       allow get: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
