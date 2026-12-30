@@ -538,11 +538,7 @@
   var _draw = draw;
   draw = function () { _draw(); paintHist(); };
 
-  $('#backBtn').addEventListener('click', function () {
-    var ref = ''; try { ref = document.referrer || ''; } catch (e) {}
-    if (ref && ref.indexOf(location.host) >= 0 && history.length > 1) history.back();
-    else location.href = 'index.html';
-  });
+  $('#backBtn').addEventListener('click', function () { location.href = 'index.html'; });
 
   bindPhotoInputs();
 })();
