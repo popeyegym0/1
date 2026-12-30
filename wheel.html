@@ -591,6 +591,17 @@
         db.collection('members').doc(user.uid).set({
           lastPrize: prize, lastPrizeCode: lastPrizeCode, lastPrizeAtMs: stamp
         }, { merge: true }).catch(function () {});
+        /* وسجل قسيمة مستقل — قسم «الجوايز» في اللوحة بيقرا منه */
+        db.collection('prizes').doc(String(lastPrizeCode).toUpperCase()).set({
+          code: String(lastPrizeCode).toUpperCase(),
+          prize: prize,
+          atMs: stamp,
+          uid: user.uid,
+          name: (member && member.name) || '',
+          phone: (member && member.phone) || '',
+          memberCode: (member && member.memberCode) || '',
+          claimed: false
+        }, { merge: true }).catch(function () {});
       }
       startAnim();
     }).catch(function (e) {

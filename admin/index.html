@@ -163,6 +163,17 @@
 
   /* payment rows */
   .pay-list{display:flex;flex-direction:column;gap:10px}
+  /* ===== الجوايز / القسايم ===== */
+  .prz-detail{ border-top:1px dashed #EAECF2; margin-top:10px; padding-top:12px; }
+  .prz-in{ display:flex; flex-direction:column; gap:8px; }
+  .prz-kv{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    font-size:.86rem; padding:7px 10px; border-radius:10px; background:#FAFBFD; }
+  .prz-kv span{ color:#7A8296; font-weight:700; }
+  .prz-kv b{ color:#111827; font-weight:900; }
+  .prz-note{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px; }
+  .prz-note label{ font-size:.8rem; color:#7A8296; font-weight:800; }
+  .prz-note input{ flex:1; min-width:180px; padding:10px 12px; border-radius:12px; border:1px solid #E6E8EE; font-family:inherit; font-size:.86rem; }
+  .prz-row{ cursor:pointer; }
   .pay-row{
     display:flex;gap:11px;align-items:center;background:var(--card);border:1.5px solid var(--line);
     border-radius:16px;padding:11px;transition:.18s;cursor:pointer;
@@ -387,6 +398,9 @@
       <button class="nav-item" data-nav="settings"><i class="fas fa-circle-info"></i> بيانات الموقع</button>
       <button class="nav-item" data-nav="products"><i class="fas fa-box"></i> المنتجات</button>
       <button class="nav-item" data-nav="wheel"><i class="fas fa-gift"></i> عجلة الحظ</button>
+      <button class="nav-item" data-nav="prizes">
+        <i class="fas fa-ticket"></i> الجوايز <span class="nbadge" id="nav-prize-count" hidden>0</span>
+      </button>
       <button class="nav-item" data-nav="decor"><i class="fas fa-image"></i> صور وزينة الصفحات</button>
     </nav>
     <div class="side-foot">
@@ -553,6 +567,35 @@
       </div>
 
       <!-- ===== صور وزينة ===== -->
+      <!-- ===== الجوايز / القسايم ===== -->
+      <div id="page-prizes" hidden>
+        <div class="kpis">
+          <div class="kpi red"><div class="k-ico"><i class="fas fa-ticket"></i></div><div><b id="kpi-unclaimed">0</b><small>قسيمة لسه مستلمة</small></div></div>
+          <div class="kpi green"><div class="k-ico"><i class="fas fa-circle-check"></i></div><div><b id="kpi-claimed">0</b><small>اتسلّمت</small></div></div>
+          <div class="kpi gold"><div class="k-ico"><i class="fas fa-gift"></i></div><div><b id="kpi-prizes-all">0</b><small>إجمالي القسايم</small></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>الجوايز / القسايم</h2>
+              <p class="hint" style="margin:0">كل لفة كسبت فيها قسيمة. دوس على أي صف تشوف كل التفاصيل وتعلّمها مستلمة.</p>
+            </div>
+            <button class="btn small ghost" id="prz-refresh"><i class="fas fa-rotate"></i> تحديث</button>
+          </div>
+          <div class="filters" id="prz-filters">
+            <button class="fchip on" data-filter="all">الكل <span id="pc-all">0</span></button>
+            <button class="fchip" data-filter="unclaimed">مش مستلمة <span id="pc-unclaimed">0</span></button>
+            <button class="fchip" data-filter="claimed">اتسلّمت <span id="pc-claimed">0</span></button>
+          </div>
+          <div class="searchbar">
+            <i class="fas fa-search"></i>
+            <input type="text" id="prz-search" placeholder="ابحث بكود القسيمة، اسم العضو، أو رقم الموبايل">
+          </div>
+          <div class="pay-list" id="prz-list"></div>
+        </div>
+      </div>
+
       <div id="page-decor" hidden>
         <div class="card">
           <h2>صور وزينة الصفحات</h2>
@@ -988,10 +1031,11 @@
     settings: { name: 'بيانات الموقع', sub: 'التواصل، تدريب الأطفال، وأرقام الدفع' },
     products: { name: 'المنتجات', sub: 'إضافة وتعديل وتقفيل المنتجات' },
     decor:    { name: 'صور وزينة الصفحات', sub: 'صورة الهيدر وتأثيرات الزينة' },
-    wheel:    { name: 'عجلة الحظ', sub: 'البانر، التفعيل، والجوائز ونسبة كل قطاع' }
+    wheel:    { name: 'عجلة الحظ', sub: 'البانر، التفعيل، والجوائز ونسبة كل قطاع' },
+    prizes:   { name: 'الجوايز / القسايم', sub: 'اللفات اللي كسبت — تعليم الاستلام ومتابعة القسايم' }
   };
 
-  var PAGE_IDS = ['members', 'payments', 'branches', 'settings', 'products', 'decor', 'wheel'];
+  var PAGE_IDS = ['members', 'payments', 'branches', 'settings', 'products', 'decor', 'wheel', 'prizes'];
   var TAB_PAGE = { kurdy: 'branches', elgmalia: 'branches' };
 
   function setTab(name) {
@@ -1014,6 +1058,7 @@
     $('#save-state').textContent = '';
     if (window.innerWidth < 900) closeSide();
     if (name === 'payments') markPaymentsRead();
+    if (name === 'prizes') prizesBoot();
   }
   $$('.nav-item').forEach(function (b) {
     b.addEventListener('click', function () { setTab(b.getAttribute('data-nav')); });
@@ -2157,6 +2202,234 @@
   /* ============================================================
      نهاية طلبات الدفع
      ============================================================ */
+
+
+  /* ============================================================
+     الجوايز / القسايم
+     البيانات: prizes/{code} = سجل القسيمة (حالة الاستلام + ملاحظة الأدمن)
+     وبنقرا كمان wheel_spins للّفات القديمة اللي اتعملت قبل القسم ده.
+     ============================================================ */
+  var PRZ = { rows: [], filter: 'all', q: '', loaded: false, busy: false };
+
+  function przNorm(c) { return String(c || '').replace(/\s+/g, '').toUpperCase(); }
+
+  function przMerge(prizeDocs, spinDocs) {
+    var map = {};
+    (spinDocs || []).forEach(function (d) {
+      var o = d.data() || {};
+      var code = przNorm(o.lastPrizeCode);
+      if (!code) return;
+      map[code] = {
+        code: code, prize: o.lastPrize || '', atMs: Number(o.lastPrizeAtMs) || Number(o.lastSpinMs) || 0,
+        uid: d.id, name: o.name || '', phone: o.phone || '', memberCode: o.memberCode || '',
+        claimed: false, claimedAtMs: 0, claimedBy: '', note: '', legacy: true
+      };
+    });
+    (prizeDocs || []).forEach(function (d) {
+      var o = d.data() || {};
+      var code = przNorm(o.code || d.id);
+      if (!code) return;
+      var base = map[code] || { code: code, claimed: false, claimedAtMs: 0, claimedBy: '', note: '' };
+      map[code] = {
+        code: code,
+        prize: o.prize || base.prize || '',
+        atMs: Number(o.atMs) || base.atMs || 0,
+        uid: o.uid || base.uid || '',
+        name: o.name || base.name || '',
+        phone: o.phone || base.phone || '',
+        memberCode: o.memberCode || base.memberCode || '',
+        claimed: !!o.claimed,
+        claimedAtMs: Number(o.claimedAtMs) || 0,
+        claimedBy: o.claimedBy || '',
+        note: o.note || '',
+        legacy: false
+      };
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (a, b) { return (b.atMs || 0) - (a.atMs || 0); });
+  }
+
+  function przWhen(ms) {
+    if (!ms) return '—';
+    try {
+      var d = new Date(Number(ms));
+      return d.toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+        ' · ' + d.toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return '—'; }
+  }
+
+  function przCounters() {
+    var all = PRZ.rows.length;
+    var claimed = PRZ.rows.filter(function (r) { return r.claimed; }).length;
+    var un = all - claimed;
+    var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    set('kpi-unclaimed', un); set('kpi-claimed', claimed); set('kpi-prizes-all', all);
+    set('pc-all', all); set('pc-unclaimed', un); set('pc-claimed', claimed);
+    var nb = document.getElementById('nav-prize-count');
+    if (nb) { nb.hidden = !un; nb.textContent = un; }
+  }
+
+  function przMatches(r) {
+    if (PRZ.filter === 'claimed' && !r.claimed) return false;
+    if (PRZ.filter === 'unclaimed' && r.claimed) return false;
+    var q = PRZ.q;
+    if (!q) return true;
+    return (r.code + ' ' + r.name + ' ' + r.phone + ' ' + r.prize + ' ' + r.memberCode).toLowerCase().indexOf(q) > -1;
+  }
+
+  function przRender() {
+    var list = document.getElementById('prz-list');
+    if (!list) return;
+    przCounters();
+    var rows = PRZ.rows.filter(przMatches);
+    if (!rows.length) {
+      list.innerHTML = '<div class="empty"><i class="fas fa-ticket"></i>' +
+        (PRZ.rows.length ? 'مفيش قسايم في الفلتر ده.' : 'لسه مفيش حد كسب قسيمة. أول ما حد يلف ويكسب هتظهر هنا.') + '</div>';
+      return;
+    }
+    list.innerHTML = rows.map(function (r) {
+      return '<div class="pay-row prz-row" data-prz="' + esc(r.code) + '">' +
+        '<div class="pay-thumb" style="display:flex;align-items:center;justify-content:center"><i class="fas fa-ticket" style="font-size:1.1rem;color:#C8102E"></i></div>' +
+        '<div class="pay-meta"><b>' + esc(r.name || 'عضو') + '</b>' +
+          '<div class="p-line"><em>' + esc(r.prize || '') + '</em> · ' + esc(r.code) + '</div>' +
+          '<div class="p-line">' + przWhen(r.atMs) + '</div>' +
+        '</div>' +
+        '<div class="pay-right"><span class="pill ' + (r.claimed ? 'ok' : 'warn') + '">' + (r.claimed ? 'اتسلّمت' : 'مش مستلمة') + '</span></div>' +
+        '</div>' +
+        '<div class="prz-detail" id="prz-d-' + esc(r.code) + '" hidden></div>';
+    }).join('');
+    $$('[data-prz]', list).forEach(function (row) {
+      row.addEventListener('click', function () { przOpen(row.getAttribute('data-prz')); });
+    });
+  }
+
+  function przOpen(code) {
+    var r = null;
+    for (var i = 0; i < PRZ.rows.length; i++) if (PRZ.rows[i].code === code) { r = PRZ.rows[i]; break; }
+    if (!r) return;
+    var box = document.getElementById('prz-d-' + code);
+    if (!box) return;
+    if (!box.hidden) { box.hidden = true; return; }
+    $$('.prz-detail').forEach(function (d) { d.hidden = true; });
+    box.hidden = false;
+    box.innerHTML = '<div class="prz-in"><div class="hint">بنجيب بيانات العضو…</div></div>';
+
+    var memP = r.uid ? db.collection('members').doc(r.uid).get().catch(function () { return null; }) : Promise.resolve(null);
+    memP.then(function (md) {
+      var m = md && md.exists ? (md.data() || {}) : {};
+      var st = m.status || '';
+      var stLabel = st === 'active' ? 'نشط' : st === 'blocked' ? 'موقوف مؤقت' : st === 'banned' ? 'محظور نهائي' : (st ? 'مستني تأكيد' : '—');
+      var endMs = Number(m.subEndMs) || 0;
+      var br = m.branch === 'kurdy' ? 'فرع الكردي' : m.branch === 'elgmalia' ? 'فرع الجمالية' : (m.branch || '—');
+      var phone = r.phone || m.phone || '';
+      var wa = phone ? ('https://wa.me/2' + String(phone).replace(/\D/g, '').replace(/^0/, '')) : '';
+      var kv = function (k, v) { return '<div class="prz-kv"><span>' + k + '</span><b>' + esc(v || '—') + '</b></div>'; };
+      box.innerHTML = '<div class="prz-in">' +
+        kv('اسم العضو', r.name || m.name) +
+        '<div class="prz-kv"><span>رقم الموبايل</span><b dir="ltr">' + esc(phone || '—') + '</b>' +
+          (wa ? ' <a class="btn small ghost" href="' + wa + '" target="_blank" rel="noopener" style="margin-inline-start:8px"><i class="fab fa-whatsapp"></i> واتساب</a>' : '') + '</div>' +
+        kv('كود العضوية', r.memberCode || m.memberCode) +
+        kv('الفرع', br) +
+        kv('حالة الاشتراك', stLabel + (endMs ? ' — بينتهي ' + przWhen(endMs).split(' · ')[0] : '')) +
+        kv('الجايزة', r.prize) +
+        '<div class="prz-kv"><span>كود القسيمة</span><b dir="ltr" style="letter-spacing:.1em">' + esc(r.code) + '</b></div>' +
+        kv('وقت اللفة', przWhen(r.atMs)) +
+        kv('حالة الاستلام', r.claimed ? ('اتسلّمت — ' + (r.claimedBy || 'أدمن') + ' · ' + przWhen(r.claimedAtMs)) : 'لسه ما اتسلّمتش') +
+        '<div class="prz-note"><label>ملاحظة (اختياري)</label>' +
+          '<input type="text" id="prz-note-' + esc(r.code) + '" value="' + esc(r.note || '') + '" placeholder="مثال: اتسلّمت في الاستقبال / العضو مشي">' +
+          '<button class="btn small ghost" id="prz-save-' + esc(r.code) + '"><i class="fas fa-floppy-disk"></i> حفظ الملاحظة</button></div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+          (r.claimed ? '' : '<button class="btn small" id="prz-claim-' + esc(r.code) + '"><i class="fas fa-circle-check"></i> تم التسليم</button>') +
+          (r.claimed ? '<button class="btn small ghost" id="prz-unclaim-' + esc(r.code) + '"><i class="fas fa-rotate-left"></i> رجّعها مش مستلمة</button>' : '') +
+        '</div>' +
+      '</div>';
+
+      var noteEl = document.getElementById('prz-note-' + code);
+      var saveBtn = document.getElementById('prz-save-' + code);
+      if (saveBtn) saveBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        przWrite(r, { note: noteEl.value.trim() }, 'اتحفظت الملاحظة');
+      });
+      var claimBtn = document.getElementById('prz-claim-' + code);
+      if (claimBtn) claimBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        przWrite(r, { claimed: true, claimedAtMs: Date.now(), claimedBy: (auth.currentUser && auth.currentUser.email) || 'admin' }, 'اتعلّمت مستلمة');
+      });
+      var unBtn = document.getElementById('prz-unclaim-' + code);
+      if (unBtn) unBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        przWrite(r, { claimed: false, claimedAtMs: 0, claimedBy: '' }, 'رجعت مش مستلمة');
+      });
+    });
+  }
+
+  function przWrite(r, patch, msg) {
+    if (!db || PRZ.busy) return;
+    PRZ.busy = true;
+    var base = {
+      code: r.code, prize: r.prize, atMs: r.atMs, uid: r.uid,
+      name: r.name, phone: r.phone, memberCode: r.memberCode,
+      note: r.note || ''
+    };
+    for (var k in patch) base[k] = patch[k];
+    db.collection('prizes').doc(r.code).set(base, { merge: true }).then(function () {
+      PRZ.busy = false;
+      for (var key in patch) r[key] = patch[key];
+      r.legacy = false;
+      toast(msg || 'اتحفظ');
+      przRender();
+      var box = document.getElementById('prz-d-' + r.code);
+      if (box) { box.hidden = true; przOpen(r.code); }
+    }).catch(function (e) {
+      PRZ.busy = false;
+      toast('مش قادر أحفظ: ' + ((e && e.code) || ''));
+    });
+  }
+
+  function przLoad() {
+    if (!db) return;
+    var list = document.getElementById('prz-list');
+    if (list) list.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+    Promise.all([
+      db.collection('prizes').limit(500).get().catch(function () { return null; }),
+      db.collection('wheel_spins').limit(500).get().catch(function () { return null; })
+    ]).then(function (res) {
+      var a = res[0] ? res[0].docs : [];
+      var b = res[1] ? res[1].docs : [];
+      PRZ.rows = przMerge(a, b);
+      PRZ.loaded = true;
+      przRender();
+    }).catch(function () {
+      if (list) list.innerHTML = '<div class="empty"><i class="fas fa-triangle-exclamation"></i>مش قادر أقرا الجوايز دلوقتي.</div>';
+    });
+  }
+
+  var przTries = 0;
+  function prizesBoot() {
+    if (!db) {                       /* اللوحة لسه بتسجل الدخول */
+      if (przTries++ < 20) setTimeout(prizesBoot, 400);
+      return;
+    }
+    przTries = 0;
+    przLoad();
+  }
+
+  var przFilters = document.getElementById('prz-filters');
+  if (przFilters) $$('.fchip', przFilters).forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('.fchip', przFilters).forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      PRZ.filter = b.getAttribute('data-filter');
+      przRender();
+    });
+  });
+  var przSearch = document.getElementById('prz-search');
+  if (przSearch) przSearch.addEventListener('input', function () {
+    PRZ.q = this.value.trim().toLowerCase();
+    przRender();
+  });
+  var przRefresh = document.getElementById('prz-refresh');
+  if (przRefresh) przRefresh.addEventListener('click', function () { przLoad(); });
 
   /* ---------------- تغيير باسورد الأدمن ---------------- */
   var cpBtn = document.getElementById('cp-save');

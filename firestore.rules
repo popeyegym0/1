@@ -108,6 +108,18 @@ service cloud.firestore {
                   );
     }
 
+
+    /* قسايم عجلة الحظ: العضو بيسجّل قسيمته بنفسه، والأدمن بس بيقرا/يعدّل حالة الاستلام */
+    match /prizes/{code} {
+      allow get: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin();
+      allow create: if isAdmin() || (request.auth != null
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.keys().hasAll(['code', 'prize', 'atMs', 'uid'])
+                    && request.resource.data.claimed == false);
+      allow update, delete: if isAdmin();
+    }
+
     /* طلبات الدفع: أي زائر يقدر يبعت طلب من صفحة الاشتراك، الأدمن بس يقرا ويعدّل.
        الإنشاء متقيّد بشكل الطلب: حالة pending، مبلغ معقول، ووقت قريب من وقت السيرفر،
        وحد أقصى لطول أي نص — عشان محدش يغرق الطابور بطلبات فاضية أو ضخمة. */
