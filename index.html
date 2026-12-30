@@ -5663,9 +5663,9 @@
                     
                     <!-- Row 2: Calculators -->
                     <div class="nav-row">
-                        <div class="direct-nav-btn" onclick="showUltraCaloriesCalculator()">
-                            <span>حساب السعرات</span>
-                        </div>
+                        <a href="body-needs.html" class="direct-nav-btn inbody-btn">
+                            <span>حساب احتياج جسمي</span>
+                        </a>
                         <a href="inbody.html" class="direct-nav-btn inbody-btn">
                             <span>InBody تحليل</span>
                         </a>
@@ -8765,10 +8765,6 @@
                     setTimeout(() => showPopeyeInfo(), 500);
                 }
 
-                if (showCalorieCalculator === 'true') {
-                    setTimeout(() => showUltraCaloriesCalculator(), 500);
-                }
-
                 if (showReport === 'true') {
                     setTimeout(() => showReportModal(), 500);
                 }
@@ -11402,7 +11398,7 @@
                             <a href="elgmalia.html" class="fg-link"><i class="fas fa-chevron-left"></i> فرع الجمالية</a>
                             <a href="kash.html" class="fg-link"><i class="fas fa-chevron-left"></i> منتجات كاش</a>
                             <a href="inbody.html" class="fg-link"><i class="fas fa-chevron-left"></i> InBody تحليل</a>
-                            <div class="fg-link" onclick="showUltraCaloriesCalculator()" style="cursor:pointer"><i class="fas fa-chevron-left"></i> حاسبة السعرات</div>
+                            <a href="body-needs.html" class="fg-link"><i class="fas fa-chevron-left"></i> حساب احتياج جسمي</a>
                         </div>
                     </div>
 

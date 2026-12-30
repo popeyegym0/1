@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#DC143C">
+<title>حساب احتياج جسمي - Popeye Gym</title>
+<meta name="description" content="احسب احتياج جسمك اليومي من السعرات والبروتين والكارب والدهون في خطوات بسيطة — Popeye Gym.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --red:#DC143C; --red-2:#B01030; --gold:#F5A623;
+    --ink:#151A22; --ink-2:#3C4451; --muted:#78818F;
+    --line:#EAEDF2; --bg:#F5F6F9; --card:#FFFFFF;
+    --shadow:0 10px 30px rgba(20,25,35,.07);
+  }
+  html,body{height:100%}
+  body{
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6;
+    min-height:100vh; overflow-x:hidden;
+  }
+  button{font-family:inherit;cursor:pointer;border:0;background:none}
+  a{color:inherit;text-decoration:none}
+
+  .screen{min-height:100vh;display:flex;flex-direction:column;max-width:600px;margin:0 auto;padding:0 18px}
+
+  /* ===== top bar ===== */
+  .bar{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg) 72%,rgba(245,246,249,0));padding:14px 0 10px;display:flex;align-items:center;gap:12px}
+  .back{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:.95rem;flex:0 0 auto;transition:.2s}
+  .back:active{transform:scale(.94)}
+  .back.off{opacity:0;pointer-events:none}
+  .prog{flex:1;height:6px;border-radius:99px;background:#E4E7EE;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .35s ease}
+  .cnt{font-size:.72rem;font-weight:800;color:var(--muted);flex:0 0 auto;min-width:64px;text-align:left}
+
+  /* ===== steps ===== */
+  .body{flex:1;display:flex;flex-direction:column;padding:8px 0 22px}
+  .step{display:none;animation:in .28s ease}
+  .step.on{display:flex;flex-direction:column;min-height:calc(100vh - 150px)}
+  @keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .q{font-size:1.35rem;font-weight:900;letter-spacing:-.2px;margin-bottom:4px}
+  .sub{font-size:.85rem;color:var(--muted);font-weight:600;margin-bottom:18px}
+
+  .num{display:flex;align-items:center;gap:10px;background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:14px}
+  .num button{width:52px;height:52px;border-radius:16px;background:var(--bg);color:var(--ink-2);font-size:1.1rem;display:flex;align-items:center;justify-content:center}
+  .num button:active{background:#E9ECF2}
+  .num input{flex:1;border:0;outline:0;text-align:center;font-family:inherit;font-size:2rem;font-weight:900;color:var(--ink);background:transparent;min-width:0}
+  .num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .num .unit{font-size:.85rem;font-weight:800;color:var(--muted);flex:0 0 auto}
+
+  .chips{display:grid;gap:10px}
+  .chip{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid transparent;border-radius:20px;box-shadow:var(--shadow);padding:14px 16px;text-align:right;transition:.18s;width:100%}
+  .chip .ic{width:40px;height:40px;border-radius:13px;background:rgba(220,20,60,.08);color:var(--red);display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:.95rem}
+  .chip .tx b{display:block;font-size:.95rem;font-weight:900}
+  .chip .tx small{display:block;font-size:.74rem;color:var(--muted);font-weight:600}
+  .chip.sel{border-color:var(--red);background:rgba(220,20,60,.04)}
+  .chip.sel .ic{background:var(--red);color:#fff}
+
+  .next{margin-top:auto;padding-top:22px}
+  .btn{width:100%;border-radius:18px;padding:16px;font-size:1rem;font-weight:900;color:#fff;background:linear-gradient(135deg,var(--red),var(--red-2));box-shadow:0 14px 30px rgba(220,20,60,.28);transition:.2s}
+  .btn:disabled{opacity:.45;box-shadow:none}
+  .btn:active{transform:translateY(1px)}
+
+  /* ===== result ===== */
+  .res-head{text-align:center;margin:6px 0 18px}
+  .res-head .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(18,129,63,.1);color:#12813F;font-weight:900;font-size:.78rem;padding:7px 14px;border-radius:99px;margin-bottom:10px}
+  .res-head h2{font-size:1.3rem;font-weight:900}
+  .res-head p{font-size:.82rem;color:var(--muted);font-weight:600;margin-top:4px}
+  .cards{display:grid;gap:12px}
+  .card{background:#fff;border-radius:22px;box-shadow:var(--shadow);padding:16px 18px;display:flex;align-items:center;gap:14px}
+  .card .v{flex:0 0 auto;text-align:center;min-width:82px}
+  .card .v b{display:block;font-size:1.55rem;font-weight:900;line-height:1.1;color:var(--red)}
+  .card .v small{font-size:.66rem;font-weight:800;color:var(--muted)}
+  .card .t{flex:1}
+  .card .t b{display:block;font-size:.9rem;font-weight:900}
+  .card .t small{display:block;font-size:.75rem;color:var(--muted);font-weight:600;line-height:1.5}
+  .card.p .v b{color:#12813F}
+  .card.c .v b{color:#B8791B}
+  .card.f .v b{color:#7A4FBF}
+  .again{margin-top:18px}
+  .again .btn{background:#fff;color:var(--ink);box-shadow:var(--shadow);border:1.5px solid var(--line)}
+  .note{margin-top:14px;font-size:.72rem;color:var(--muted);font-weight:600;text-align:center;line-height:1.7}
+  @media(max-width:360px){.q{font-size:1.2rem}.num input{font-size:1.7rem}}
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <div class="bar">
+    <button class="back off" id="backBtn" aria-label="رجوع"><i class="fas fa-chevron-right"></i></button>
+    <div class="prog"><i id="progFill"></i></div>
+    <div class="cnt" id="cnt">خطوة ١ من ٦</div>
+  </div>
+
+  <div class="body">
+
+    <!-- 1) الوزن -->
+    <section class="step on" id="s-weight">
+      <div class="q">وزنك كام؟</div>
+      <div class="sub">اكتب وزنك بالكيلو — ده أساس حساب احتياجك.</div>
+      <div class="num">
+        <button type="button" data-dec="weight" aria-label="ناقص"><i class="fas fa-minus"></i></button>
+        <input id="in-weight" type="number" inputmode="decimal" step="0.5" min="30" max="250" placeholder="70">
+        <span class="unit">كجم</span>
+        <button type="button" data-inc="weight" aria-label="زائد"><i class="fas fa-plus"></i></button>
+      </div>
+      <div class="next"><button class="btn" id="n1" disabled>التالي</button></div>
+    </section>
+
+    <!-- 2) الطول -->
+    <section class="step" id="s-height">
+      <div class="q">طولك قد إيه؟</div>
+      <div class="sub">بالسنتيمتر.</div>
+      <div class="num">
+        <button type="button" data-dec="height" aria-label="ناقص"><i class="fas fa-minus"></i></button>
+        <input id="in-height" type="number" inputmode="numeric" step="1" min="120" max="220" placeholder="175">
+        <span class="unit">سم</span>
+        <button type="button" data-inc="height" aria-label="زائد"><i class="fas fa-plus"></i></button>
+      </div>
+      <div class="next"><button class="btn" id="n2" disabled>التالي</button></div>
+    </section>
+
+    <!-- 3) السن -->
+    <section class="step" id="s-age">
+      <div class="q">سنك كام؟</div>
+      <div class="sub">بالسنين.</div>
+      <div class="num">
+        <button type="button" data-dec="age" aria-label="ناقص"><i class="fas fa-minus"></i></button>
+        <input id="in-age" type="number" inputmode="numeric" step="1" min="12" max="90" placeholder="25">
+        <span class="unit">سنة</span>
+        <button type="button" data-inc="age" aria-label="زائد"><i class="fas fa-plus"></i></button>
+      </div>
+      <div class="next"><button class="btn" id="n3" disabled>التالي</button></div>
+    </section>
+
+    <!-- 4) النوع -->
+    <section class="step" id="s-gender">
+      <div class="q">النوع</div>
+      <div class="sub">بيفرق في معادلة حساب السعرات.</div>
+      <div class="chips">
+        <button type="button" class="chip" data-gender="m">
+          <span class="ic"><i class="fas fa-mars"></i></span>
+          <span class="tx"><b>ذكر</b><small>الاحتياج أعلى شوية</small></span>
+        </button>
+        <button type="button" class="chip" data-gender="f">
+          <span class="ic"><i class="fas fa-venus"></i></span>
+          <span class="tx"><b>أنثى</b><small>الاحتياج أقل شوية</small></span>
+        </button>
+      </div>
+      <div class="next"><button class="btn" id="n4" disabled>التالي</button></div>
+    </section>
+
+    <!-- 5) النشاط -->
+    <section class="step" id="s-activity">
+      <div class="q">مستوى نشاطك؟</div>
+      <div class="sub">اختار أقرب حاجة لروتينك اليومي.</div>
+      <div class="chips">
+        <button type="button" class="chip" data-act="1.2">
+          <span class="ic"><i class="fas fa-couch"></i></span>
+          <span class="tx"><b>قاعد</b><small>شغل مكتبي ومفيش تمرين</small></span>
+        </button>
+        <button type="button" class="chip" data-act="1.375">
+          <span class="ic"><i class="fas fa-person-walking"></i></span>
+          <span class="tx"><b>خفيف</b><small>تمرين ١–٣ أيام في الأسبوع</small></span>
+        </button>
+        <button type="button" class="chip" data-act="1.55">
+          <span class="ic"><i class="fas fa-dumbbell"></i></span>
+          <span class="tx"><b>متوسط</b><small>تمرين ٣–٥ أيام في الأسبوع</small></span>
+        </button>
+        <button type="button" class="chip" data-act="1.725">
+          <span class="ic"><i class="fas fa-fire"></i></span>
+          <span class="tx"><b>عالي</b><small>تمرين ٦–٧ أيام أو شغل بدني</small></span>
+        </button>
+      </div>
+      <div class="next"><button class="btn" id="n5" disabled>التالي</button></div>
+    </section>
+
+    <!-- 6) الهدف -->
+    <section class="step" id="s-goal">
+      <div class="q">هدفك إيه؟</div>
+      <div class="sub">على أساسه بنظبط السعرات.</div>
+      <div class="chips">
+        <button type="button" class="chip" data-goal="cut">
+          <span class="ic"><i class="fas fa-arrow-trend-down"></i></span>
+          <span class="tx"><b>تنشيف</b><small>نقص دهون مع الحفاظ على العضل</small></span>
+        </button>
+        <button type="button" class="chip" data-goal="keep">
+          <span class="ic"><i class="fas fa-equals"></i></span>
+          <span class="tx"><b>تثبيت</b><small>أحافظ على وزني الحالي</small></span>
+        </button>
+        <button type="button" class="chip" data-goal="bulk">
+          <span class="ic"><i class="fas fa-arrow-trend-up"></i></span>
+          <span class="tx"><b>تضخيم</b><small>زيادة وزن وعضل</small></span>
+        </button>
+      </div>
+      <div class="next"><button class="btn" id="n6" disabled>احسب احتياجي</button></div>
+    </section>
+
+    <!-- النتيجة -->
+    <section class="step" id="s-res">
+      <div class="res-head">
+        <span class="badge"><i class="fas fa-check"></i> احتياجك اليومي</span>
+        <h2 id="resTitle">—</h2>
+        <p id="resSub">—</p>
+      </div>
+      <div class="cards">
+        <div class="card">
+          <div class="v"><b id="rCal">0</b><small>سعرة</small></div>
+          <div class="t"><b>سعرات اليوم</b><small id="xCal">—</small></div>
+        </div>
+        <div class="card p">
+          <div class="v"><b id="rPro">0</b><small>جم</small></div>
+          <div class="t"><b>بروتين</b><small id="xPro">—</small></div>
+        </div>
+        <div class="card c">
+          <div class="v"><b id="rCarb">0</b><small>جم</small></div>
+          <div class="t"><b>كارب</b><small id="xCarb">—</small></div>
+        </div>
+        <div class="card f">
+          <div class="v"><b id="rFat">0</b><small>جم</small></div>
+          <div class="t"><b>دهون</b><small id="xFat">—</small></div>
+        </div>
+      </div>
+      <div class="again"><button class="btn" id="againBtn"><i class="fas fa-rotate-right"></i> احسب تاني</button></div>
+      <p class="note">الأرقام تقديرية بمعادلة Mifflin-St Jeor — عدّلها مع الكابتن حسب استجابة جسمك.</p>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var STEPS = ['s-weight','s-height','s-age','s-gender','s-activity','s-goal'];
+  var idx = 0;
+  var D = { weight:null, height:null, age:null, gender:null, act:null, goal:null };
+
+  function $(s){ return document.querySelector(s); }
+  function all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+
+  function show(i) {
+    idx = i;
+    all('.step').forEach(function (s) { s.classList.remove('on'); });
+    var el = document.getElementById(STEPS[i] || 's-res');
+    if (el) el.classList.add('on');
+    $('#backBtn').classList.toggle('off', i === 0);
+    var total = 6;
+    $('#cnt').textContent = i < total ? 'خطوة ' + (i + 1) + ' من ' + total : 'النتيجة';
+    $('#progFill').style.width = ((i) / total * 100) + '%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function bindNum(key, inputId, nextId, min, max) {
+    var inp = document.getElementById(inputId), btn = document.getElementById(nextId);
+    function sync() {
+      var v = parseFloat(inp.value);
+      var ok = !isNaN(v) && v >= min && v <= max;
+      D[key] = ok ? v : null;
+      btn.disabled = !ok;
+    }
+    inp.addEventListener('input', sync);
+    all('[data-inc="' + key + '"]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = parseFloat(inp.value) || min;
+        var stepv = key === 'weight' ? 0.5 : 1;
+        inp.value = Math.min(max, v + stepv); sync();
+      });
+    });
+    all('[data-dec="' + key + '"]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = parseFloat(inp.value) || min;
+        var stepv = key === 'weight' ? 0.5 : 1;
+        inp.value = Math.max(min, v - stepv); sync();
+      });
+    });
+    return sync;
+  }
+
+  bindNum('weight','in-weight','n1',30,250);
+  bindNum('height','in-height','n2',120,220);
+  bindNum('age','in-age','n3',12,90);
+
+  document.getElementById('n1').addEventListener('click', function(){ show(1); });
+  document.getElementById('n2').addEventListener('click', function(){ show(2); });
+  document.getElementById('n3').addEventListener('click', function(){ show(3); });
+
+  all('[data-gender]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      all('[data-gender]').forEach(function (x) { x.classList.remove('sel'); });
+      b.classList.add('sel'); D.gender = b.getAttribute('data-gender');
+      document.getElementById('n4').disabled = false;
+    });
+  });
+  document.getElementById('n4').addEventListener('click', function(){ show(4); });
+
+  all('[data-act]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      all('[data-act]').forEach(function (x) { x.classList.remove('sel'); });
+      b.classList.add('sel'); D.act = parseFloat(b.getAttribute('data-act'));
+      document.getElementById('n5').disabled = false;
+    });
+  });
+  document.getElementById('n5').addEventListener('click', function(){ show(5); });
+
+  all('[data-goal]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      all('[data-goal]').forEach(function (x) { x.classList.remove('sel'); });
+      b.classList.add('sel'); D.goal = b.getAttribute('data-goal');
+      document.getElementById('n6').disabled = false;
+    });
+  });
+
+  $('#backBtn').addEventListener('click', function () {
+    if (idx === 0) { location.href = 'index.html'; return; }
+    if (idx >= 6) { show(5); return; }
+    show(idx - 1);
+  });
+
+  function calc() {
+    var w = D.weight, h = D.height, a = D.age;
+    var bmr = 10 * w + 6.25 * h - 5 * a + (D.gender === 'm' ? 5 : -161);
+    var tdee = bmr * D.act;
+    var cal = tdee, proPerKg = 1.8, calWhy;
+    if (D.goal === 'cut') { cal = tdee * 0.8; proPerKg = 2.0; calWhy = 'ناقصين ٢٠٪ من احتياجك عشان تحرق دهون من غير ما تخسر عضل.'; }
+    else if (D.goal === 'bulk') { cal = tdee * 1.1; proPerKg = 1.8; calWhy = 'زايدين ١٠٪ فوق احتياجك عشان تبني عضل من غير دهون زيادة.'; }
+    else { cal = tdee; proPerKg = 1.8; calWhy = 'على احتياجك بالظبط عشان تفضل زي ما انت.'; }
+    cal = Math.round(cal / 10) * 10;
+    var pro = Math.round(w * proPerKg);
+    var fat = Math.round(cal * 0.25 / 9);
+    var carb = Math.round((cal - pro * 4 - fat * 9) / 4);
+    if (carb < 0) { carb = 0; fat = Math.round((cal - pro * 4) / 9); }
+
+    $('#rCal').textContent = cal;
+    $('#rPro').textContent = pro;
+    $('#rCarb').textContent = carb;
+    $('#rFat').textContent = fat;
+    $('#xCal').textContent = calWhy;
+    $('#xPro').textContent = proPerKg.toFixed(1).replace('.0','') + ' جم بروتين لكل كيلو من وزنك (' + w + ' كجم).';
+    $('#xCarb').textContent = 'الباقي بعد البروتين والدهون — وقود التمرين.';
+    $('#xFat').textContent = '٢٥٪ من سعراتك — مهم للهرمونات وامتصاص الفيتامينات.';
+    var goalName = D.goal === 'cut' ? 'تنشيف' : (D.goal === 'bulk' ? 'تضخيم' : 'تثبيت');
+    $('#resTitle').textContent = goalName + ' على ' + w + ' كجم';
+    $('#resSub').textContent = 'نشاط ' + (D.act === 1.2 ? 'قاعد' : D.act === 1.375 ? 'خفيف' : D.act === 1.55 ? 'متوسط' : 'عالي') + ' · ' + h + ' سم · ' + a + ' سنة';
+  }
+
+  document.getElementById('n6').addEventListener('click', function () {
+    calc(); show(6);
+  });
+
+  document.getElementById('againBtn').addEventListener('click', function () {
+    D = { weight:null, height:null, age:null, gender:null, act:null, goal:null };
+    ['in-weight','in-height','in-age'].forEach(function (id) { document.getElementById(id).value = ''; });
+    ['n1','n2','n3','n4','n5','n6'].forEach(function (id) { document.getElementById(id).disabled = true; });
+    all('.chip').forEach(function (c) { c.classList.remove('sel'); });
+    show(0);
+  });
+
+  show(0);
+})();
+</script>
+</body>
+</html>
