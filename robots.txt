@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /account.html
+Disallow: /track.html
+Disallow: /notifications.html
+
+Sitemap: https://popeyegym0.github.io/1/sitemap.xml
