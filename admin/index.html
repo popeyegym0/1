@@ -398,6 +398,9 @@
       <button class="nav-item" data-nav="settings"><i class="fas fa-circle-info"></i> بيانات الموقع</button>
       <button class="nav-item" data-nav="products"><i class="fas fa-box"></i> المنتجات</button>
       <button class="nav-item" data-nav="wheel"><i class="fas fa-gift"></i> عجلة الحظ</button>
+      <button class="nav-item" data-nav="feed">
+        <i class="fas fa-envelope-open-text"></i> الإشعارات <span class="nbadge" id="nav-feed-count" hidden>0</span>
+      </button>
       <button class="nav-item" data-nav="prizes">
         <i class="fas fa-ticket"></i> الجوايز <span class="nbadge" id="nav-prize-count" hidden>0</span>
       </button>
@@ -567,6 +570,25 @@
       </div>
 
       <!-- ===== صور وزينة ===== -->
+      <!-- ===== سجل الإشعارات والإيميلات ===== -->
+      <div id="page-feed" hidden>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>الإشعارات</h2>
+              <p class="hint" style="margin:0">كل طلب اشتراك وقبول/رفض، وحالة الإيميل اللي اتبعت (اتبعت / فشل).</p>
+            </div>
+            <button class="btn small ghost" id="feed-refresh"><i class="fas fa-rotate"></i> تحديث</button>
+          </div>
+          <div class="filters" id="feed-filters">
+            <button class="fchip on" data-filter="all">الكل <span id="fc-all">0</span></button>
+            <button class="fchip" data-filter="sent">إيميل اتبعت <span id="fc-sent">0</span></button>
+            <button class="fchip" data-filter="failed">إيميل فشل <span id="fc-failed">0</span></button>
+          </div>
+          <div class="pay-list" id="feed-list"></div>
+        </div>
+      </div>
+
       <!-- ===== الجوايز / القسايم ===== -->
       <div id="page-prizes" hidden>
         <div class="kpis">
@@ -1032,10 +1054,11 @@
     products: { name: 'المنتجات', sub: 'إضافة وتعديل وتقفيل المنتجات' },
     decor:    { name: 'صور وزينة الصفحات', sub: 'صورة الهيدر وتأثيرات الزينة' },
     wheel:    { name: 'عجلة الحظ', sub: 'البانر، التفعيل، والجوائز ونسبة كل قطاع' },
+    feed:     { name: 'الإشعارات', sub: 'طلبات الاشتراك وحالة إيميلاتها' },
     prizes:   { name: 'الجوايز / القسايم', sub: 'اللفات اللي كسبت — تعليم الاستلام ومتابعة القسايم' }
   };
 
-  var PAGE_IDS = ['members', 'payments', 'branches', 'settings', 'products', 'decor', 'wheel', 'prizes'];
+  var PAGE_IDS = ['members', 'payments', 'branches', 'settings', 'products', 'decor', 'wheel', 'prizes', 'feed'];
   var TAB_PAGE = { kurdy: 'branches', elgmalia: 'branches' };
 
   function setTab(name) {
@@ -1059,6 +1082,7 @@
     if (window.innerWidth < 900) closeSide();
     if (name === 'payments') markPaymentsRead();
     if (name === 'prizes') prizesBoot();
+    if (name === 'feed') feedBoot();
   }
   $$('.nav-item').forEach(function (b) {
     b.addEventListener('click', function () { setTab(b.getAttribute('data-nav')); });
@@ -2430,6 +2454,79 @@
   });
   var przRefresh = document.getElementById('prz-refresh');
   if (przRefresh) przRefresh.addEventListener('click', function () { przLoad(); });
+
+
+  /* ============================================================
+     سجل الإشعارات (feed): كل طلب/قرار + حالة الإيميل
+     ============================================================ */
+  var FEED = { rows: [], filter: 'all', tries: 0 };
+
+  function feedRender() {
+    var list = document.getElementById('feed-list');
+    if (!list) return;
+    var sent = FEED.rows.filter(function (r) { return r.emailStatus === 'sent'; }).length;
+    var failed = FEED.rows.filter(function (r) { return r.emailStatus === 'failed'; }).length;
+    var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    set('fc-all', FEED.rows.length); set('fc-sent', sent); set('fc-failed', failed);
+    var nb = document.getElementById('nav-feed-count');
+    if (nb) { nb.hidden = failed === 0; nb.textContent = failed; }
+    var rows = FEED.rows.filter(function (r) {
+      if (FEED.filter === 'sent') return r.emailStatus === 'sent';
+      if (FEED.filter === 'failed') return r.emailStatus === 'failed';
+      return true;
+    });
+    if (!rows.length) {
+      list.innerHTML = '<div class="empty"><i class="fas fa-envelope-open-text"></i>مفيش إشعارات لسه.</div>';
+      return;
+    }
+    list.innerHTML = rows.map(function (r) {
+      var st = r.emailStatus === 'sent' ? 'اتبعث' : (r.emailStatus === 'failed' ? 'فشل' : (r.emailStatus === 'no-email' ? 'مفيش إيميل' : '—'));
+      var cls = r.emailStatus === 'sent' ? 'ok' : (r.emailStatus === 'failed' ? 'no' : 'warn');
+      var ic = r.kind === 'payment-new' ? 'fa-receipt' : (r.kind === 'payment-approved' ? 'fa-circle-check' : 'fa-circle-xmark');
+      return '<div class="pay-row">' +
+        '<div class="pay-thumb" style="display:flex;align-items:center;justify-content:center"><i class="fas ' + ic + '" style="font-size:1.05rem;color:#C8102E"></i></div>' +
+        '<div class="pay-meta"><b>' + esc(r.title || '') + '</b>' +
+          '<div class="p-line">' + esc(r.body || '') + '</div>' +
+          '<div class="p-line">' + przWhen(r.atMs) + (r.emailTo ? ' · ' + esc(r.emailTo) : '') +
+          (r.emailError ? ' · ' + esc(String(r.emailError).slice(0, 60)) : '') + '</div>' +
+        '</div>' +
+        '<div class="pay-right"><span class="pill ' + cls + '">' + st + '</span></div>' +
+        '</div>';
+    }).join('');
+  }
+
+  function feedLoad() {
+    if (!db) return;
+    var list = document.getElementById('feed-list');
+    if (list) list.innerHTML = '<div class="skeleton"></div>';
+    db.collection('feed').limit(300).get().then(function (snap) {
+      var rows = [];
+      snap.forEach(function (d) { var o = d.data() || {}; o.id = d.id; rows.push(o); });
+      rows.sort(function (a, b) { return (Number(b.atMs) || 0) - (Number(a.atMs) || 0); });
+      FEED.rows = rows;
+      feedRender();
+    }).catch(function () {
+      if (list) list.innerHTML = '<div class="empty"><i class="fas fa-triangle-exclamation"></i>مش قادر أقرا السجل دلوقتي.</div>';
+    });
+  }
+
+  function feedBoot() {
+    if (!db) { if (FEED.tries++ < 20) setTimeout(feedBoot, 400); return; }
+    FEED.tries = 0;
+    feedLoad();
+  }
+
+  var feedFilters = document.getElementById('feed-filters');
+  if (feedFilters) $$('.fchip', feedFilters).forEach(function (b) {
+    b.addEventListener('click', function () {
+      $$('.fchip', feedFilters).forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      FEED.filter = b.getAttribute('data-filter');
+      feedRender();
+    });
+  });
+  var feedRefresh = document.getElementById('feed-refresh');
+  if (feedRefresh) feedRefresh.addEventListener('click', function () { feedLoad(); });
 
   /* ---------------- تغيير باسورد الأدمن ---------------- */
   var cpBtn = document.getElementById('cp-save');

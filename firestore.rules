@@ -109,6 +109,13 @@ service cloud.firestore {
     }
 
 
+
+    /* سجل الإشعارات والإيميلات: الأدمن بس بيقراه (السكربت بيكتبه بحساب المالك) */
+    match /feed/{id} {
+      allow read: if isAdmin();
+      allow write: if isAdmin();
+    }
+
     /* قسايم عجلة الحظ: العضو بيسجّل قسيمته بنفسه، والأدمن بس بيقرا/يعدّل حالة الاستلام */
     match /prizes/{code} {
       allow get: if isAdmin() || (request.auth != null && resource.data.uid == request.auth.uid);
