@@ -112,11 +112,36 @@
     .game{ margin-top:1.8rem; }
     .wheel-wrap{ width:min(46vw,470px); }
   }
+
+  .share-ic{ position:fixed; top:18px; left:18px; z-index:80; width:42px; height:42px; border:0; padding:0;
+    background:transparent; color:#fff; font-size:1.05rem; cursor:pointer; opacity:.85; }
+  .share-ic:hover{ opacity:1; }
+  .share-sheet{ position:fixed; inset:0; z-index:120; display:none; align-items:flex-end; justify-content:center;
+    background:rgba(0,0,0,.62); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .share-sheet.on{ display:flex; }
+  .share-sheet .box{ width:100%; max-width:440px; background:#0E1016; border-radius:22px 22px 0 0;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom)); box-shadow:0 -20px 60px rgba(0,0,0,.6); }
+  .share-sheet h3{ font-size:.95rem; font-weight:900; color:#fff; margin-bottom:12px; text-align:center; }
+  .share-sheet .prev{ width:100%; border-radius:14px; display:block; margin-bottom:14px; }
+  .share-sheet .acts{ display:grid; gap:8px; }
+  .share-sheet .acts button{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+    padding:13px; border:0; border-radius:14px; font-family:inherit; font-size:.88rem; font-weight:800; cursor:pointer;
+    background:rgba(255,255,255,.08); color:#fff; }
+  .share-sheet .acts button.main{ background:#DC143C; }
+  .share-sheet .x{ position:absolute; inset:0; }
 </style>
+<meta property="og:type" content="website">
+<meta property="og:title" content="عجلة الحظ — Popeye Gym">
+<meta property="og:description" content="جرّب حظك على عجلة Popeye Gym واكسب خصم أو هدية من الجيم.">
+<meta property="og:image" content="https://popeyegym0.github.io/1/images/wheel-share.jpg">
+<meta property="og:url" content="https://popeyegym0.github.io/1/wheel.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://popeyegym0.github.io/1/images/wheel-share.jpg">
 </head>
 <body>
 
 <a class="back" href="index.html" aria-label="رجوع"><i class="fas fa-chevron-right"></i></a>
+<button type="button" class="share-ic" id="shareBtn" aria-label="شارك العجلة"><i class="fas fa-share-nodes"></i></button>
 
 <div class="wrap">
   <div class="closed" id="closed">
@@ -766,6 +791,7 @@
   closeBtn.addEventListener('click', function () { box.classList.remove('on'); });
 
   function applyCfg() {
+    try { window.__WHEEL_PRIZES__ = (cfg.prizes || []).map(function (p) { return p.label; }); } catch (eP) {}
     document.title = 'عجلة الحظ | Popeye Gym';
     buildWheel();
     refreshCooldown();
@@ -830,6 +856,110 @@
     refreshCooldown();
   }
 })();
+
+  /* ===== مشاركة العجلة: كارد صورة + لينك ===== */
+  (function () {
+    var btn = document.getElementById('shareBtn');
+    if (!btn) return;
+    var URL_ = 'https://popeyegym0.github.io/1/wheel.html';
+    var sheet = null;
+
+    function buildCard() {
+      var W = 1080, H = 1080;
+      var c = document.createElement('canvas');
+      c.width = W; c.height = H;
+      var x = c.getContext('2d');
+      /* خلفية */
+      var g = x.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, '#16070B'); g.addColorStop(.55, '#0B0B0E'); g.addColorStop(1, '#1C0509');
+      x.fillStyle = g; x.fillRect(0, 0, W, H);
+      /* هالة حمراء */
+      var rg = x.createRadialGradient(W / 2, H * .42, 40, W / 2, H * .42, 460);
+      rg.addColorStop(0, 'rgba(220,20,60,.55)'); rg.addColorStop(1, 'rgba(220,20,60,0)');
+      x.fillStyle = rg; x.fillRect(0, 0, W, H);
+
+      /* العجلة */
+      var cx = W / 2, cy = H * .40, R = 250;
+      var prizes = (window.__WHEEL_PRIZES__ || []).length ? window.__WHEEL_PRIZES__ : ['خصم', 'هدية', 'حظ أوفر'];
+      var n = prizes.length, cols = ['#DC143C', '#F5A623', '#1E2230', '#8E0B24', '#22C55E', '#3A3F52'];
+      for (var i = 0; i < n; i++) {
+        var a0 = (i / n) * Math.PI * 2 - Math.PI / 2, a1 = ((i + 1) / n) * Math.PI * 2 - Math.PI / 2;
+        x.beginPath(); x.moveTo(cx, cy); x.arc(cx, cy, R, a0, a1); x.closePath();
+        x.fillStyle = cols[i % cols.length]; x.fill();
+        x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 3; x.stroke();
+      }
+      x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.lineWidth = 12; x.strokeStyle = '#F5A623'; x.stroke();
+      x.beginPath(); x.arc(cx, cy, 54, 0, Math.PI * 2); x.fillStyle = '#0B0B0E'; x.fill();
+      x.lineWidth = 8; x.strokeStyle = '#DC143C'; x.stroke();
+
+      /* نصوص */
+      x.textAlign = 'center'; x.direction = 'rtl';
+      x.fillStyle = '#fff'; x.font = '900 74px Cairo, sans-serif';
+      x.fillText('Popeye Gym', W / 2, H * .72);
+      x.fillStyle = '#F5A623'; x.font = '900 58px Cairo, sans-serif';
+      x.fillText('جرّب حظك على العجلة', W / 2, H * .79);
+      x.fillStyle = 'rgba(255,255,255,.72)'; x.font = '700 34px Cairo, sans-serif';
+      x.fillText('popeyegym0.github.io/1/wheel.html', W / 2, H * .87);
+      return c;
+    }
+
+    function toBlob(c) { return new Promise(function (r) { c.toBlob(r, 'image/png'); }); }
+
+    function buildSheet(blob) {
+      sheet = document.createElement('div');
+      sheet.className = 'share-sheet';
+      var url = URL.createObjectURL(blob);
+      sheet.innerHTML = '<div class="x" id="shX"></div><div class="box">' +
+        '<h3>شارك العجلة</h3>' +
+        '<img class="prev" src="' + url + '" alt="">' +
+        '<div class="acts">' +
+          '<button class="main" id="shShare"><i class="fas fa-share-nodes"></i> مشاركة</button>' +
+          '<button id="shCopy"><i class="fas fa-link"></i> نسخ اللينك</button>' +
+          '<button id="shDl"><i class="fas fa-download"></i> تحميل الصورة</button>' +
+        '</div></div>';
+      document.body.appendChild(sheet);
+      requestAnimationFrame(function () { sheet.classList.add('on'); });
+      sheet.querySelector('#shX').addEventListener('click', close);
+      sheet.querySelector('#shCopy').addEventListener('click', function () {
+        try {
+          navigator.clipboard.writeText(URL_);
+          toastMsg('اتنسخ اللينك');
+        } catch (e) { prompt('انسخ اللينك:', URL_); }
+      });
+      sheet.querySelector('#shDl').addEventListener('click', function () {
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'popeye-wheel.png';
+        a.click();
+      });
+      sheet.querySelector('#shShare').addEventListener('click', function () {
+        var file = new File([blob], 'popeye-wheel.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: 'عجلة حظ Popeye Gym', text: 'جرّب حظك على عجلة Popeye Gym', url: URL_ }).catch(function () {});
+        } else if (navigator.share) {
+          navigator.share({ title: 'عجلة حظ Popeye Gym', text: 'جرّب حظك على عجلة Popeye Gym', url: URL_ }).catch(function () {});
+        } else {
+          try { navigator.clipboard.writeText(URL_); } catch (e) {}
+          toastMsg('اتنسخ اللينك — الصورة تقدر تحملها');
+        }
+      });
+    }
+
+    function toastMsg(t) {
+      var d = document.createElement('div');
+      d.textContent = t;
+      d.style.cssText = 'position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:rgba(9,10,15,.95);color:#fff;padding:10px 18px;border-radius:999px;font-family:Cairo,sans-serif;font-size:.8rem;font-weight:800;z-index:200';
+      document.body.appendChild(d);
+      setTimeout(function () { d.remove(); }, 2200);
+    }
+
+    function close() { if (sheet) { sheet.classList.remove('on'); setTimeout(function () { sheet.remove(); sheet = null; }, 180); } }
+
+    btn.addEventListener('click', function () {
+      var c = buildCard();
+      toBlob(c).then(buildSheet);
+    });
+  })();
 </script>
 </body>
 </html>
