@@ -281,7 +281,8 @@
 
   function push(obj) {
     if (!S.uid) return Promise.resolve(false);
-    var id = 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    /* لو اتبعت مفتاح ثابت (زي اللفة) بنستخدمه — عشان مفيش إشعار مكرر لنفس الحدث */
+    var id = obj.id ? String(obj.id) : ('n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
     return put(S.uid, id, {
       title: obj.title || 'إشعار',
       body: obj.body || '',

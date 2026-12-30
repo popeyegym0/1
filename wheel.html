@@ -591,6 +591,7 @@
         if (!noWin && window.GYM_NOTIFY) {
           var dstr = new Date(stamp).toLocaleDateString('ar-EG-u-nu-latn', { day: '2-digit', month: '2-digit', year: 'numeric' });
           GYM_NOTIFY.push({
+            id: 'wheel-' + new Date(stamp).toISOString().slice(0, 10),
             title: 'مبروك! كسبت ' + prize,
             body: 'لفّة يوم ' + dstr + ' — الجايزة: ' + prize + (lastPrizeCode ? '. كود القسيمة: ' + lastPrizeCode : '') + '. ورّي الكود للاستقبال واستلم جائزتك.',
             kind: 'prize'
