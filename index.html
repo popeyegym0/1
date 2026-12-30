@@ -9,8 +9,11 @@
         <!-- Open Graph Meta Tags for Social Media Sharing -->
         <meta property="og:title" content="Popeye Gym والمكملات الغذائية">
         <meta property="og:description" content="Popeye Gym - أفضل المكملات الغذائية بأسعار مميزة.">
-        <meta property="og:image" content="images/logo.png">
-        <meta property="og:url" content="">
+        <meta property="og:image" content="https://popeyegym0.github.io/1/images/share-card.jpg">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:type" content="image/jpeg">
+        <meta property="og:url" content="https://popeyegym0.github.io/1/">
         <meta property="og:type" content="website">
         <meta property="og:site_name" content="Popeye Gym">
         <meta property="og:locale" content="ar_EG">
@@ -19,7 +22,7 @@
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="Popeye Gym - معدات اللياقة البدنية والمكملات الغذائية">
         <meta name="twitter:description" content="Popeye Gym - أفضل المكملات الغذائية ومعدات اللياقة البدنية الاحترافية بأسعار مميزة.">
-        <meta name="twitter:image" content="images/logo.png">
+        <meta name="twitter:image" content="https://popeyegym0.github.io/1/images/share-card.jpg">
 
         <!-- Additional Meta Tags -->
         <meta name="robots" content="index, follow">
@@ -4172,12 +4175,12 @@
             }
 
             .filter-btn {
-                padding: 0.75rem 1.5rem;
-                border: 2px solid var(--primary-color);
+                padding: 0.42rem 1.05rem;
+                border: 1.5px solid var(--primary-color);
                 background: white;
                 color: var(--primary-color);
-                border-radius: 25px;
-                font-size: 1rem;
+                border-radius: 20px;
+                font-size: 0.85rem;
                 font-weight: 600;
                 cursor: pointer;
                 transition: var(--transition);
@@ -5538,6 +5541,9 @@
         .bs-dots { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: .75rem 0 0; }
         .bs-dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: #cfcfcf; cursor: pointer; transition: width .3s, background .3s; }
         .bs-dot.active { width: 26px; border-radius: 5px; background: var(--primary-color, #c8102e); }
+
+        /* ===== شريط إعلانات ٢ بنفس شكل شريط الفروع بالظبط ===== */
+        .promo-slider { margin-top: 1.2rem !important; }
         .filter-container { margin-top: 2.4rem; }
 
         /* ===== خانة البحث الدائمة في الهيدر ===== */
@@ -5614,11 +5620,63 @@
             .header-bottom .nav-row .direct-nav-btn { padding: .42rem .5rem !important; font-size: .78rem !important;
                 justify-content: center !important; width: 100% !important; box-sizing: border-box !important; }
         }
-</style>
+
+        /* ===== شجرة الكريسماس في الهيدر (زينة الموسم) ===== */
+        .hdr-tree-wrap { position: absolute; right: 0; bottom: 0; width: 106px; height: 154px; z-index: 7;
+            pointer-events: none; user-select: none; }
+        .hdr-tree-glow { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+            width: 156px; height: 138px; border-radius: 50%;
+            background: radial-gradient(closest-side, rgba(255,205,110,.34), rgba(255,205,110,.13) 58%, rgba(255,205,110,0) 100%); }
+        .hdr-tree { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+            height: 148px; width: auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,.42)); }
+        .hdr-tree-mound { position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
+            width: 94px; height: 14px; border-radius: 50%; background: #fff; filter: blur(3px); opacity: .95; }
+        .hdr-tree-snow { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
+            width: 102px; height: 152px; overflow: hidden; }
+        .hdr-tree-snow .tfl { position: absolute; top: -10px; background: #fff; border-radius: 50%; opacity: 0;
+            animation: treeSnow linear infinite; }
+        @keyframes treeSnow {
+            0%   { opacity: 0; transform: translate(0,-8px) scale(.6); }
+            12%  { opacity: .95; }
+            85%  { opacity: .65; }
+            100% { opacity: 0; transform: translate(var(--td), 158px) scale(1); }
+        }
+        .hdr-tree-snow .tfl:nth-child(1) { width:4px;height:4px;left:12%;animation-duration:2.6s;animation-delay:0s;--td:6px; }
+        .hdr-tree-snow .tfl:nth-child(2) { width:3px;height:3px;left:32%;animation-duration:3.2s;animation-delay:.6s;--td:-7px; }
+        .hdr-tree-snow .tfl:nth-child(3) { width:5px;height:5px;left:50%;animation-duration:2.3s;animation-delay:1.1s;--td:5px; }
+        .hdr-tree-snow .tfl:nth-child(4) { width:3px;height:3px;left:66%;animation-duration:3.5s;animation-delay:.3s;--td:-9px; }
+        .hdr-tree-snow .tfl:nth-child(5) { width:4px;height:4px;left:80%;animation-duration:2.9s;animation-delay:1.6s;--td:8px; }
+        .hdr-tree-snow .tfl:nth-child(6) { width:3px;height:3px;left:22%;animation-duration:3.0s;animation-delay:2.1s;--td:-5px; }
+
+        /* الموبايل: عمود للشجرة على اليمين جنب اللوجو، والأزرار بتوسع له مكان */
+        @media (max-width: 700px) {
+            .header-bottom { padding-bottom: 1.6rem !important; }
+            .header-bottom-container { padding-right: 106px !important; }
+            .header-bottom .nav-row .direct-nav-btn { font-size: .74rem !important; padding: .42rem .3rem !important; }
+        }
+        /* الديسكتوب: الركن اليمين تحت اللوجو */
+        @media (min-width: 701px) {
+            .header-bottom { padding-bottom: 1.9rem !important; }
+            .hdr-tree-wrap { right: 136px; width: 98px; height: 136px; }
+            .hdr-tree { height: 128px; }
+            .hdr-tree-glow { width: 140px; height: 122px; }
+            .hdr-tree-mound { width: 88px; }
+            .hdr-tree-snow { width: 94px; height: 134px; }
+        }
+    </style>
 
     </head>
     <body>
         <header class="header">
+
+        <div class="hdr-tree-wrap" aria-hidden="true">
+            <span class="hdr-tree-glow"></span>
+            <span class="hdr-tree-snow">
+                <i class="tfl"></i><i class="tfl"></i><i class="tfl"></i><i class="tfl"></i><i class="tfl"></i><i class="tfl"></i>
+            </span>
+            <img class="hdr-tree" src="images/tree-h400.png" alt="">
+            <span class="hdr-tree-mound"></span>
+        </div>
 
             <!-- AC LEFT -->
             <div class="ac-side ac-left">
@@ -5695,16 +5753,32 @@
                 <div class="bs-track" id="bsTrack">
                     <a class="bs-slide" data-ad="elgmalia" href="elgmalia.html"><img src="images/hdr-elgmalia.jpg" alt="فرع الجمالية" loading="lazy"></a>
                     <a class="bs-slide" data-ad="kurdy" href="kurdy.html"><img src="images/hdr-kurdy.jpg" alt="فرع الكردي" loading="lazy"></a>
-                    <a class="bs-slide bs-wheel" data-ad="wheel" href="wheel.html"><img src="images/wheel-banner-en.jpg" alt="Wheel of Luck" loading="lazy"></a>
                 </div>
             </div>
             <div class="bs-dots" id="bsDots"></div>
         </section>
+
+        <!-- ===== شريط إعلانات ٢: العجلة + صفحات المتابعة والتحليل (نفس شكل شريط الفروع) ===== -->
+        <section class="banner-slider promo-slider" aria-label="عجلة الحظ وإعلانات الصفحات">
+            <div class="bs-viewport" id="psViewport">
+                <button type="button" class="bs-arrow prev" id="psPrev" aria-label="الإعلان السابق"><i class="fas fa-chevron-right"></i></button>
+                <button type="button" class="bs-arrow next" id="psNext" aria-label="الإعلان التالي"><i class="fas fa-chevron-left"></i></button>
+                <div class="bs-track" id="psTrack">
+                    <a class="bs-slide" href="wheel.html"><img src="images/wheel-banner-en.jpg" alt="عجلة الحظ" loading="lazy"></a>
+                    <a class="bs-slide" href="track.html"><img src="images/promo-track.jpg" alt="تابع جسمك" loading="lazy"></a>
+                    <a class="bs-slide" href="body-needs.html"><img src="images/promo-needs.jpg" alt="احتياج جسمي" loading="lazy"></a>
+                    <a class="bs-slide" href="inbody.html"><img src="images/promo-inbody.jpg" alt="تحليل InBody" loading="lazy"></a>
+                </div>
+            </div>
+            <div class="bs-dots" id="psDots"></div>
+        </section>
         <script>
         (function () {
-            var track = document.getElementById('bsTrack');
-            var dots = document.getElementById('bsDots');
-            var vp = document.getElementById('bsViewport');
+            var builds = [];
+            function makeSlider(ids) {
+            var track = document.getElementById(ids.track);
+            var dots = document.getElementById(ids.dots);
+            var vp = document.getElementById(ids.vp);
             if (!track || !dots || !vp) return;
 
             var n = 0, i = 0, timer = null, drag = null, moved = false, clone = null;
@@ -5763,7 +5837,7 @@
             function stop() { if (timer) { clearInterval(timer); timer = null; } }
 
             /* أسهم الكمبيوتر */
-            var pv = document.getElementById('bsPrev'), nx = document.getElementById('bsNext');
+            var pv = document.getElementById(ids.prev), nx = document.getElementById(ids.next);
             if (pv) pv.addEventListener('click', function (e) { e.preventDefault(); go(i - 1); });
             if (nx) nx.addEventListener('click', function (e) { e.preventDefault(); go(i + 1); });
 
@@ -5824,7 +5898,11 @@
             window.addEventListener('resize', function () { paint(false); });
 
             build();
-            window.GYM_SLIDER = { refresh: build };
+            builds.push(build);
+            }
+            makeSlider({ track: 'bsTrack', dots: 'bsDots', vp: 'bsViewport', prev: 'bsPrev', next: 'bsNext' });
+            makeSlider({ track: 'psTrack', dots: 'psDots', vp: 'psViewport', prev: 'psPrev', next: 'psNext' });
+            window.GYM_SLIDER = { refresh: function () { builds.forEach(function (f) { f(); }); } };
         })();
         </script>
 
