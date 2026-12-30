@@ -5538,7 +5538,7 @@
         .bs-arrow.prev { right: 10px; }
         .bs-arrow.next { left: 10px; }
         @media (max-width: 700px) { .bs-arrow { display: none; } }
-        .bs-dots { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: .75rem 0 0; }
+        .bs-dots { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: .6rem 0 .55rem; }
         .bs-dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: #cfcfcf; cursor: pointer; transition: width .3s, background .3s; }
         .bs-dot.active { width: 26px; border-radius: 5px; background: var(--primary-color, #c8102e); }
 
@@ -5622,24 +5622,24 @@
         }
 
         /* ===== شجرة الكريسماس في الهيدر (زينة الموسم) ===== */
-        .hdr-tree-wrap { position: absolute; right: 0; bottom: 0; width: 106px; height: 154px; z-index: 7;
+        .hdr-tree-wrap { position: absolute; right: 0; bottom: 0; width: 74px; height: 108px; z-index: 7;
             pointer-events: none; user-select: none; }
         .hdr-tree-glow { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
-            width: 156px; height: 138px; border-radius: 50%;
+            width: 112px; height: 98px; border-radius: 50%;
             background: radial-gradient(closest-side, rgba(255,205,110,.34), rgba(255,205,110,.13) 58%, rgba(255,205,110,0) 100%); }
         .hdr-tree { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
-            height: 148px; width: auto; filter: drop-shadow(0 8px 14px rgba(0,0,0,.42)); }
+            height: 104px; width: auto; filter: drop-shadow(0 6px 11px rgba(0,0,0,.42)); }
         .hdr-tree-mound { position: absolute; left: 50%; bottom: -5px; transform: translateX(-50%);
-            width: 94px; height: 14px; border-radius: 50%; background: #fff; filter: blur(3px); opacity: .95; }
+            width: 68px; height: 11px; border-radius: 50%; background: #fff; filter: blur(2.5px); opacity: .95; }
         .hdr-tree-snow { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%);
-            width: 102px; height: 152px; overflow: hidden; }
+            width: 74px; height: 107px; overflow: hidden; }
         .hdr-tree-snow .tfl { position: absolute; top: -10px; background: #fff; border-radius: 50%; opacity: 0;
             animation: treeSnow linear infinite; }
         @keyframes treeSnow {
             0%   { opacity: 0; transform: translate(0,-8px) scale(.6); }
             12%  { opacity: .95; }
             85%  { opacity: .65; }
-            100% { opacity: 0; transform: translate(var(--td), 158px) scale(1); }
+            100% { opacity: 0; transform: translate(var(--td), 112px) scale(1); }
         }
         .hdr-tree-snow .tfl:nth-child(1) { width:4px;height:4px;left:12%;animation-duration:2.6s;animation-delay:0s;--td:6px; }
         .hdr-tree-snow .tfl:nth-child(2) { width:3px;height:3px;left:32%;animation-duration:3.2s;animation-delay:.6s;--td:-7px; }
@@ -5650,18 +5650,16 @@
 
         /* الموبايل: عمود للشجرة على اليمين جنب اللوجو، والأزرار بتوسع له مكان */
         @media (max-width: 700px) {
-            .header-bottom { padding-bottom: 1.6rem !important; }
-            .header-bottom-container { padding-right: 106px !important; }
-            .header-bottom .nav-row .direct-nav-btn { font-size: .74rem !important; padding: .42rem .3rem !important; }
+            .header-bottom-container { padding-right: 76px !important; }
         }
         /* الديسكتوب: الركن اليمين تحت اللوجو */
         @media (min-width: 701px) {
-            .header-bottom { padding-bottom: 1.9rem !important; }
-            .hdr-tree-wrap { right: 136px; width: 98px; height: 136px; }
-            .hdr-tree { height: 128px; }
-            .hdr-tree-glow { width: 140px; height: 122px; }
-            .hdr-tree-mound { width: 88px; }
-            .hdr-tree-snow { width: 94px; height: 134px; }
+            .hdr-tree-wrap { right: 150px; width: 68px; height: 98px; }
+            .hdr-tree { height: 92px; }
+            .hdr-tree-glow { width: 102px; height: 88px; }
+            .hdr-tree-mound { width: 62px; }
+            .hdr-tree-snow { width: 68px; height: 96px; }
+            .bs-dots { margin: .75rem 0 .75rem; }
         }
     </style>
 
