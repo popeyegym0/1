@@ -73,6 +73,8 @@
     width:300px; height:300px; border-radius:50%; pointer-events:none;
     background:radial-gradient(circle, rgba(220,20,60,.38), rgba(220,20,60,0) 66%); }
   @keyframes pop{ from{ transform:scale(.92); opacity:0 } to{ transform:scale(1); opacity:1 } }
+  /* نتيجة مش جايزة: مفيش أي احتفال ولا bounce */
+  .card.calm{ animation:none !important; }
   .card .card-logo{ position:relative; width:78px; height:78px; margin:0 auto .7rem; display:block;
     object-fit:contain; border-radius:0; background:none; padding:0; box-shadow:none; }
   .card .eyebrow{ position:relative; display:inline-block; font-size:.68rem; font-weight:900;
@@ -515,8 +517,10 @@
       (member.memberCode ? ' — عضوية ' + member.memberCode : '')) : '';
     var msg = 'مبروك! كسبت من عجلة الحظ: ' + p.label + who + '\nعايز أستلم الهدية من Popeye Gym.';
     if (waBtn) waBtn.href = 'https://wa.me/' + String(cfg.whatsapp || DEFAULTS.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
+    var cardEl = document.querySelector('.card');
+    if (cardEl) cardEl.classList.toggle('calm', lose);
     box.classList.add('on');
-    confetti();
+    if (!lose) confetti();     /* الاحتفال للجايزة بس — «حظ أوفر» تطلع هادية */
   }
 
   function pickIndex() {
