@@ -5623,7 +5623,7 @@
             <!-- AC LEFT -->
             <div class="ac-side ac-left">
                 <div class="ac-img-wrap">
-                    <img data-gym-decor src="images/t.jpg" alt="تكييف">
+                    <img data-gym-decor src="images/t.jpg" alt="تكييف" loading="lazy">
                 </div>
                 </div>
 
@@ -5693,9 +5693,9 @@
                 <button type="button" class="bs-arrow prev" id="bsPrev" aria-label="الإعلان السابق"><i class="fas fa-chevron-right"></i></button>
                 <button type="button" class="bs-arrow next" id="bsNext" aria-label="الإعلان التالي"><i class="fas fa-chevron-left"></i></button>
                 <div class="bs-track" id="bsTrack">
-                    <a class="bs-slide" data-ad="elgmalia" href="elgmalia.html"><img src="images/hdr-elgmalia.jpg" alt="فرع الجمالية"></a>
-                    <a class="bs-slide" data-ad="kurdy" href="kurdy.html"><img src="images/hdr-kurdy.jpg" alt="فرع الكردي"></a>
-                    <a class="bs-slide bs-wheel" data-ad="wheel" href="wheel.html"><img src="images/wheel-banner-en.jpg" alt="Wheel of Luck"></a>
+                    <a class="bs-slide" data-ad="elgmalia" href="elgmalia.html"><img src="images/hdr-elgmalia.jpg" alt="فرع الجمالية" loading="lazy"></a>
+                    <a class="bs-slide" data-ad="kurdy" href="kurdy.html"><img src="images/hdr-kurdy.jpg" alt="فرع الكردي" loading="lazy"></a>
+                    <a class="bs-slide bs-wheel" data-ad="wheel" href="wheel.html"><img src="images/wheel-banner-en.jpg" alt="Wheel of Luck" loading="lazy"></a>
                 </div>
             </div>
             <div class="bs-dots" id="bsDots"></div>
@@ -6063,7 +6063,7 @@
                     <div class="product-card ${!product.inStock ? 'out-of-stock' : ''}" onclick="openModal('${product.id}')">
                         <div class="product-image">
                             ${product.image ? 
-                                `<img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: contain; object-position: center;">` : 
+                                `<img src="${product.image}" alt="${product.name}" style="width: 100%; height: 100%; object-fit: contain; object-position: center;" loading="lazy">` : 
                                 `<i class="${getProductIcon(product.category)} product-placeholder"></i>`
                             }
                             ${product.inStock ? `<div class="discount-badge">-${product.discount}%</div>` : `<div class="out-of-stock-badge"><i class="fas fa-times-circle" style="margin-left: 0.5rem;"></i>غير متوفر حالياً</div>`}
@@ -8453,7 +8453,7 @@
                 document.getElementById('modal-body-content').innerHTML = `
                     <div class="product-image" style="margin-bottom: 1.5rem; height: 350px; border-radius: 15px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); padding: 20px;">
                         ${currentProduct.image ? 
-                            `<img src="${currentProduct.image}" alt="${currentProduct.name}" style="width: 100%; height: 100%; object-fit: contain; object-position: center; border-radius: 15px; max-width: 90%; max-height: 90%;">` : 
+                            `<img src="${currentProduct.image}" alt="${currentProduct.name}" style="width: 100%; height: 100%; object-fit: contain; object-position: center; border-radius: 15px; max-width: 90%; max-height: 90%;" loading="lazy">` : 
                             `<i class="${getProductIcon(currentProduct.category)} product-placeholder"></i>`
                         }
                         <div class="discount-badge" style="position: absolute; top: 1rem; right: 1rem; background: var(--primary-color); color: white; padding: 0.5rem 1rem; border-radius: 50px; font-weight: 600; font-size: 0.9rem; box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);">

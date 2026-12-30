@@ -277,14 +277,6 @@
           </div>
         </div>
         <div class="card">
-          <div class="v"><b id="rBf">0</b><small>%</small></div>
-          <div class="t"><b>نسبة الدهون التقريبية</b><small id="xBf">—</small></div>
-        </div>
-        <div class="card">
-          <div class="v"><b id="rLean">0</b><small>كجم</small></div>
-          <div class="t"><b>الكتلة اللادهنية</b><small id="xLean">—</small></div>
-        </div>
-        <div class="card">
           <div class="v"><b id="rWater">0</b><small>لتر</small></div>
           <div class="t"><b>احتياج الماية</b><small id="xWater">—</small></div>
         </div>
@@ -491,17 +483,6 @@
     var tg = $('#bmiTag'); tg.className = 'tag ' + tag; tg.textContent = tagTx;
     $('#xBmi').textContent = why + ' الوزن المثالي لطولك: ' + lo + '–' + hi + ' كجم.';
 
-    /* ---- نسبة الدهون التقريبية (Deurenberg) + الكتلة اللادهنية ---- */
-    var sex = D.gender === 'm' ? 1 : 0;
-    var bf = 1.20 * bmi + 0.23 * a - 10.8 * sex - 5.4;
-    if (bf < 3) bf = 3; if (bf > 60) bf = 60;
-    var bfR = Math.round(bf * 10) / 10;
-    var lean = Math.round(w * (1 - bf / 100) * 10) / 10;
-    $('#rBf').textContent = bfR;
-    $('#xBf').textContent = 'تقدير من الطول والوزن والسن — يفرق ±٣٪ عن القياس الفعلي.';
-    $('#rLean').textContent = lean;
-    $('#xLean').textContent = 'وزنك من غير الدهون — ده اللي بتحافظ عليه في التنشيف.';
-
     /* ---- الماية ---- */
     var water = w * 0.035 + (D.act >= 1.55 ? 0.5 : (D.act >= 1.375 ? 0.25 : 0));
     var waterR = Math.round(water * 10) / 10;
@@ -515,7 +496,7 @@
     $('#barF').style.width = (calF / tot * 100) + '%';
 
     LAST = { weight: w, height: h, age: a, gender: D.gender, act: D.act, goal: D.goal,
-             cal: cal, pro: pro, carb: carb, fat: fat, bmi: bmiR, bf: bfR, lean: lean, water: waterR,
+             cal: cal, pro: pro, carb: carb, fat: fat, bmi: bmiR, water: waterR,
              goalName: goalName, updatedAtMs: Date.now() };
   }
 
@@ -542,8 +523,6 @@
         ['كارب', R.carb + ' جم'],
         ['دهون', R.fat + ' جم'],
         ['BMI', R.bmi + (bmiTag ? ' · ' + bmiTag : '')],
-        ['نسبة الدهون', R.bf + '%'],
-        ['الكتلة اللادهنية', R.lean + ' كجم'],
         ['احتياج الماية', R.water + ' لتر']
       ],
       label: 'نتيجة حساب احتياج الجسم',
