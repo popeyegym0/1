@@ -82,6 +82,27 @@
   @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
   @media (prefers-reduced-motion: reduce){.skeleton{animation:none}}
   @media (max-width:700px){ main{padding-bottom:140px} }
+
+  /* ===== شكل ثريد الرسايل ===== */
+  .th-day{ text-align:center; margin:14px 0 8px; }
+  .th-day span{ font-size:.72rem; font-weight:800; color:var(--muted); background:rgba(255,255,255,.06);
+    padding:5px 12px; border-radius:999px; }
+  .th-row{ display:flex; margin:0 0 10px; }
+  .th-row .th-bubble{ max-width:86%; padding:11px 14px 9px; border-radius:20px;
+    background:linear-gradient(160deg,rgba(220,20,60,.92),rgba(142,11,36,.92)); color:#fff;
+    box-shadow:0 10px 24px -14px rgba(220,20,60,.9); }
+  .th-row.renewal .th-bubble{ background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(255,255,255,.05));
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
+  .th-row.prize .th-bubble{ background:linear-gradient(160deg,rgba(245,166,35,.92),rgba(180,110,10,.92)); }
+  .th-row.read .th-bubble{ opacity:.92; }
+  .th-title{ font-weight:900; font-size:.92rem; line-height:1.5; }
+  .th-body{ font-size:.82rem; line-height:1.75; color:rgba(255,255,255,.92); margin-top:3px; }
+  .th-foot{ display:flex; align-items:center; gap:8px; justify-content:flex-start; margin-top:7px; }
+  .th-time{ font-size:.66rem; color:rgba(255,255,255,.72); font-weight:700; }
+  .th-state{ font-size:.62rem; font-weight:900; padding:2px 8px; border-radius:999px; }
+  .th-state.ok{ background:rgba(34,197,94,.22); color:#8CF0B4; }
+  .th-state.no{ background:rgba(255,255,255,.16); color:#FFC2CC; }
+  .th-state.wait{ background:rgba(255,255,255,.14); color:#FFE0B2; }
 </style>
 </head>
 <body data-gym-notify-off>
@@ -147,6 +168,30 @@
     system: 'fa-bell'
   };
 
+  /* شكل ثريد رسايل: بابل لكل إشعار + تاريخ فوق كل مجموعة */
+  function dayLabel(ms) {
+    var d = new Date(Number(ms) || 0);
+    try {
+      var today = new Date();
+      var y = new Date(today.getTime() - 86400000);
+      if (d.toDateString() === today.toDateString()) return 'النهاردة';
+      if (d.toDateString() === y.toDateString()) return 'امبارح';
+      return d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' });
+    } catch (e) { return ''; }
+  }
+  function timeLabel(ms) {
+    try {
+      return new Date(Number(ms) || 0).toLocaleTimeString('ar-EG-u-nu-latn', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+  function stateOf(i) {
+    var t = String((i.title || '') + ' ' + (i.body || ''));
+    if (/اتقبل|اتفعّل|اتجدد|تم تأكيد|مبروك/.test(t)) return { k: 'ok', t: 'مقبول' };
+    if (/اترفض|مرفوض/.test(t)) return { k: 'no', t: 'مرفوض' };
+    if (/قيد المراجعة|جاري المراجعة|وصل/.test(t)) return { k: 'wait', t: 'جاري المراجعة' };
+    return null;
+  }
+
   function render() {
     var list = $('#list'), empty = $('#empty'), cnt = $('#cnt'), readall = $('#readall');
     var unread = items.filter(function (i) { return !i.read; }).length;
@@ -161,18 +206,28 @@
     }
     empty.hidden = true;
     list.hidden = false;
-    list.innerHTML = items.map(function (i, ix) {
+
+    var html = '', lastDay = '';
+    items.slice().reverse().forEach(function (i, ix) {
       var kind = i.kind === 'renewal' || i.kind === 'prize' ? i.kind : 'system';
-      return '<article class="item' + (i.read ? ' read' : '') + '" data-ix="' + ix + '">' +
-        '<div class="ic ' + kind + '"><i class="fas ' + (ICON[kind] || ICON.system) + '"></i></div>' +
-        '<div class="tx">' +
-          '<div class="tt">' + esc(i.title || 'إشعار') + '</div>' +
-          (i.body ? '<div class="bd">' + esc(i.body) + '</div>' : '') +
-          '<div class="dt">' + esc(when(i.createdAtMs)) + '</div>' +
+      var day = dayLabel(i.createdAtMs);
+      if (day !== lastDay) {
+        html += '<div class="th-day"><span>' + esc(day) + '</span></div>';
+        lastDay = day;
+      }
+      var st = stateOf(i);
+      html += '<div class="th-row ' + kind + (i.read ? ' read' : '') + '">' +
+        '<div class="th-bubble">' +
+          '<div class="th-title">' + esc(i.title || 'إشعار') + '</div>' +
+          (i.body ? '<div class="th-body">' + esc(i.body) + '</div>' : '') +
+          '<div class="th-foot">' +
+            (st ? '<span class="th-state ' + st.k + '">' + st.t + '</span>' : '') +
+            '<span class="th-time">' + esc(timeLabel(i.createdAtMs)) + '</span>' +
+          '</div>' +
         '</div>' +
-        (i.read ? '' : '<span class="dot"></span>') +
-      '</article>';
-    }).join('');
+      '</div>';
+    });
+    list.innerHTML = html;
   }
 
   function markAll(ids) {
