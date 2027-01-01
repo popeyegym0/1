@@ -212,7 +212,7 @@
     spinIntervalHours: 24,
     whatsapp: '201555037364',
     prizes: [
-      { label: 'خصم 25%',           weight: 99, icon: 'coin' },
+      { label: 'خصم 25%',           weight: 99, icon: 'coin', expiresAt: '2027-01-08T23:59:59+02:00' },
       { label: 'حظ أوفر',           weight: 99, icon: 'clover' },
       { label: 'اشتراك شهري مجاني', weight: 0,  icon: 'crown' },
       { label: 'شهرين مجاني',       weight: 0,  icon: 'vip' },
@@ -354,7 +354,7 @@
 
   /* ---- حالة اللفة: واحدة كل مدة معيّنة لكل حساب (من قاعدة البيانات) ---- */
   var auth = null, db = null, user = null, member = null;
-  var lastSpinMs = 0, lastPrize = '', lastPrizeCode = '', spinCount = 0, cdTimer = null, authReady = false;
+  var lastSpinMs = 0, lastPrize = '', lastPrizeCode = '', lastPrizeExpiryMs = 0, spinCount = 0, cdTimer = null, authReady = false;
 
   /* كود قسيمة فريد ومقروء (من غير 0/O/1/I عشان ما يتلخبطش) */
   function makeVoucher() {
@@ -510,6 +510,17 @@
   /* نتيجة لفة خسرانة: مفيش «مبروك» ولا كلام استلام ولا تحميل كارت */
   var NO_WIN = /حظ\s*أوفر|حظ\s*اوفر|بدون\s*جايزة|مفيش\s*جايزة|حاول\s*تاني|للأسف/;
 
+  /* صلاحية الجايزة: بتتحدد من الإعدادات (expiresAt) — لو مفيش تاريخ يبقى مفتوحة */
+  function prizeExpiryMs(p) {
+    if (!p || !p.expiresAt) return 0;
+    var v = Date.parse(String(p.expiresAt));
+    return isFinite(v) ? v : 0;
+  }
+  function expiryLabel(ms) {
+    try { return new Date(ms).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    catch (e) { return ''; }
+  }
+
   function show(idx) {
     var p = prizes[idx];
     var lose = NO_WIN.test(String(p.label || ''));
@@ -524,7 +535,10 @@
     if (vCode) vCode.textContent = lastPrizeCode || '—';
     var acts = document.querySelector('.card .acts');
     if (eyebrow) eyebrow.style.display = lose ? 'none' : '';
-    if (noteEl) noteEl.style.display = lose ? 'none' : '';
+    if (noteEl) {
+      noteEl.textContent = lastPrizeExpiryMs ? ('صالح لحد ' + expiryLabel(lastPrizeExpiryMs)) : '';
+      noteEl.hidden = (lose || !lastPrizeExpiryMs);
+    }
     if (waEl) waEl.style.display = lose ? 'none' : '';
     if (dlEl) dlEl.style.display = lose ? 'none' : '';
     if (acts) acts.style.gridTemplateColumns = '1fr';
@@ -538,7 +552,9 @@
     } catch (eW) {}
     var who = member && member.name ? ('\nالاسم: ' + member.name + (member.phone ? ' — ' + member.phone : '') +
       (member.memberCode ? ' — عضوية ' + member.memberCode : '')) : '';
-    var msg = 'مبروك! كسبت من عجلة الحظ: ' + p.label + who + '\nعايز أستلم الهدية من Popeye Gym.';
+    var msg = 'مبروك! كسبت من عجلة الحظ: ' + p.label + who +
+      (lastPrizeExpiryMs ? ('\nصالح لحد ' + expiryLabel(lastPrizeExpiryMs)) : '') +
+      '\nعايز أستلم الهدية من Popeye Gym.';
     if (waBtn) waBtn.href = 'https://wa.me/' + String(cfg.whatsapp || DEFAULTS.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
     var cardEl = document.querySelector('.card');
     if (cardEl) cardEl.classList.toggle('calm', lose);
@@ -570,7 +586,9 @@
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> بنسجل اللفة…';
 
     var idx = pickIndex();
-    var prize = prizes[idx].label;
+    var prizeObj = prizes[idx] || {};
+    var prize = prizeObj.label;
+    var expMs = prizeExpiryMs(prizeObj);
     var stamp = Date.now();
     var lose = NO_WIN.test(String(prize || ''));
     lastPrizeCode = lose ? '' : makeVoucher();
@@ -582,7 +600,7 @@
       rot += 5 * 360 + add;
       svg.style.transition = 'transform 5.4s cubic-bezier(.12,.86,.06,1)';
       svg.style.transform = 'rotate(' + rot + 'deg)';
-      lastSpinMs = stamp; lastPrize = prize; spinCount = spinCount + 1;
+      lastSpinMs = stamp; lastPrize = prize; lastPrizeExpiryMs = expMs; spinCount = spinCount + 1;
       /* إشعار في الموقع لكل جايزة غير «حظ أوفر» */
       try {
         var noWin = /حظ\s*أوفر|حظ\s*اوفر|حظ\s*اوفر|بدون\s*جايزة|مفيش\s*جايزة|حاول\s*تاني|للأسف/.test(String(prize));
@@ -591,7 +609,7 @@
           GYM_NOTIFY.push({
             id: 'wheel-' + new Date(stamp).toISOString().slice(0, 10),
             title: 'مبروك! كسبت ' + prize,
-            body: 'لفّة يوم ' + dstr + ' — الجايزة: ' + prize + (lastPrizeCode ? '. كود القسيمة: ' + lastPrizeCode : '') + '. ورّي الكود للاستقبال واستلم جائزتك.',
+            body: 'لفّة يوم ' + dstr + ' — الجايزة: ' + prize + (lastPrizeCode ? '. كود القسيمة: ' + lastPrizeCode : '') + (expMs ? '. صالح لحد ' + expiryLabel(expMs) : '') + '. ورّي الكود للاستقبال واستلم جائزتك.',
             kind: 'prize'
           });
         }
@@ -624,7 +642,9 @@
           name: (member && member.name) || '',
           phone: (member && member.phone) || '',
           memberCode: (member && member.memberCode) || '',
-          claimed: false
+          claimed: false,
+          expiresAtMs: expMs || 0,
+          expiresAtText: expMs ? expiryLabel(expMs) : ''
         }, { merge: true }).catch(function () {});
       }
       startAnim();
@@ -742,6 +762,13 @@
     if (member && member.memberCode) { x.fillText('عضوية ' + member.memberCode, W / 2, my); my += 44; }
     /* الأرقام بيتلفت لوحدها في الكانفس — بنقفل اتجاهها */
     x.fillText('\u202A' + dstr + '\u202C', W / 2, my);
+
+    /* صلاحية القسيمة */
+    if (lastPrizeExpiryMs) {
+      x.fillStyle = '#F5C46B';
+      x.font = '900 32px Cairo, system-ui, sans-serif';
+      x.fillText('صالح لحد ' + expiryLabel(lastPrizeExpiryMs), W / 2, H - 186);
+    }
 
     /* الفوتر */
     x.fillStyle = 'rgba(255,255,255,.55)';

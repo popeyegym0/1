@@ -328,7 +328,7 @@
   .ed-ava.has #ed-ava-ph{display:none}
   #page-wheel .switch{white-space:nowrap}
   .field[hidden]{display:none!important}
-  .wh-row{display:grid;grid-template-columns:1fr 110px 140px 74px 44px;gap:10px;align-items:end;
+  .wh-row{display:grid;grid-template-columns:1fr 96px 118px 150px 68px 40px;gap:10px;align-items:end;
     padding:12px;border-radius:16px;background:#F9FAFC;border:1px solid var(--line);margin-bottom:10px}
   .wh-row .field{margin:0}
   .wh-pct{align-self:center;text-align:center;font-weight:900;font-size:.9rem;color:var(--red);
@@ -2266,6 +2266,8 @@
         claimedAtMs: Number(o.claimedAtMs) || 0,
         claimedBy: o.claimedBy || '',
         note: o.note || '',
+        expiresAtMs: Number(o.expiresAtMs) || 0,
+        expiresAtText: o.expiresAtText || '',
         legacy: false
       };
     });
@@ -2358,6 +2360,7 @@
         kv('الجايزة', r.prize) +
         '<div class="prz-kv"><span>كود القسيمة</span><b dir="ltr" style="letter-spacing:.1em">' + esc(r.code) + '</b></div>' +
         kv('وقت اللفة', przWhen(r.atMs)) +
+        (Number(r.expiresAtMs) ? kv('صالح لحد', (r.expiresAtText || przWhen(Number(r.expiresAtMs)).split(' · ')[0])) : '') +
         kv('حالة الاستلام', r.claimed ? ('اتسلّمت — ' + (r.claimedBy || 'أدمن') + ' · ' + przWhen(r.claimedAtMs)) : 'لسه ما اتسلّمتش') +
         '<div class="prz-note"><label>ملاحظة (اختياري)</label>' +
           '<input type="text" id="prz-note-' + esc(r.code) + '" value="' + esc(r.note || '') + '" placeholder="مثال: اتسلّمت في الاستقبال / العضو مشي">' +
@@ -2613,7 +2616,7 @@
     spinIntervalHours: 24,
     whatsapp: '201555037364',
     prizes: [
-      { label: 'خصم 25%',           weight: 99, icon: 'coin' },
+      { label: 'خصم 25%',           weight: 99, icon: 'coin', expiresAt: '2027-01-08T23:59:59+02:00' },
       { label: 'حظ أوفر',           weight: 99, icon: 'clover' },
       { label: 'اشتراك شهري مجاني', weight: 0,  icon: 'crown' },
       { label: 'شهرين مجاني',       weight: 0,  icon: 'vip' },
@@ -2671,6 +2674,7 @@
       '<div class="field"><label>الجائزة</label><input class="wh-label" value="' + String(p.label || '').replace(/"/g, '&quot;') + '"></div>' +
       '<div class="field"><label>نسبة الحظ %</label><input class="wh-weight" type="number" min="0" step="1" value="' + (p.weight || 0) + '"></div>' +
       '<div class="field"><label>الأيقونة</label><select class="wh-icon">' + opts + '</select></div>' +
+      '<div class="field"><label>صلاحية القسيمة</label><input class="wh-exp" type="date" value="' + (p.expiresAt ? String(p.expiresAt).slice(0, 10) : '') + '"></div>' +
       '<div class="wh-pct">0%</div>' +
       '<button class="btn small ghost wh-del" type="button" title="حذف"><i class="fas fa-trash"></i></button>' +
     '</div>';
@@ -2722,10 +2726,13 @@
 
   function collectWheel() {
     var prizes = $$('#wh-prizes .wh-row').map(function (r) {
+      var expEl = $('.wh-exp', r);
+      var expDay = expEl ? String(expEl.value || '').trim() : '';
       return {
         label: $('.wh-label', r).value.trim(),
         weight: Math.max(0, Number($('.wh-weight', r).value) || 0),
-        icon: $('.wh-icon', r).value
+        icon: $('.wh-icon', r).value,
+        expiresAt: expDay ? (expDay + 'T23:59:59+02:00') : ''
       };
     }).filter(function (p) { return p.label; });
     return {
