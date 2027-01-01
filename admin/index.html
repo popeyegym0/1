@@ -343,6 +343,15 @@
   .seg button{flex:1;min-width:110px;height:46px;border-radius:14px;background:#F7F8FA;color:var(--muted);
     font-weight:800;font-size:.84rem;border:1px solid var(--line);transition:background .2s,color .2s}
   .seg button.on{background:#FFF0F3;color:var(--red);border-color:rgba(220,20,60,.45);box-shadow:none}
+      /* ===== عدّاد زوار آخر ٢٤ ساعة (للأدمن فقط) ===== */
+      .visitors-chip { display: inline-flex; align-items: center; gap: 7px; margin-inline-end: 10px;
+        background: #fff; border: 1px solid var(--line, #EAEDF2); border-radius: 999px;
+        padding: 6px 12px; font-family: 'Cairo', sans-serif; font-size: 12.5px; font-weight: 800;
+        color: #151A22; box-shadow: 0 2px 8px rgba(20,25,35,.06); white-space: nowrap; }
+      .visitors-chip i { color: #DC143C; font-size: 12px; }
+      .visitors-chip b { font-weight: 900; font-size: 13.5px; }
+      .visitors-chip small { font-size: 10.5px; font-weight: 700; color: #78818F; }
+      @media (max-width: 560px) { .visitors-chip small { display: none; } }
 </style>
 </head>
 <body>
@@ -418,15 +427,6 @@
 
   <div class="main">
 
-      /* ===== عدّاد زوار آخر ٢٤ ساعة (للأدمن فقط) ===== */
-      .visitors-chip { display: inline-flex; align-items: center; gap: 7px; margin-inline-end: 10px;
-        background: #fff; border: 1px solid var(--line, #EAEDF2); border-radius: 999px;
-        padding: 6px 12px; font-family: 'Cairo', sans-serif; font-size: 12.5px; font-weight: 800;
-        color: #151A22; box-shadow: 0 2px 8px rgba(20,25,35,.06); white-space: nowrap; }
-      .visitors-chip i { color: #DC143C; font-size: 12px; }
-      .visitors-chip b { font-weight: 900; font-size: 13.5px; }
-      .visitors-chip small { font-size: 10.5px; font-weight: 700; color: #78818F; }
-      @media (max-width: 560px) { .visitors-chip small { display: none; } }
     <header class="topbar">
       <div class="topbar-in">
         <button class="icon-btn menu-btn" id="menu-btn"><i class="fas fa-bars"></i></button>
