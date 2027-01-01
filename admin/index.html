@@ -819,8 +819,8 @@
     kurdy: {
       name: 'فرع الكردي',
       prices: {
-        men:   { day: 40, month: 400, twoMonths: 700 },
-        women: { day: 40, month: 300, twoMonths: 500 }
+        men:   { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 },
+        women: { day: 40, month: 300, twoMonths: 500, threeMonth3d: 700 }
       },
       hours: {
         men:   { text: '', from: '08:00', to: '02:00', daysText: 'يومياً', note: '* باستثناء المواعيد المخصصة للسيدات', friday: 'من 4:00 مساءً حتى 9:00 مساءً' },
@@ -832,8 +832,8 @@
     elgmalia: {
       name: 'فرع الجمالية',
       prices: {
-        men:   { day: 40, month: 400, twoMonths: 700 },
-        women: { day: 40, month: 300, twoMonths: 500, sixMonth: 400, sixTwoMonths: 700 }
+        men:   { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 },
+        women: { day: 40, month: 300, twoMonths: 500, sixMonth: 400, sixTwoMonths: 700, threeMonth3d: 700 }
       },
       hours: {
         men:   { text: '24 ساعة — باستثناء مواعيد السيدات', from: '', to: '', daysText: 'يومياً', note: '', friday: 'وقت إضافي 04:00 مساءً - 09:00 مساءً' },
@@ -1160,12 +1160,14 @@
           '<div class="field" style="margin:0"><label>يومي</label><input type="number" id="p-men-day" value="' + (p.men && p.men.day != null ? p.men.day : '') + '"></div>' +
           '<div class="field" style="margin:0"><label>شهر</label><input type="number" id="p-men-month" value="' + (p.men && p.men.month != null ? p.men.month : '') + '"></div>' +
           '<div class="field" style="margin:0"><label>شهرين</label><input type="number" id="p-men-two" value="' + (p.men && p.men.twoMonths != null ? p.men.twoMonths : '') + '"></div>' +
+          '<div class="field" style="margin:0"><label>3 شهور — 3 أيام/أسبوع</label><input type="number" id="p-men-3d" value="' + (p.men && p.men.threeMonth3d != null ? p.men.threeMonth3d : '') + '"></div>' +
         '</div>' +
         '<div class="sub">نساء</div>' +
         '<div class="grid">' +
           '<div class="field" style="margin:0"><label>يومي</label><input type="number" id="p-wom-day" value="' + (p.women && p.women.day != null ? p.women.day : '') + '"></div>' +
           '<div class="field" style="margin:0"><label>شهر</label><input type="number" id="p-wom-month" value="' + (p.women && p.women.month != null ? p.women.month : '') + '"></div>' +
           '<div class="field" style="margin:0"><label>شهرين</label><input type="number" id="p-wom-two" value="' + (p.women && p.women.twoMonths != null ? p.women.twoMonths : '') + '"></div>' +
+          '<div class="field" style="margin:0"><label>3 شهور — 3 أيام/أسبوع</label><input type="number" id="p-wom-3d" value="' + (p.women && p.women.threeMonth3d != null ? p.women.threeMonth3d : '') + '"></div>' +
         '</div>' +
         '<div class="sub">نساء — 6 أيام في الأسبوع (اختياري، لو الفرع مفيهوش نظام الست أيام سيبه فاضي)</div>' +
         '<div class="grid">' +
@@ -1232,7 +1234,8 @@
     var women = {
       day: num($('#p-wom-day').value),
       month: num($('#p-wom-month').value),
-      twoMonths: num($('#p-wom-two').value)
+      twoMonths: num($('#p-wom-two').value),
+      threeMonth3d: num($('#p-wom-3d').value)
     };
     var six = num($('#p-wom6-month').value), six2 = num($('#p-wom6-two').value);
     if (six !== '') women.sixMonth = six;
@@ -1245,7 +1248,7 @@
         mapUrl: ($('#loc-map') ? $('#loc-map').value : '').trim()
       },
       prices: {
-        men: { day: num($('#p-men-day').value), month: num($('#p-men-month').value), twoMonths: num($('#p-men-two').value) },
+        men: { day: num($('#p-men-day').value), month: num($('#p-men-month').value), twoMonths: num($('#p-men-two').value), threeMonth3d: num($('#p-men-3d').value) },
         women: women
       },
       hours: {

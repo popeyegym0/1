@@ -558,6 +558,14 @@
                             <div class="price-duration"><i class="fas fa-calendar-alt"></i>شهرين</div>
                             <div class="price-value" data-gym-price="men.twoMonths">700 <span>جنيه</span></div>
                         </li>
+                        <li class="price-item">
+                            <div class="price-duration"><i class="fas fa-calendar-check"></i>3 شهور — 3 أيام/أسبوع</div>
+                            <div class="price-value" data-gym-price="men.threeMonth3d">1000 <span>جنيه</span></div>
+                        </li>
+                        <li class="price-item">
+                            <div class="price-duration"><i class="fas fa-calendar-check"></i>3 شهور — 3 أيام/أسبوع (نساء)</div>
+                            <div class="price-value" data-gym-price="women.threeMonth3d">700 <span>جنيه</span></div>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -624,8 +632,8 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
 
   /* أسعار احتياطية (نفس الموجود في الموقع) عشان لوحة الدفع تشتغل قبل أي داتا */
   var DEFAULT_PRICES = {
-    kurdy:    { men: { day: 40, month: 400, twoMonths: 700 }, women: { day: 40, month: 300, twoMonths: 500 } },
-    elgmalia: { men: { day: 40, month: 400, twoMonths: 700 }, women: { day: 40, month: 300, twoMonths: 500, sixMonth: 400, sixTwoMonths: 700 } }
+    kurdy:    { men: { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 }, women: { day: 40, month: 300, twoMonths: 500, threeMonth3d: 700 } },
+    elgmalia: { men: { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 }, women: { day: 40, month: 300, twoMonths: 500, sixMonth: 400, sixTwoMonths: 700, threeMonth3d: 700 } }
   };
 
   GYM.branches = {};
@@ -749,6 +757,8 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
       add('شهر نساء (6 أيام/أسبوع)', women.sixMonth);
       add('شهرين نساء (6 أيام/أسبوع)', women.sixTwoMonths);
     }
+    add('3 شهور رجال (3 أيام/أسبوع)', men.threeMonth3d);
+    add('3 شهور نساء (3 أيام/أسبوع)', women.threeMonth3d);
     return out;
   };
 

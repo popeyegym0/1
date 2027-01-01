@@ -5605,6 +5605,12 @@
             line-height: 1.15; }
         .op-row b i { font-style: normal; font-size: 14px; font-weight: 800; color: #FFE7BC; margin-inline-start: 5px; }
         .offer-mini { display: none; grid-column: 2; grid-row: 1; }
+        /* ===== إعلان «قريباً»: ظل خفيف باهت، من غير ألوان ولا زرار ومش بيتضغط ===== */
+        .bs-slide.soon-slide { display: block; position: relative; pointer-events: none; cursor: default; }
+        .bs-slide.soon-slide img { filter: grayscale(1) brightness(.55) contrast(.9); opacity: .30; }
+        .bs-slide.soon-slide .soon-tag { position: absolute; inset: 0; display: flex; align-items: center;
+            justify-content: center; font-family: 'Cairo', sans-serif; font-weight: 800; letter-spacing: .04em;
+            font-size: clamp(20px, 4.2vw, 34px); color: rgba(255,255,255,.42); text-shadow: none; }
         .offer-canvas { overflow: hidden; line-height: 1.32; }
         .offer-canvas.is-mob .offer-grid { grid-template-columns: 600px 1fr; gap: 20px; padding: 14px 38px; }
         .offer-canvas.is-mob .offer-kicker { display: none; }
@@ -5837,14 +5843,6 @@
     <body>
         <header class="header">
 
-        <div class="hdr-tree-wrap" aria-hidden="true">
-            <span class="hdr-tree-glow"></span>
-            <span class="hdr-tree-snow">
-                <i class="tfl"></i><i class="tfl"></i><i class="tfl"></i><i class="tfl"></i><i class="tfl"></i><i class="tfl"></i>
-            </span>
-            <img class="hdr-tree" src="images/tree-h400.png" alt="">
-            <span class="hdr-tree-mound"></span>
-        </div>
 
             <!-- AC LEFT -->
             <div class="ac-side ac-left">
@@ -5951,7 +5949,10 @@
                             </div>
                         </div>
                     </a>
-                    <a class="bs-slide" href="wheel.html"><img src="images/promo-wheel.jpg" alt="عجلة الحظ" loading="lazy"></a>
+                    <div class="bs-slide soon-slide" aria-label="عجلة الحظ — قريباً">
+                        <img src="images/promo-wheel.jpg" alt="عجلة الحظ — قريباً" loading="lazy">
+                        <span class="soon-tag">قريباً</span>
+                    </div>
                     <a class="bs-slide" href="track.html"><img src="images/promo-track.jpg" alt="تابع جسمك" loading="lazy"></a>
                     <a class="bs-slide" href="body-needs.html"><img src="images/promo-needs.jpg" alt="احتياج جسمي" loading="lazy"></a>
                     <a class="bs-slide" href="inbody.html"><img src="images/promo-inbody.jpg" alt="تحليل InBody" loading="lazy"></a>
@@ -11815,8 +11816,8 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
 
   /* أسعار احتياطية (نفس الموجود في الموقع) عشان لوحة الدفع تشتغل قبل أي داتا */
   var DEFAULT_PRICES = {
-    kurdy:    { men: { day: 40, month: 400, twoMonths: 700 }, women: { day: 40, month: 300, twoMonths: 500 } },
-    elgmalia: { men: { day: 40, month: 400, twoMonths: 700 }, women: { day: 40, month: 300, twoMonths: 500, sixMonth: 400, sixTwoMonths: 700 } }
+    kurdy:    { men: { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 }, women: { day: 40, month: 300, twoMonths: 500, threeMonth3d: 700 } },
+    elgmalia: { men: { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 }, women: { day: 40, month: 300, twoMonths: 500, sixMonth: 400, sixTwoMonths: 700, threeMonth3d: 700 } }
   };
 
   GYM.branches = {};
@@ -11940,6 +11941,8 @@ window.GYM_ADMIN_EMAIL = 'popeygem@gmail.com';
       add('شهر نساء (6 أيام/أسبوع)', women.sixMonth);
       add('شهرين نساء (6 أيام/أسبوع)', women.sixTwoMonths);
     }
+    add('3 شهور رجال (3 أيام/أسبوع)', men.threeMonth3d);
+    add('3 شهور نساء (3 أيام/أسبوع)', women.threeMonth3d);
     return out;
   };
 

@@ -768,8 +768,8 @@
     elgmalia: { name: 'فرع الجمالية', short: 'الجمالية', img: 'images/hdr-elgmalia.jpg', sub: 'الفرع الثاني' }
   };
   var DEFAULT_PRICES = {
-    kurdy:    { men: { day: 40, month: 400, twoMonths: 700 }, women: { day: 40, month: 300, twoMonths: 500 } },
-    elgmalia: { men: { day: 40, month: 400, twoMonths: 700 }, women: { day: 40, month: 300, twoMonths: 500, sixMonth: 400, sixTwoMonths: 700 } }
+    kurdy:    { men: { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 }, women: { day: 40, month: 300, twoMonths: 500, threeMonth3d: 700 } },
+    elgmalia: { men: { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 }, women: { day: 40, month: 300, twoMonths: 500, sixMonth: 400, sixTwoMonths: 700, threeMonth3d: 700 } }
   };
   var PAY_FALLBACK = { wallet: '01065278069', name: 'خالد محمد احمد احمد', bank: '2130333000037498', wa: '01065278069' };
   var QR = { vodafone: 'images/qrfedafone.jpg', instapay: 'images/qrinistapay.jpg' };
@@ -836,12 +836,14 @@
     men: [
       { id: 'month',    name: 'شهر',     price: 300, was: 400 },
       { id: '2months',  name: 'شهرين',   price: 600, was: 800 },
-      { id: '3months',  name: '3 شهور',  price: 900, was: 1200 }
+      { id: '3months',  name: '3 شهور',  price: 900, was: 1200 },
+      { id: '3months3d', name: '3 شهور — 3 أيام/أسبوع', price: 750, was: 1000 }
     ],
     women: [
       { id: 'month',    name: 'شهر',     price: 250, was: 333 },
       { id: '2months',  name: 'شهرين',   price: 450, was: 600 },
-      { id: '3months',  name: '3 شهور',  price: 650, was: 867 }
+      { id: '3months',  name: '3 شهور',  price: 650, was: 867 },
+      { id: '3months3d', name: '3 شهور — 3 أيام/أسبوع', price: 525, was: 700 }
     ]
   };
   function packagesFor(branch, gender) {
@@ -863,6 +865,7 @@
     add('day', 'يومي', pr.day);
     add('month', 'شهر', m);
     add('2months', 'شهرين', two, saveTxt);
+    add('3months3d', '3 شهور — 3 أيام/أسبوع', pr.threeMonth3d);
     if (six) {
       var m6 = pr.sixMonth, two6 = pr.sixTwoMonths;
       var save6 = (m6 && two6 && Number(two6) < Number(m6) * 2) ? ('توفير ' + (Number(m6) * 2 - Number(two6)) + ' جنيه') : '';
