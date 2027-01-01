@@ -212,14 +212,11 @@
     spinIntervalHours: 24,
     whatsapp: '201555037364',
     prizes: [
-      { label: 'شهر مجاني',       weight: 2,  icon: 'crown' },
-      { label: 'خصم 50%',         weight: 5,  icon: 'gift' },
-      { label: 'تيشيرت',          weight: 8,  icon: 'bolt' },
-      { label: 'مكمل بروتين',     weight: 5,  icon: 'diamond' },
-      { label: 'خصم 25%',         weight: 15, icon: 'coin' },
-      { label: 'جلسة تدريب',      weight: 15, icon: 'clover' },
-      { label: 'شهرين بنص السعر', weight: 10, icon: 'vip' },
-      { label: 'هدية كريسماس',    weight: 40, icon: 'star' }
+      { label: 'خصم 25%',           weight: 99, icon: 'coin' },
+      { label: 'حظ أوفر',           weight: 99, icon: 'clover' },
+      { label: 'اشتراك شهري مجاني', weight: 0,  icon: 'crown' },
+      { label: 'شهرين مجاني',       weight: 0,  icon: 'vip' },
+      { label: '3 شهور مجاني',      weight: 0,  icon: 'diamond' }
     ]
   };
   /* ========================================================== */
@@ -299,8 +296,9 @@
   var COLORS = ['#C1102F', '#141A2A', '#E11D48', '#0E1526', '#B01030', '#1A2133', '#DC143C', '#101726'];
 
   function buildWheel() {
-    prizes = (cfg.prizes || []).filter(function (p) { return p && p.label; });
-    if (prizes.length < 2) prizes = DEFAULTS.prizes.slice();
+    /* القطاعات اللي بتظهر وتطلع = اللي نسبتها أكبر من صفر بس */
+    prizes = (cfg.prizes || []).filter(function (p) { return p && p.label && Number(p.weight) > 0; });
+    if (prizes.length < 2) prizes = DEFAULTS.prizes.filter(function (p) { return Number(p.weight) > 0; });
     n = prizes.length;
     step = 360 / n;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
@@ -792,7 +790,7 @@
   closeBtn.addEventListener('click', function () { box.classList.remove('on'); });
 
   function applyCfg() {
-    try { window.__WHEEL_PRIZES__ = (cfg.prizes || []).map(function (p) { return p.label; }); } catch (eP) {}
+    try { window.__WHEEL_PRIZES__ = (cfg.prizes || []).filter(function (p) { return p && p.label && Number(p.weight) > 0; }).map(function (p) { return p.label; }); } catch (eP) {}
     document.title = 'عجلة الحظ | Popeye Gym';
     buildWheel();
     refreshCooldown();
