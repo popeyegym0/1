@@ -212,11 +212,12 @@
     spinIntervalHours: 24,
     whatsapp: '201555037364',
     prizes: [
-      { label: 'خصم 25%',           weight: 60, icon: 'coin', expiresAt: '2027-01-08T23:59:59+02:00' },
-      { label: 'حظ أوفر',           weight: 40, icon: 'clover' },
-      { label: 'اشتراك شهري مجاني', weight: 0,  icon: 'crown' },
-      { label: 'شهرين مجاني',       weight: 0,  icon: 'vip' },
-      { label: '3 شهور مجاني',      weight: 0,  icon: 'diamond' }
+      { label: 'خصم 25%',      weight: 60, icon: 'coin', expiresAt: '2027-01-08T23:59:59+02:00' },
+      { label: 'حظ أوفر',      weight: 40, icon: 'clover' },
+      { label: 'شهر مجاني',    weight: 0,  icon: 'crown' },
+      { label: 'شهرين مجاني',  weight: 0,  icon: 'vip' },
+      { label: '3 شهور مجاني', weight: 0,  icon: 'diamond' },
+      { label: 'خصم 50%',      weight: 0,  icon: 'percent' }
     ]
   };
   /* ========================================================== */
@@ -296,9 +297,9 @@
   var COLORS = ['#C1102F', '#141A2A', '#E11D48', '#0E1526', '#B01030', '#1A2133', '#DC143C', '#101726'];
 
   function buildWheel() {
-    /* القطاعات اللي بتظهر وتطلع = اللي نسبتها أكبر من صفر بس */
-    prizes = (cfg.prizes || []).filter(function (p) { return p && p.label && Number(p.weight) > 0; });
-    if (prizes.length < 2) prizes = DEFAULTS.prizes.filter(function (p) { return Number(p.weight) > 0; });
+    /* كل الجوايز بتظهر كقطاعات — حتى اللي نسبتها صفر (مستحيل تطلع لأن السحب بيتحسب من الأوزان) */
+    prizes = (cfg.prizes || []).filter(function (p) { return p && p.label; });
+    if (prizes.length < 2) prizes = DEFAULTS.prizes.slice();
     n = prizes.length;
     step = 360 / n;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
@@ -318,18 +319,18 @@
       svg.appendChild(el('path', { d: d, fill: COLORS[i % COLORS.length], stroke: 'rgba(255,215,150,.45)', 'stroke-width': 3 }));
 
       var mid = a1 + step / 2;
-      /* القطاعات نص بس — مفيش أيقونات */
-      var lp = pt(mid, R * 0.62);
-      var flip = (mid > 180 && mid < 360) ? 180 : 0;
-      var gl = el('g', { transform: 'translate(' + lp[0].toFixed(1) + ',' + lp[1].toFixed(1) + ') rotate(' + (mid - 90 + flip) + ')' });
+      /* الكلام أفقي دايمًا — أوضح وأسهل في القراءة مهما زاد عدد القطاعات */
+      var lp = pt(mid, R * 0.63);
+      var gl = el('g', { transform: 'translate(' + lp[0].toFixed(1) + ',' + lp[1].toFixed(1) + ')' });
       var label = String(prizes[i].label);
       var fs = 34;
-      if (label.length > 10) fs = 27;
-      if (label.length > 14) fs = 22;
-      if (label.length > 18) fs = 18;
-      if (n > 10) fs = Math.round(fs * 0.8);
-      var tl = el('text', { 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: '#FFF4DE',
-        'font-family': 'Cairo, sans-serif', 'font-weight': 900, 'font-size': fs });
+      if (label.length > 7) fs = 30;
+      if (label.length > 10) fs = 26;
+      if (label.length > 13) fs = 22;
+      if (n >= 8) fs = Math.max(18, fs - 3);
+      if (n >= 10) fs = Math.max(16, fs - 2);
+      var tl = el('text', { x: 0, y: 0, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
+        fill: '#FFF4DE', 'font-family': 'Cairo, sans-serif', 'font-weight': 900, 'font-size': fs });
       tl.textContent = label;
       gl.appendChild(tl);
       svg.appendChild(gl);
@@ -568,16 +569,20 @@
     if (!lose) confetti();     /* الاحتفال للجايزة بس — «حظ أوفر» تطلع هادية */
   }
 
+  /* السحب من الأوزان الموجبة بس — أي جايزة نسبتها ٠ مش بتدخل السحب خالص (مستحيل تطلع) */
   function pickIndex() {
-    var tot = 0, i;
-    for (i = 0; i < prizes.length; i++) tot += Math.max(0, Number(prizes[i].weight) || 0);
-    if (!tot) return Math.floor(Math.random() * prizes.length);
-    var r = Math.random() * tot;
+    var pool = [], tot = 0, i, w;
     for (i = 0; i < prizes.length; i++) {
-      r -= Math.max(0, Number(prizes[i].weight) || 0);
-      if (r <= 0) return i;
+      w = Math.max(0, Number(prizes[i].weight) || 0);
+      if (w > 0) { pool.push(i); tot += w; }
     }
-    return prizes.length - 1;
+    if (!pool.length || !(tot > 0)) return -1;
+    var r = Math.random() * tot;
+    for (i = 0; i < pool.length; i++) {
+      r -= Math.max(0, Number(prizes[pool[i]].weight) || 0);
+      if (r <= 0) return pool[i];
+    }
+    return pool[pool.length - 1];
   }
 
   function spin() {
@@ -592,6 +597,12 @@
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> بنسجل اللفة…';
 
     var idx = pickIndex();
+    if (idx < 0) {
+      spinning = false; btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-rotate-right"></i> لف العجلة';
+      if (typeof toast === 'function') toast('مفيش جوايز متاحة دلوقتي'); else alert('مفيش جوايز متاحة دلوقتي');
+      return;
+    }
     var prizeObj = prizes[idx] || {};
     var prize = prizeObj.label;
     var expMs = prizeExpiryMs(prizeObj);
@@ -823,7 +834,7 @@
   closeBtn.addEventListener('click', function () { box.classList.remove('on'); });
 
   function applyCfg() {
-    try { window.__WHEEL_PRIZES__ = (cfg.prizes || []).filter(function (p) { return p && p.label && Number(p.weight) > 0; }).map(function (p) { return p.label; }); } catch (eP) {}
+    try { window.__WHEEL_PRIZES__ = prizes.map(function (p) { return p.label; }); } catch (eP) {}
     document.title = 'عجلة الحظ | Popeye Gym';
     buildWheel();
     refreshCooldown();
