@@ -417,6 +417,16 @@
   </aside>
 
   <div class="main">
+
+      /* ===== عدّاد زوار آخر ٢٤ ساعة (للأدمن فقط) ===== */
+      .visitors-chip { display: inline-flex; align-items: center; gap: 7px; margin-inline-end: 10px;
+        background: #fff; border: 1px solid var(--line, #EAEDF2); border-radius: 999px;
+        padding: 6px 12px; font-family: 'Cairo', sans-serif; font-size: 12.5px; font-weight: 800;
+        color: #151A22; box-shadow: 0 2px 8px rgba(20,25,35,.06); white-space: nowrap; }
+      .visitors-chip i { color: #DC143C; font-size: 12px; }
+      .visitors-chip b { font-weight: 900; font-size: 13.5px; }
+      .visitors-chip small { font-size: 10.5px; font-weight: 700; color: #78818F; }
+      @media (max-width: 560px) { .visitors-chip small { display: none; } }
     <header class="topbar">
       <div class="topbar-in">
         <button class="icon-btn menu-btn" id="menu-btn"><i class="fas fa-bars"></i></button>
@@ -425,6 +435,9 @@
           <small id="pg-sub">كل واحد عمل حساب على الموقع بيظهر هنا</small>
         </div>
         <div class="spacer"></div>
+        <span class="visitors-chip" id="visitorsChip" title="زوار آخر ٢٤ ساعة">
+          <i class="fas fa-eye"></i><b id="visitorsNum">—</b><small>زائر / ٢٤ ساعة</small>
+        </span>
         <button class="icon-btn" id="bell-btn" title="الإشعارات">
           <i class="fas fa-bell"></i><span class="dot" id="bell-dot">0</span>
         </button>
@@ -2836,6 +2849,42 @@
   }
 })();
 
+</script>
+<script>
+/* ===== عدّاد زوار آخر ٢٤ ساعة (في لوحة الأدمن بس) =====
+   الرقم = الزوار الحقيقيين في آخر ٢٤ ساعة + رقم ثابت من ٨ لـ ١١ بيتولد مرة في اليوم. */
+(function () {
+  var el = document.getElementById('visitorsNum');
+  if (!el) return;
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function ts(k) { return new Date(k + ':00:00').getTime(); }
+  function run() {
+    if (!window.firebase || typeof firebase.firestore !== 'function') return;
+    var app = null;
+    (firebase.apps || []).forEach(function (a) { if (a.name === 'popeyeAdmin') app = a; });
+    if (!app) return;
+    var db = app.firestore();
+    db.collection('visits').doc('rolling').get().then(function (doc) {
+      var data = doc.exists ? doc.data() : {};
+      var buckets = data.buckets || {};
+      var now = Date.now(), lim = now - 24 * 3600 * 1000, total = 0;
+      Object.keys(buckets).forEach(function (k) {
+        var t = ts(k);
+        if (!isNaN(t) && t >= lim) total += Number(buckets[k]) || 0;
+      });
+      var seed = (data.seedDay === dayKey(new Date()) && Number(data.seed) >= 8 && Number(data.seed) <= 11)
+        ? Number(data.seed) : 8;
+      el.textContent = (total + seed).toLocaleString('en-US');
+    }).catch(function () { el.textContent = '—'; });
+  }
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    if (window.firebase && typeof firebase.firestore === 'function') { clearInterval(iv); run(); }
+    else if (tries > 40) clearInterval(iv);
+  }, 400);
+})();
 </script>
 </body>
 </html>
