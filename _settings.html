@@ -1,0 +1,48 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#DC143C;--ink:#111827;--ink2:#4B5563;--muted:#7A8296;--line:#E6E8EE}
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5F8;font-family:'Cairo',system-ui,sans-serif;padding:14px;color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 14px;box-shadow:0 6px 20px rgba(17,24,39,.05)}
+h2{margin:0 0 4px;font-size:1rem;font-weight:900}
+.hint{margin:0 0 14px;font-size:.74rem;color:var(--muted);font-weight:700;line-height:1.7}
+.wh-row{display:grid;grid-template-columns:1fr 64px 78px;gap:8px;align-items:end;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:9px;background:#FCFCFD}
+.wh-row.zero{background:#FAFAFB;opacity:.72}
+.f label{display:block;font-size:.6rem;font-weight:800;color:var(--muted);margin-bottom:4px}
+.f b{display:block;font-size:.8rem;font-weight:900;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f.ic b{text-align:center;color:var(--ink2);font-size:.7rem}
+.f.exp{grid-column:1/-1}
+.f.exp b{color:#B01030;background:#FFF5F7;border-color:#FBDDE3;font-size:.74rem}
+.pct{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;margin-top:2px;font-size:.68rem;font-weight:900}
+.pct .bar{flex:1;height:6px;border-radius:99px;background:#EDEFF3;margin-inline-end:10px;overflow:hidden}
+.pct .bar i{display:block;height:100%;border-radius:99px;background:var(--red)}
+.pct b{color:var(--red)}
+.pct.z b{color:#9AA1AE}
+.total{margin-top:10px;font-size:.68rem;font-weight:800;color:var(--ink2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.total span{background:#FFF1F3;color:#B01030;border-radius:99px;padding:3px 10px}
+</style></head><body>
+<div class="card">
+  <h2>جوائز العجلة</h2>
+  <p class="hint">كل صف = قطاع في العجلة، والرقم = نسبة الحظ. النسبة بتتحسب من مجموع القطاعات.</p>
+  <div id="rows"></div>
+  <div class="total"><span>المجموع: 100</span><span>القطاعات الظاهرة على العجلة: 2</span></div>
+</div>
+<script>
+var P=[{label:'حظ أوفر',weight:98,icon:'حظ',exp:''},
+{label:'خصم 25%',weight:2,icon:'فلوس',exp:'8 يناير 2027'},
+{label:'اشتراك شهري مجاني',weight:0,icon:'تاج',exp:''},
+{label:'شهرين مجاني',weight:0,icon:'VIP',exp:''},
+{label:'3 شهور مجاني',weight:0,icon:'ألماسة',exp:''}];
+var tot=P.reduce(function(a,b){return a+b.weight},0);
+document.getElementById('rows').innerHTML=P.map(function(p){
+  var pct=Math.round(p.weight/tot*100), z=p.weight===0;
+  return '<div class="wh-row'+(z?' zero':'')+'">'+
+   '<div class="f"><label>الجائزة</label><b>'+p.label+'</b></div>'+
+   '<div class="f"><label>نسبة الحظ %</label><b style="text-align:center">'+p.weight+'</b></div>'+
+   '<div class="f ic"><label>الأيقونة</label><b>'+p.icon+'</b></div>'+
+   (p.exp?'<div class="f exp"><label>صلاحية القسيمة (بتظهر على القسيمة)</label><b>صالح لحد '+p.exp+'</b></div>':'')+
+   '<div class="pct'+(z?' z':'')+'"><span class="bar"><i style="width:'+pct+'%"></i></span><b>'+pct+'%</b></div>'+
+  '</div>';
+}).join('');
+</script></body></html>
