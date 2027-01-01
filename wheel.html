@@ -170,7 +170,7 @@
     </div>
 
     <button class="spin" id="spin"><i class="fas fa-rotate-right"></i> لف العجلة</button>
-    <p class="hint" id="hint">لفة واحدة كل يوم. لو كسبت هدية، هيظهرلك <b>كود القسيمة</b> — ورّيه للاستقبال واستلم جائزتك.</p>
+    <p class="hint" id="hint">لفة واحدة كل يوم. لو كسبت هدية، هيظهرلك <b>كود القسيمة</b> — تواصل مع المسؤولين لتطبيق الخصم قبل الميعاد.</p>
     <p class="daynote" id="dayNote"></p>
   </div>
 
@@ -469,7 +469,7 @@
         ? '<i class="fas fa-lock"></i> استخدمت لفتك'
         : '<i class="fas fa-lock"></i> فاضل ' + human(rem);
       if (lastPrize) {
-        dayNote.textContent = 'هديتك: ' + lastPrize + (lastPrizeCode ? ' — كود القسيمة: ' + lastPrizeCode : '') + ' — ورّيه للاستقبال واستلم جائزتك.';
+        dayNote.textContent = 'هديتك: ' + lastPrize + (lastPrizeCode ? ' — كود القسيمة: ' + lastPrizeCode : '') + ' — تواصل مع المسؤولين لتطبيق الخصم قبل الميعاد.';
         dayNote.classList.add('on');
       }
       if (rem !== Infinity) {
@@ -495,7 +495,7 @@
         dayNote.classList.remove('on');
       }
     }
-    hint.innerHTML = periodLine() + '. لو كسبت هدية، هيظهرلك <b>كود القسيمة</b> — ورّيه للاستقبال واستلم جائزتك.';
+    hint.innerHTML = periodLine() + '. لو كسبت هدية، هيظهرلك <b>كود القسيمة</b> — تواصل مع المسؤولين لتطبيق الخصم قبل الميعاد.';
   }
 
   function confetti() {
@@ -543,8 +543,9 @@
     var acts = document.querySelector('.card .acts');
     if (eyebrow) eyebrow.style.display = lose ? 'none' : '';
     if (noteEl) {
-      noteEl.textContent = lastPrizeExpiryMs ? ('صالح لحد ' + expiryLabel(lastPrizeExpiryMs)) : '';
-      noteEl.hidden = (lose || !lastPrizeExpiryMs);
+      noteEl.textContent = 'تواصل مع المسؤولين لتطبيق الخصم قبل الميعاد' +
+        (lastPrizeExpiryMs ? (' — صالح لحد ' + expiryLabel(lastPrizeExpiryMs)) : '');
+      noteEl.hidden = lose;
     }
     if (waEl) waEl.style.display = lose ? 'none' : '';
     if (dlEl) dlEl.style.display = lose ? 'none' : '';
@@ -557,12 +558,6 @@
         wd.textContent = 'لفّة يوم ' + dd + (member && member.memberCode ? ' · عضوية ' + member.memberCode : '');
       }
     } catch (eW) {}
-    var who = member && member.name ? ('\nالاسم: ' + member.name + (member.phone ? ' — ' + member.phone : '') +
-      (member.memberCode ? ' — عضوية ' + member.memberCode : '')) : '';
-    var msg = 'مبروك! كسبت من عجلة الحظ: ' + p.label + who +
-      (lastPrizeExpiryMs ? ('\nصالح لحد ' + expiryLabel(lastPrizeExpiryMs)) : '') +
-      '\nعايز أستلم الهدية من Popeye Gym.';
-    if (waBtn) waBtn.href = 'https://wa.me/' + String(cfg.whatsapp || DEFAULTS.whatsapp).replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
     var cardEl = document.querySelector('.card');
     if (cardEl) cardEl.classList.toggle('calm', lose);
     box.classList.add('on');
@@ -626,7 +621,7 @@
           GYM_NOTIFY.push({
             id: 'wheel-' + new Date(stamp).toISOString().slice(0, 10),
             title: 'مبروك! كسبت ' + prize,
-            body: 'لفّة يوم ' + dstr + ' — الجايزة: ' + prize + (lastPrizeCode ? '. كود القسيمة: ' + lastPrizeCode : '') + (expMs ? '. صالح لحد ' + expiryLabel(expMs) : '') + '. ورّي الكود للاستقبال واستلم جائزتك.',
+            body: 'لفّة يوم ' + dstr + ' — الجايزة: ' + prize + (lastPrizeCode ? '. كود القسيمة: ' + lastPrizeCode : '') + '. تواصل مع المسؤولين لتطبيق الخصم قبل الميعاد' + (expMs ? ' — صالح لحد ' + expiryLabel(expMs) : '') + '.',
             kind: 'prize'
           });
         }
