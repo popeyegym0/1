@@ -9,8 +9,8 @@
 
   /* أسعار احتياطية (نفس الموجود في الموقع) عشان لوحة الدفع تشتغل قبل أي داتا */
   var DEFAULT_PRICES = {
-    kurdy:    { men: { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 }, women: { day: 40, month: 250, twoMonths: 500, threeMonth3d: 700 } },
-    elgmalia: { men: { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 }, women: { day: 40, month: 250, twoMonths: 500, sixMonth: 400, sixTwoMonths: 700, threeMonth3d: 700 } }
+    kurdy:    { men: { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 }, women: { day: 40, month: 250, twoMonths: 500, threeMonth3d: 650 } },
+    elgmalia: { men: { day: 40, month: 400, twoMonths: 700, threeMonth3d: 1000 }, women: { day: 40, month: 250, twoMonths: 500, sixMonth: 400, sixTwoMonths: 700, threeMonth3d: 650 } }
   };
 
   GYM.branches = {};
