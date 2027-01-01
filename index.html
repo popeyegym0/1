@@ -5749,100 +5749,181 @@
     </style>
 
         <!-- JSON-LD: بيانات منظمة (HealthClub) لفرعي الجمالية والكردي -->
-        <script type="application/ld+json">
+        <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": [
+        "Organization",
+        "HealthClub"
+      ],
+      "@id": "https://popeyegym0.github.io/1/#organization",
+      "name": "باباي جيم Popeye Gym",
+      "alternateName": [
+        "Popeye Gym",
+        "بوباي جيم",
+        "جيم باباي"
+      ],
+      "url": "https://popeyegym0.github.io/1/",
+      "logo": "https://popeyegym0.github.io/1/images/logo.png",
+      "image": [
+        "https://popeyegym0.github.io/1/images/share-offer.jpg",
+        "https://popeyegym0.github.io/1/images/hdr-kurdy.jpg",
+        "https://popeyegym0.github.io/1/images/hdr-elgmalia.jpg"
+      ],
+      "telephone": "+201555037364",
+      "areaServed": [
+        "الجمالية",
+        "الكردي",
+        "الدقهلية",
+        "مصر"
+      ],
+      "sameAs": [
+        "https://www.instagram.com/popeyegym___"
+      ],
+      "description": "بوباي جيم Popeye Gym — صالة ألعاب رياضية بفرعين في الجمالية والكردي، محافظة الدقهلية، مصر. اشتراكات للرجال والسيدات بمواعيد منفصلة. Popeye Gym is a fitness club with two branches in Gamaliya and El-Kurdi, Dakahlia, Egypt.",
+      "email": "popeygem@gmail.com",
+      "priceRange": "40-1000 EGP",
+      "currenciesAccepted": "EGP",
+      "paymentAccepted": "نقداً، فودافون كاش، إنستاباي، تحويل بنكي",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "الجمالية",
+        "addressRegion": "الدقهلية",
+        "addressCountry": "EG"
+      },
+      "openingHoursSpecification": [
         {
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "Organization",
-              "@id": "https://popeyegym0.github.io/1/#organization",
-              "name": "باباي جيم Popeye Gym",
-              "alternateName": ["Popeye Gym", "بوباي جيم", "جيم باباي"],
-              "url": "https://popeyegym0.github.io/1/",
-              "logo": "https://popeyegym0.github.io/1/images/logo.png",
-              "image": "https://popeyegym0.github.io/1/images/share-offer.jpg",
-              "telephone": "+201555037364",
-              "areaServed": ["الجمالية", "الكردي", "الدقهلية", "مصر"],
-              "sameAs": ["https://www.instagram.com/popeyegym___"]
-            },
-            {
-              "@type": "WebSite",
-              "@id": "https://popeyegym0.github.io/1/#website",
-              "url": "https://popeyegym0.github.io/1/",
-              "name": "باباي جيم Popeye Gym",
-              "alternateName": "Popeye Gym",
-              "inLanguage": "ar",
-              "publisher": { "@id": "https://popeyegym0.github.io/1/#organization" }
-            },
-            {
-              "@type": "HealthClub",
-              "@id": "https://popeyegym0.github.io/1/elgmalia.html#gym",
-              "name": "باباي جيم Popeye Gym — فرع الجمالية",
-              "alternateName": "Popeye Gym Gamaliya",
-              "url": "https://popeyegym0.github.io/1/elgmalia.html",
-              "image": "https://popeyegym0.github.io/1/images/share-offer.jpg",
-              "telephone": "+201555037364",
-              "description": "صالة ألعاب رياضية للرجال والسيدات بأوقات منفصلة، مع أسعار اشتراكات يومية وشهرية ومواعيد تدريب معلنة.",
-              "priceRange": "40-700 EGP",
-              "currenciesAccepted": "EGP",
-              "paymentAccepted": "نقداً، فودافون كاش، إنستاباي، تحويل بنكي",
-              "address": {
-                "@type": "PostalAddress",
-                "streetAddress": "خلف مطعم شيخ الحارة، موقف المنصورة",
-                "addressLocality": "الجمالية",
-                "addressRegion": "الدقهلية",
-                "postalCode": "35711",
-                "addressCountry": "EG"
-              },
-              "hasMap": "https://maps.app.goo.gl/NKZj1KynGYWic8fm8",
-              "openingHoursSpecification": [
-                {
-                  "@type": "OpeningHoursSpecification",
-                  "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-                  "opens": "00:00",
-                  "closes": "23:59"
-                }
-              ],
-              "parentOrganization": { "@id": "https://popeyegym0.github.io/1/#organization" }
-            },
-            {
-              "@type": "HealthClub",
-              "@id": "https://popeyegym0.github.io/1/kurdy.html#gym",
-              "name": "باباي جيم Popeye Gym — فرع الكردي",
-              "alternateName": "Popeye Gym El-Kurdi",
-              "url": "https://popeyegym0.github.io/1/kurdy.html",
-              "image": "https://popeyegym0.github.io/1/images/share-offer.jpg",
-              "telephone": "+201555037364",
-              "description": "صالة ألعاب رياضية للرجال والسيدات بأوقات منفصلة، مع أسعار اشتراكات يومية وشهرية ومواعيد تدريب معلنة.",
-              "priceRange": "40-700 EGP",
-              "currenciesAccepted": "EGP",
-              "paymentAccepted": "نقداً، فودافون كاش، إنستاباي، تحويل بنكي",
-              "address": {
-                "@type": "PostalAddress",
-                "streetAddress": "شارع المجمع، بجوار سنتر VIP",
-                "addressLocality": "الكردي، الجمالية",
-                "addressRegion": "الدقهلية",
-                "addressCountry": "EG"
-              },
-              "openingHoursSpecification": [
-                {
-                  "@type": "OpeningHoursSpecification",
-                  "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
-                  "opens": "08:00",
-                  "closes": "02:00"
-                },
-                {
-                  "@type": "OpeningHoursSpecification",
-                  "dayOfWeek": ["Friday"],
-                  "opens": "16:00",
-                  "closes": "21:00"
-                }
-              ],
-              "parentOrganization": { "@id": "https://popeyegym0.github.io/1/#organization" }
-            }
-          ]
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Saturday",
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ],
+          "opens": "08:00",
+          "closes": "02:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Friday"
+          ],
+          "opens": "16:00",
+          "closes": "21:00"
         }
-        </script>
+      ],
+      "department": [
+        {
+          "@id": "https://popeyegym0.github.io/1/kurdy.html#gym"
+        },
+        {
+          "@id": "https://popeyegym0.github.io/1/elgmalia.html#gym"
+        }
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://popeyegym0.github.io/1/#website",
+      "url": "https://popeyegym0.github.io/1/",
+      "name": "باباي جيم Popeye Gym",
+      "alternateName": "Popeye Gym",
+      "inLanguage": "ar",
+      "publisher": {
+        "@id": "https://popeyegym0.github.io/1/#organization"
+      }
+    },
+    {
+      "@type": "HealthClub",
+      "@id": "https://popeyegym0.github.io/1/elgmalia.html#gym",
+      "name": "باباي جيم Popeye Gym — فرع الجمالية",
+      "alternateName": "Popeye Gym Gamaliya",
+      "url": "https://popeyegym0.github.io/1/elgmalia.html",
+      "image": "https://popeyegym0.github.io/1/images/share-offer.jpg",
+      "telephone": "+201555037364",
+      "description": "صالة ألعاب رياضية للرجال والسيدات بأوقات منفصلة، مع أسعار اشتراكات يومية وشهرية ومواعيد تدريب معلنة.",
+      "priceRange": "40-700 EGP",
+      "currenciesAccepted": "EGP",
+      "paymentAccepted": "نقداً، فودافون كاش، إنستاباي، تحويل بنكي",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "خلف مطعم شيخ الحارة، موقف المنصورة",
+        "addressLocality": "الجمالية",
+        "addressRegion": "الدقهلية",
+        "postalCode": "35711",
+        "addressCountry": "EG"
+      },
+      "hasMap": "https://maps.app.goo.gl/NKZj1KynGYWic8fm8",
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Saturday",
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday"
+          ],
+          "opens": "00:00",
+          "closes": "23:59"
+        }
+      ],
+      "parentOrganization": {
+        "@id": "https://popeyegym0.github.io/1/#organization"
+      }
+    },
+    {
+      "@type": "HealthClub",
+      "@id": "https://popeyegym0.github.io/1/kurdy.html#gym",
+      "name": "باباي جيم Popeye Gym — فرع الكردي",
+      "alternateName": "Popeye Gym El-Kurdi",
+      "url": "https://popeyegym0.github.io/1/kurdy.html",
+      "image": "https://popeyegym0.github.io/1/images/share-offer.jpg",
+      "telephone": "+201555037364",
+      "description": "صالة ألعاب رياضية للرجال والسيدات بأوقات منفصلة، مع أسعار اشتراكات يومية وشهرية ومواعيد تدريب معلنة.",
+      "priceRange": "40-700 EGP",
+      "currenciesAccepted": "EGP",
+      "paymentAccepted": "نقداً، فودافون كاش، إنستاباي، تحويل بنكي",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "شارع المجمع، بجوار سنتر VIP",
+        "addressLocality": "الكردي، الجمالية",
+        "addressRegion": "الدقهلية",
+        "addressCountry": "EG"
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Saturday",
+            "Sunday",
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday"
+          ],
+          "opens": "08:00",
+          "closes": "02:00"
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": [
+            "Friday"
+          ],
+          "opens": "16:00",
+          "closes": "21:00"
+        }
+      ],
+      "parentOrganization": {
+        "@id": "https://popeyegym0.github.io/1/#organization"
+      }
+    }
+  ]
+}</script>
 
     </head>
     <body>
