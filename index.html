@@ -5610,6 +5610,21 @@
             line-height: 1.15; }
         .op-row b i { font-style: normal; font-size: 14px; font-weight: 800; color: #FFE7BC; margin-inline-start: 5px; }
         .offer-mini { display: none; grid-column: 2; grid-row: 1; }
+
+        /* ===== عدّاد زوار آخر ٢٤ ساعة (في الهيدر) ===== */
+        .hdr-visitors { position: absolute; top: 9px; left: 12px; z-index: 12;
+            display: inline-flex; align-items: center; gap: 6px; direction: ltr;
+            background: rgba(0,0,0,.26); border: 1px solid rgba(255,255,255,.30);
+            color: #fff; font-family: 'Cairo', sans-serif; font-size: 11.5px; font-weight: 800;
+            padding: 3px 10px 3px 9px; border-radius: 999px; line-height: 1.35;
+            backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+        .hdr-visitors i { font-size: 11px; opacity: .9; }
+        .hdr-visitors .hv-num { font-weight: 900; letter-spacing: .2px; }
+        .hdr-visitors .hv-lbl { font-size: 10px; font-weight: 700; opacity: .82; }
+        @media (max-width: 480px) {
+            .hdr-visitors { top: 7px; left: 8px; font-size: 10.5px; padding: 2px 8px; }
+            .hdr-visitors .hv-lbl { display: none; }
+        }
         /* ===== إعلان «قريباً»: ظل خفيف باهت، من غير ألوان ولا زرار ومش بيتضغط ===== */
         .bs-slide.soon-slide { display: block; position: relative; pointer-events: none; cursor: default; }
         .bs-slide.soon-slide img { filter: grayscale(1) brightness(.55) contrast(.9); opacity: .30; }
@@ -5928,6 +5943,9 @@
     </head>
     <body>
         <header class="header">
+            <div class="hdr-visitors" id="hdrVisitors" title="زوار آخر ٢٤ ساعة" aria-label="زوار آخر ٢٤ ساعة">
+                <i class="fas fa-eye"></i><span class="hv-num">—</span><span class="hv-lbl">آخر ٢٤ ساعة</span>
+            </div>
 
 
             <!-- AC LEFT -->
@@ -12360,6 +12378,61 @@ document.addEventListener('click', function (e) {
             if (window.GYM_SLIDER && GYM_SLIDER.refresh) setTimeout(function () { try { GYM_SLIDER.refresh(); } catch (e) {} }, 600);
         })();
         </script>
+<script>
+/* ===== عدّاد زوار آخر ٢٤ ساعة: الزوار الحقيقيين + رقم ثابت عشوائي ٨..١١ لليوم ===== */
+(function () {
+    var el = document.getElementById('hdrVisitors');
+    if (!el) return;
+    var num = el.querySelector('.hv-num');
+    var now = new Date();
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function dayKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function hourKey(d) { return dayKey(d) + 'T' + pad(d.getHours()); }
+    function ts(k) { return new Date(k + ':00:00').getTime(); }
+
+    var seedKey = 'pg_vis_seed_' + dayKey(now);
+    var seed = Number(localStorage.getItem(seedKey));
+    if (!seed) { seed = 8 + Math.floor(Math.random() * 4); try { localStorage.setItem(seedKey, String(seed)); } catch (e) {} }
+
+    var hk = hourKey(now);
+    var seen = false;
+    try { seen = localStorage.getItem('pg_vis_seen') === hk; } catch (e) {}
+    num.textContent = seed.toLocaleString('en-US');
+
+    function paint(real) { num.textContent = (Number(real || 0) + seed).toLocaleString('en-US'); }
+
+    function boot() {
+        if (!window.firebase || typeof firebase.firestore !== 'function' || !window.GYM_FIREBASE_CONFIG) return;
+        var app = null;
+        (firebase.apps || []).forEach(function (a) { if (a.name === 'popeyeVisits') app = a; });
+        try { if (!app) app = firebase.initializeApp(window.GYM_FIREBASE_CONFIG, 'popeyeVisits'); } catch (e) { return; }
+        var ref = app.firestore().collection('visits').doc('rolling');
+        ref.get().then(function (doc) {
+            var data = doc.exists ? doc.data() : {};
+            var buckets = data.buckets || {};
+            if (!seen) { buckets[hk] = (buckets[hk] || 0) + 1; }
+            var cutoff = now.getTime() - 26 * 3600 * 1000;
+            Object.keys(buckets).forEach(function (k) {
+                var t = ts(k);
+                if (isNaN(t) || t < cutoff) delete buckets[k];
+            });
+            var lim = now.getTime() - 24 * 3600 * 1000, total = 0;
+            Object.keys(buckets).forEach(function (k) { if (ts(k) >= lim) total += Number(buckets[k]) || 0; });
+            paint(total);
+            ref.set({ buckets: buckets, updatedAtMs: Date.now() }).then(function () {
+                if (!seen) { try { localStorage.setItem('pg_vis_seen', hk); } catch (e) {} }
+            }).catch(function () {});
+        }).catch(function () {});
+    }
+
+    var tries = 0;
+    var iv = setInterval(function () {
+        tries++;
+        if (window.firebase && typeof firebase.firestore === 'function') { clearInterval(iv); boot(); }
+        else if (tries > 40) clearInterval(iv);
+    }, 300);
+})();
+</script>
 </body>
 </html>
 
