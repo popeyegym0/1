@@ -5550,6 +5550,76 @@
         .promo-slider { margin-top: 1.2rem !important; }
         .filter-container { margin-top: 2.4rem; }
 
+
+        /* ===== بانر عرض خصم 25% — نفس هوية صفحة الدفع ===== */
+        .bs-slide.offer-slide { position: relative; display: block; overflow: hidden; background: #1B050C; }
+        .offer-stage { position: relative; width: 100%; aspect-ratio: 1200 / 428; overflow: hidden; }
+        .offer-canvas { position: absolute; top: 0; right: 0; width: 1200px; height: 428px;
+            transform-origin: top right; direction: rtl; overflow: hidden;
+            font-family: 'Cairo', system-ui, sans-serif; color: #fff;
+            background:
+              radial-gradient(620px 340px at 82% -30%, rgba(255,45,85,.55), transparent 70%),
+              radial-gradient(520px 300px at 4% 130%, rgba(245,166,35,.20), transparent 72%),
+              linear-gradient(118deg, #2B0712 0%, #7A0A20 46%, #24050D 100%); }
+        .offer-canvas::after { content: ''; position: absolute; inset: 0;
+            background:
+              repeating-linear-gradient(116deg, rgba(255,255,255,.035) 0 2px, transparent 2px 24px),
+              radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%); }
+        .offer-frame { position: absolute; inset: 13px; border: 1.5px solid rgba(255,120,140,.45);
+            border-radius: 20px; box-shadow: inset 0 0 60px rgba(255,45,85,.18), 0 0 26px rgba(255,45,85,.22); }
+        .offer-frame::before, .offer-frame::after { content: ''; position: absolute; height: 3px; width: 120px;
+            background: linear-gradient(90deg, #FF5C7C, transparent); border-radius: 3px; }
+        .offer-frame::before { top: -2px; right: 64px; }
+        .offer-frame::after { bottom: -2px; left: 64px; transform: rotate(180deg); }
+        .offer-watermark { position: absolute; left: -22px; bottom: -104px; font-size: 300px; font-weight: 900;
+            line-height: 1; letter-spacing: -12px; color: rgba(255,255,255,.05); }
+        .offer-grid { position: relative; z-index: 3; height: 100%; display: grid;
+            grid-template-columns: 508px 1fr; align-items: center; gap: 30px; padding: 28px 48px; }
+        .offer-grid > * { min-width: 0; }
+        .offer-main { display: flex; flex-direction: column; align-items: flex-start; }
+        .offer-kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 800;
+            color: #FFE7BC; background: rgba(0,0,0,.34); border: 1px solid rgba(255,120,140,.45);
+            padding: 6px 15px; border-radius: 999px; white-space: nowrap; }
+        .offer-title { display: flex; align-items: center; gap: 12px; margin: 8px 0 0; }
+        .offer-title b { font-size: 92px; font-weight: 900; line-height: 1; letter-spacing: -3px;
+            background: linear-gradient(180deg, #FFF3D6, #F5C46B 52%, #E39A2E);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            filter: drop-shadow(0 6px 16px rgba(0,0,0,.45)); }
+        .offer-title span { font-size: 38px; font-weight: 900; line-height: 1; color: #fff; }
+        .offer-sub { font-size: 23px; font-weight: 800; color: #FFE9EE; margin: 4px 0 14px; }
+        .offer-cta { display: inline-flex; align-items: center; gap: 10px; background: #fff; color: #B01030;
+            font-size: 25px; font-weight: 900; padding: 12px 28px; border-radius: 999px;
+            box-shadow: 0 12px 26px rgba(0,0,0,.35); }
+        .offer-cta i { font-size: 20px; }
+        .offer-until { margin-top: 12px; font-size: 17px; font-weight: 800; color: rgba(255,255,255,.8); }
+        .offer-prices { display: flex; flex-direction: column; gap: 9px; }
+        .op-head { display: flex; align-items: baseline; justify-content: space-between;
+            font-size: 19px; font-weight: 900; color: #FFD98A; }
+        .op-head em { font-style: normal; font-size: 15px; font-weight: 800; color: rgba(255,255,255,.7); }
+        .op-row { display: grid; grid-template-columns: 1fr 62px 150px; align-items: center; gap: 6px;
+            background: rgba(0,0,0,.36); border: 1px solid rgba(255,120,140,.32); border-radius: 13px;
+            padding: 8px 14px; }
+        .op-row .op-lbl { font-size: 20px; font-weight: 900; color: #fff; white-space: nowrap; }
+        .op-row s { font-size: 19px; font-weight: 800; color: rgba(255,255,255,.5); text-align: center; }
+        .op-row b { font-size: 26px; font-weight: 900; color: #FFD98A; text-align: left; white-space: nowrap;
+            line-height: 1.15; }
+        .op-row b i { font-style: normal; font-size: 14px; font-weight: 800; color: #FFE7BC; margin-inline-start: 5px; }
+        .offer-mini { display: none; grid-column: 2; grid-row: 1; }
+        .offer-canvas { overflow: hidden; line-height: 1.32; }
+        .offer-canvas.is-mob .offer-grid { grid-template-columns: 600px 1fr; gap: 20px; padding: 14px 38px; }
+        .offer-canvas.is-mob .offer-kicker { display: none; }
+        .offer-canvas.is-mob .offer-title b { font-size: 124px; }
+        .offer-canvas.is-mob .offer-title span { font-size: 50px; }
+        .offer-canvas.is-mob .offer-sub { font-size: 34px; margin: 0 0 10px; }
+        .offer-canvas.is-mob .offer-cta { font-size: 34px; padding: 10px 26px; }
+        .offer-canvas.is-mob .offer-cta i { font-size: 26px; }
+        .offer-canvas.is-mob .offer-until { font-size: 23px; margin-top: 6px; }
+        .offer-canvas.is-mob .offer-prices { display: none; }
+        .offer-canvas.is-mob .offer-mini { display: flex; flex-direction: column; gap: 10px;
+            grid-column: 2; grid-row: 1; justify-self: start; }
+        .offer-mini span { font-size: 34px; font-weight: 900; color: #fff; white-space: nowrap; }
+        .offer-mini span b { color: #FFD98A; font-size: 46px; margin: 0 5px; }
+        .offer-mini span small { font-size: 22px; font-weight: 800; color: rgba(255,255,255,.8); }
         /* ===== خانة البحث الدائمة في الهيدر ===== */
         .header-top-right { display: flex; align-items: center; }
         .hdr-search { position: relative; display: flex; align-items: center; gap: .45rem;
@@ -5862,6 +5932,25 @@
                 <button type="button" class="bs-arrow prev" id="psPrev" aria-label="الإعلان السابق"><i class="fas fa-chevron-right"></i></button>
                 <button type="button" class="bs-arrow next" id="psNext" aria-label="الإعلان التالي"><i class="fas fa-chevron-left"></i></button>
                 <div class="bs-track" id="psTrack">
+                    <a class="bs-slide offer-slide" href="subscribe.html?offer=25" aria-label="خصم 25% على أي اشتراك">
+                        <div class="offer-stage" id="offerStage">
+                            <div class="offer-canvas" id="offerCanvas">
+                                <span class="offer-frame"></span>
+                                <span class="offer-watermark">25%</span>
+                                <div class="offer-grid">
+                                    <div class="offer-main">
+                                        <span class="offer-kicker"><i class="fas fa-bolt"></i> عرض محدود — فرعا الكردي والجمالية</span>
+                                        <div class="offer-title"><b>25%</b><span>خصم</span></div>
+                                        <p class="offer-sub">على أي نوع اشتراك — رجال ونساء</p>
+                                        <div class="offer-cta"><span>اشترك دلوقتي</span><i class="fas fa-arrow-left"></i></div>
+                                        <div class="offer-until">العرض ساري من 1 يناير لحد 8 يناير 2027</div>
+                                    </div>
+                                    <div class="offer-prices" id="offerPrices"></div>
+                                    <div class="offer-mini" id="offerMini"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
                     <a class="bs-slide" href="wheel.html"><img src="images/promo-wheel.jpg" alt="عجلة الحظ" loading="lazy"></a>
                     <a class="bs-slide" href="track.html"><img src="images/promo-track.jpg" alt="تابع جسمك" loading="lazy"></a>
                     <a class="bs-slide" href="body-needs.html"><img src="images/promo-needs.jpg" alt="احتياج جسمي" loading="lazy"></a>
@@ -12127,6 +12216,60 @@ document.addEventListener('click', function (e) {
 });
 </script>
 <script src="gym-notify.js?v=6"></script>
+<script>
+        /* ===== بانر خصم 25%: الأسعار بتتحسب من نفس بيانات الفروع ===== */
+        (function () {
+            var PCT = 25;
+            var stage = document.getElementById('offerStage');
+            var canvas = document.getElementById('offerCanvas');
+            var box = document.getElementById('offerPrices');
+            if (!stage || !canvas || !box) return;
+            var mini = document.getElementById('offerMini');
+            function fit() {
+                var w = stage.clientWidth;
+                canvas.style.transform = 'scale(' + (w / 1200) + ')';
+                canvas.classList.toggle('is-mob', w < 720);
+            }
+            function after(n) { return Math.round(Number(n) * (100 - PCT) / 100); }
+            function row(lbl, v) {
+                if (v == null || v === '' || isNaN(Number(v))) return '';
+                return '<div class="op-row"><span class="op-lbl">' + lbl + '</span><s>' + Math.round(Number(v)) + '</s>' +
+                       '<b>' + after(v) + '<i>جنيه</i></b></div>';
+            }
+            function rows(pr) {
+                var men = (pr && pr.men) || {}, women = (pr && pr.women) || {};
+                return '<div class="op-head"><span>أسعار بعد الخصم</span><em>جنيه</em></div>' +
+                       row('رجال · شهر', men.month) + row('رجال · شهرين', men.twoMonths) +
+                       row('نساء · شهر', women.month) + row('نساء · شهرين', women.twoMonths);
+            }
+            function miniRows(pr) {
+                var men = (pr && pr.men) || {}, women = (pr && pr.women) || {};
+                var out = '';
+                if (men.month) out += '<span>رجال من <b>' + after(men.month) + '</b><small>جنيه</small></span>';
+                if (women.month) out += '<span>نساء من <b>' + after(women.month) + '</b><small>جنيه</small></span>';
+                return out;
+            }
+            var FALLBACK = { men: { month: 400, twoMonths: 700 }, women: { month: 300, twoMonths: 500 } };
+            box.innerHTML = rows(FALLBACK);
+            if (mini) mini.innerHTML = miniRows(FALLBACK);
+            if (window.GYM && GYM.onData) {
+                GYM.onData(function (g) {
+                    try {
+                        var b = (g.branches && (g.branches.kurdy || g.branches.elgmalia)) || null;
+                        if (b && b.prices && b.prices.men && b.prices.men.month) {
+                            box.innerHTML = rows(b.prices);
+                            if (mini) mini.innerHTML = miniRows(b.prices);
+                        }
+                    } catch (e) {}
+                });
+            }
+            fit();
+            window.addEventListener('resize', fit);
+            window.addEventListener('load', fit);
+            setTimeout(fit, 250); setTimeout(fit, 900);
+            if (window.GYM_SLIDER && GYM_SLIDER.refresh) setTimeout(function () { try { GYM_SLIDER.refresh(); } catch (e) {} }, 600);
+        })();
+        </script>
 </body>
 </html>
 

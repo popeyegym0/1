@@ -209,6 +209,15 @@
   .pkg .price em{font-style:normal;font-size:1.18rem;font-weight:900;color:var(--red)}
   .pkg .price span{font-size:.68rem;font-weight:800;color:var(--muted)}
   .pkg .save{font-size:.62rem;font-weight:800;color:var(--green);margin-top:4px;display:block}
+  .pkg .price em.was{font-size:.82rem;color:var(--muted);text-decoration:line-through;font-weight:800;margin-inline-end:5px}
+  .pkg .offbadge{display:inline-block;margin-top:5px;font-size:.6rem;font-weight:900;color:#7c0d1e;
+    background:linear-gradient(135deg,#FFE1A0,#F7B733);padding:2px 9px;border-radius:999px}
+  .offer-strip{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+    background:linear-gradient(135deg,#7d0b1d,#DC143C 52%,#6d0a19);color:#fff;border-radius:16px;
+    padding:12px 18px;margin:0 0 14px;box-shadow:0 12px 26px rgba(220,20,60,.26);text-align:center}
+  .offer-strip b{font-size:1rem;font-weight:900;display:block}
+  .offer-strip .op-pct{font-size:1.55rem;font-weight:900;color:#FFD98A;line-height:1}
+  .offer-strip small{display:block;font-size:.7rem;font-weight:700;color:#FFE3E8;margin-top:3px}
   .pkg.sel{border-color:var(--red);background:linear-gradient(180deg,#fff,#FFF6F8);box-shadow:0 10px 24px rgba(220,20,60,.12)}
   .pkg.sel::after{
     content:'\2713';position:absolute;top:9px;left:9px;width:20px;height:20px;border-radius:50%;
@@ -469,6 +478,10 @@
 </section>
 
 <main class="wrap">
+  <div class="offer-strip" id="offer-strip" style="display:none">
+    <span class="op-pct" id="op-pct">25%</span>
+    <span><b>خصم على أي نوع اشتراك</b><small id="op-until"></small></span>
+  </div>
   <div class="panel">
 
     <ol class="steps" id="steps">
@@ -761,6 +774,15 @@
   var PAY_FALLBACK = { wallet: '01065278069', name: 'خالد محمد احمد احمد', bank: '2130333000037498', wa: '01065278069' };
   var QR = { vodafone: 'images/qrfedafone.jpg', instapay: 'images/qrinistapay.jpg' };
 
+  var OFFER = (function () {
+    var m = /[?&]offer=(\d+)/.exec(location.search || '');
+    var pct = m ? Number(m[1]) : 0;
+    if (!(pct > 0 && pct < 90)) return null;
+    var until = new Date('2027-01-08T23:59:59+02:00');
+    if (Date.now() > until.getTime()) return null;
+    return { pct: pct, until: until, untilText: '8 يناير 2027' };
+  })();
+
   var state = {
     step: 1, branch: '', action: '', gender: 'men', pkg: null,
     method: '', methodLabel: '', shot: '', shotName: '', sender: '',
@@ -828,6 +850,13 @@
       var save6 = (m6 && two6 && Number(two6) < Number(m6) * 2) ? ('توفير ' + (Number(m6) * 2 - Number(two6)) + ' جنيه') : '';
       add('month6', 'شهر — 6 أيام/أسبوع', m6);
       add('2months6', 'شهرين — 6 أيام/أسبوع', two6, save6);
+    }
+    if (OFFER) {
+      out.forEach(function (p) {
+        if (p.id === 'day') return;
+        p.was = p.price;
+        p.price = Math.round(p.price * (100 - OFFER.pct) / 100);
+      });
     }
     return out;
   }
@@ -917,8 +946,9 @@
       var sel = state.pkg && state.pkg.id === p.id;
       return '<button class="pkg' + (sel ? ' sel' : '') + '" data-pkg="' + p.id + '">' +
         '<b>' + esc(p.name) + '</b>' +
-        '<span class="price"><em>' + p.price + '</em><span>جنيه</span></span>' +
-        (p.save ? '<span class="save"><i class="fas fa-tag"></i> ' + esc(p.save) + '</span>' : '') +
+        '<span class="price">' + (p.was ? '<em class="was">' + p.was + '</em>' : '') + '<em>' + p.price + '</em><span>جنيه</span></span>' +
+        (p.was ? '<span class="offbadge">خصم ' + OFFER.pct + '%</span>'
+               : (p.save ? '<span class="save"><i class="fas fa-tag"></i> ' + esc(p.save) + '</span>' : '')) +
         '</button>';
     }).join('');
     $$('[data-pkg]', box).forEach(function (btn) {
@@ -973,6 +1003,7 @@
       '<span class="s-item"><i class="fas fa-location-dot"></i> ' + esc(b ? b.name : '') + '</span>' +
       '<span class="s-item"><i class="fas fa-clipboard-check"></i> ' + (state.action === 'new' ? 'اشتراك جديد' : 'تجديد') + '</span>' +
       '<span class="s-item"><i class="fas fa-tags"></i> ' + esc(state.pkg ? state.pkg.name : '') + '</span>' +
+      (state.pkg && state.pkg.was ? '<span class="s-item"><i class="fas fa-percent"></i> خصم ' + OFFER.pct + '% بدل ' + state.pkg.was + ' جنيه</span>' : '') +
       '<span class="total">المطلوب <em>' + money(state.pkg ? state.pkg.price : 0) + '</em></span>';
   }
 
@@ -1363,6 +1394,11 @@
   });
 
   /* ---------- تشغيل ---------- */
+  if (OFFER) {
+    $('#offer-strip').style.display = '';
+    $('#op-pct').textContent = OFFER.pct + '%';
+    $('#op-until').textContent = 'ساري لحد ' + OFFER.untilText + ' — الخصم بيتحسب تلقائي على الباقات';
+  }
   renderBranches();
   renderPkgs();
   $('#f-start').value = todayISO();
