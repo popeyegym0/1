@@ -212,12 +212,12 @@
   .pkg .price em.was{font-size:.82rem;color:var(--muted);text-decoration:line-through;font-weight:800;margin-inline-end:5px}
   .pkg .offbadge{display:inline-block;margin-top:5px;font-size:.6rem;font-weight:900;color:#7c0d1e;
     background:linear-gradient(135deg,#FFE1A0,#F7B733);padding:2px 9px;border-radius:999px}
-  .offer-strip{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
-    background:linear-gradient(135deg,#7d0b1d,#DC143C 52%,#6d0a19);color:#fff;border-radius:16px;
-    padding:12px 18px;margin:0 0 14px;box-shadow:0 12px 26px rgba(220,20,60,.26);text-align:center}
-  .offer-strip b{font-size:1rem;font-weight:900;display:block}
-  .offer-strip .op-pct{font-size:1.55rem;font-weight:900;color:#FFD98A;line-height:1}
-  .offer-strip small{display:block;font-size:.7rem;font-weight:700;color:#FFE3E8;margin-top:3px}
+  .offer-strip{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    background:none;border:0;box-shadow:none;border-radius:0;
+    padding:6px 0 2px;margin:0 0 12px;text-align:center}
+  .offer-strip b{font-size:1rem;font-weight:900;display:block;color:#1c1f26}
+  .offer-strip .op-pct{font-size:1.6rem;font-weight:900;color:var(--red);line-height:1}
+  .offer-strip small{display:block;font-size:.7rem;font-weight:700;color:var(--muted);margin-top:3px}
   .pkg.sel{border-color:var(--red);background:linear-gradient(180deg,#fff,#FFF6F8);box-shadow:0 10px 24px rgba(220,20,60,.12)}
   .pkg.sel::after{
     content:'\2713';position:absolute;top:9px;left:9px;width:20px;height:20px;border-radius:50%;
