@@ -471,6 +471,12 @@
         dayNote.textContent = 'هديتك: ' + lastPrize + (lastPrizeCode ? ' — كود القسيمة: ' + lastPrizeCode : '') + ' — ورّيه للاستقبال واستلم جائزتك.';
         dayNote.classList.add('on');
       }
+      if (rem !== Infinity) {
+        try {
+          var nx = new Date(lastSpinMs + gapMs());
+          hint.innerHTML = 'لفتك الجاية ' + nx.toLocaleString('ar-EG-u-nu-latn', { weekday: 'long', hour: '2-digit', minute: '2-digit' }) + ' — لفة واحدة كل ' + (gapMs() === 86400000 ? '24 ساعة' : human(gapMs())) + '.';
+        } catch (eNx) {}
+      }
       if (cdTimer) clearInterval(cdTimer);
       if (rem !== Infinity) {
         cdTimer = setInterval(function () { if (remainMs() > 0) refreshCooldown(); else { clearInterval(cdTimer); refreshCooldown(); } }, 30000);

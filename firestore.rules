@@ -99,13 +99,27 @@ service cloud.firestore {
     }
 
     /* سجل لفات عجلة الحظ: كل عضو عنده مستند واحد بمفتاح uid */
+    /* لفة واحدة كل 24 ساعة — القفل متطبق هنا على السيرفر مش في الصفحة بس.
+       - ممنوع يعدّل لفته قبل ما تعدي 24 ساعة من lastSpinMs المحفوظ.
+       - وممنوع يكتب lastSpinMs في الماضي (backdating) عشان ميقدرش يصفّر العدّاد.
+       - الحذف للأدمن بس، عشان ميقدرش يمسح المستند ويبدأ من جديد. */
     match /wheel_spins/{uid} {
       allow read: if isAdmin() || (request.auth != null && request.auth.uid == uid);
-      allow write: if isAdmin() || (
+      allow create: if isAdmin() || (
                     request.auth != null
                     && request.auth.uid == uid
                     && get(/databases/$(database)/documents/members/$(uid)).data.status in ['active', 'approved']
+                    && request.resource.data.lastSpinMs >= request.time.toMillis() - 120000
                   );
+      allow update: if isAdmin() || (
+                    request.auth != null
+                    && request.auth.uid == uid
+                    && get(/databases/$(database)/documents/members/$(uid)).data.status in ['active', 'approved']
+                    && (!('lastSpinMs' in resource.data)
+                        || request.time.toMillis() - resource.data.lastSpinMs >= 86400000)
+                    && request.resource.data.lastSpinMs >= request.time.toMillis() - 120000
+                  );
+      allow delete: if isAdmin();
     }
 
 
