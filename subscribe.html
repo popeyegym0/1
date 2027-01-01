@@ -828,8 +828,15 @@
   /* ---------- أسعار وباقات ---------- */
   function pricesFor(branch) {
     var b = (window.GYM && GYM.branches && GYM.branches[branch]) || null;
-    var p = (b && b.prices) || DEFAULT_PRICES[branch] || DEFAULT_PRICES.kurdy;
-    return { men: p.men || {}, women: p.women || {} };
+    var dflt = DEFAULT_PRICES[branch] || DEFAULT_PRICES.kurdy || {};
+    var p = (b && b.prices) || dflt;
+    function withDef(d, v) {
+      var o = {}, k; d = d || {}; v = v || {};
+      for (k in d) o[k] = d[k];
+      for (k in v) { if (v[k] != null && v[k] !== '') o[k] = v[k]; }
+      return o;
+    }
+    return { men: withDef(dflt.men, p.men), women: withDef(dflt.women, p.women) };
   }
   /* أسعار عرض الخصم الثابتة — المصدر الوحيد للتعديل (نفس أرقام البانر) */
   var OFFER_PKGS = {

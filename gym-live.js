@@ -116,8 +116,15 @@
   /* بناء باقات صفحة الدفع من الأسعار */
   GYM.buildPackages = function (branchId) {
     var b = GYM.branches[branchId] || {};
-    var pr = b.prices || DEFAULT_PRICES[branchId] || DEFAULT_PRICES.kurdy;
-    var men = pr.men || {}, women = pr.women || {};
+    var dflt = DEFAULT_PRICES[branchId] || DEFAULT_PRICES.kurdy || {};
+    var pr = b.prices || dflt;
+    function withDef(d, v) {
+      var o = {}, k; d = d || {}; v = v || {};
+      for (k in d) o[k] = d[k];
+      for (k in v) { if (v[k] != null && v[k] !== '') o[k] = v[k]; }
+      return o;
+    }
+    var men = withDef(dflt.men, pr.men), women = withDef(dflt.women, pr.women);
     var pre = branchId === 'elgmalia' ? 'g' : 'k';
     var out = [], n = 1;
     function add(name, num) {
