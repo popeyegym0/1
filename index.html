@@ -12390,14 +12390,15 @@ document.addEventListener('click', function (e) {
     function hourKey(d) { return dayKey(d) + 'T' + pad(d.getHours()); }
     function ts(k) { return new Date(k + ':00:00').getTime(); }
 
-    var seedKey = 'pg_vis_seed_' + dayKey(now);
-    var seed = Number(localStorage.getItem(seedKey));
-    if (!seed) { seed = 8 + Math.floor(Math.random() * 4); try { localStorage.setItem(seedKey, String(seed)); } catch (e) {} }
+    /* الرقم العشوائي (٨..١١) بيتولد مرة واحدة في اليوم وبيتخزن مع العدّاد نفسه،
+       فكل الزوار بيشوفوا نفس الرقم — مش رقم مختلف لكل متصفح. */
+    var seed = 8 + Math.floor(Math.random() * 4);
+    var todayKey = dayKey(now);
 
     var hk = hourKey(now);
     var seen = false;
     try { seen = localStorage.getItem('pg_vis_seen') === hk; } catch (e) {}
-    num.textContent = seed.toLocaleString('en-US');
+    num.textContent = '—';
 
     function paint(real) { num.textContent = (Number(real || 0) + seed).toLocaleString('en-US'); }
 
@@ -12410,6 +12411,9 @@ document.addEventListener('click', function (e) {
         ref.get().then(function (doc) {
             var data = doc.exists ? doc.data() : {};
             var buckets = data.buckets || {};
+            if (data.seedDay === todayKey && Number(data.seed) >= 8 && Number(data.seed) <= 11) {
+                seed = Number(data.seed);
+            }
             if (!seen) { buckets[hk] = (buckets[hk] || 0) + 1; }
             var cutoff = now.getTime() - 26 * 3600 * 1000;
             Object.keys(buckets).forEach(function (k) {
@@ -12419,10 +12423,10 @@ document.addEventListener('click', function (e) {
             var lim = now.getTime() - 24 * 3600 * 1000, total = 0;
             Object.keys(buckets).forEach(function (k) { if (ts(k) >= lim) total += Number(buckets[k]) || 0; });
             paint(total);
-            ref.set({ buckets: buckets, updatedAtMs: Date.now() }).then(function () {
+            ref.set({ buckets: buckets, seed: seed, seedDay: todayKey, updatedAtMs: Date.now() }).then(function () {
                 if (!seen) { try { localStorage.setItem('pg_vis_seen', hk); } catch (e) {} }
             }).catch(function () {});
-        }).catch(function () {});
+        }).catch(function () { paint(0); });
     }
 
     var tries = 0;
