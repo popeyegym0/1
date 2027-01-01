@@ -831,7 +831,25 @@
     var p = (b && b.prices) || DEFAULT_PRICES[branch] || DEFAULT_PRICES.kurdy;
     return { men: p.men || {}, women: p.women || {} };
   }
+  /* أسعار عرض الخصم الثابتة — المصدر الوحيد للتعديل (نفس أرقام البانر) */
+  var OFFER_PKGS = {
+    men: [
+      { id: 'month',    name: 'شهر',     price: 300, was: 400 },
+      { id: '2months',  name: 'شهرين',   price: 600, was: 800 },
+      { id: '3months',  name: '3 شهور',  price: 900, was: 1200 }
+    ],
+    women: [
+      { id: 'month',    name: 'شهر',     price: 250, was: 333 },
+      { id: '2months',  name: 'شهرين',   price: 450, was: 600 },
+      { id: '3months',  name: '3 شهور',  price: 650, was: 867 }
+    ]
+  };
   function packagesFor(branch, gender) {
+    if (OFFER) {
+      return (OFFER_PKGS[gender === 'women' ? 'women' : 'men'] || []).map(function (p) {
+        return { id: p.id, name: p.name, price: p.price, was: p.was, save: '' };
+      });
+    }
     var pr = pricesFor(branch)[gender === 'women' ? 'women' : 'men'] || {};
     var six = gender === 'women' && pr.sixMonth != null && pr.sixMonth !== '';
     var out = [];
@@ -850,13 +868,6 @@
       var save6 = (m6 && two6 && Number(two6) < Number(m6) * 2) ? ('توفير ' + (Number(m6) * 2 - Number(two6)) + ' جنيه') : '';
       add('month6', 'شهر — 6 أيام/أسبوع', m6);
       add('2months6', 'شهرين — 6 أيام/أسبوع', two6, save6);
-    }
-    if (OFFER) {
-      out.forEach(function (p) {
-        if (p.id === 'day') return;
-        p.was = p.price;
-        p.price = Math.round(p.price * (100 - OFFER.pct) / 100);
-      });
     }
     return out;
   }
@@ -940,7 +951,9 @@
   function renderPkgs() {
     var box = $('#pkg-list');
     var list = packagesFor(state.branch, state.gender);
-    $('#pkg-sub').textContent = (state.gender === 'women' ? 'باقات النساء' : 'باقات الرجال') + ' — ' + (BRANCHES[state.branch] ? BRANCHES[state.branch].short : '');
+    $('#pkg-sub').textContent = OFFER
+      ? ('باقات العرض — خصم ' + OFFER.pct + '%')
+      : ((state.gender === 'women' ? 'باقات النساء' : 'باقات الرجال') + ' — ' + (BRANCHES[state.branch] ? BRANCHES[state.branch].short : ''));
     if (!list.length) { box.innerHTML = '<p class="hint">الأسعار لسه بتتحمّل…</p>'; return; }
     box.innerHTML = list.map(function (p) {
       var sel = state.pkg && state.pkg.id === p.id;

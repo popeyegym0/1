@@ -12217,9 +12217,21 @@ document.addEventListener('click', function (e) {
 </script>
 <script src="gym-notify.js?v=6"></script>
 <script>
-        /* ===== بانر خصم 25%: الأسعار بتتحسب من نفس بيانات الفروع ===== */
+        /* ===== بانر خصم 25%: أسعار العرض الثابتة (المصدر الوحيد للتعديل) ===== */
         (function () {
-            var PCT = 25;
+            /* سعر العرض / السعر القديم المشطوب — المشطوب محسوب = العرض ÷ 0.75 */
+            var OFFER = {
+                men: [
+                    { lbl: 'رجال · شهر',      price: 300, was: 400 },
+                    { lbl: 'رجال · شهرين',    price: 600, was: 800 },
+                    { lbl: 'رجال · 3 شهور',   price: 900, was: 1200 }
+                ],
+                women: [
+                    { lbl: 'نساء · شهر',      price: 250, was: 333 },
+                    { lbl: 'نساء · شهرين',    price: 450, was: 600 },
+                    { lbl: 'نساء · 3 شهور',   price: 650, was: 867 }
+                ]
+            };
             var stage = document.getElementById('offerStage');
             var canvas = document.getElementById('offerCanvas');
             var box = document.getElementById('offerPrices');
@@ -12230,39 +12242,20 @@ document.addEventListener('click', function (e) {
                 canvas.style.transform = 'scale(' + (w / 1200) + ')';
                 canvas.classList.toggle('is-mob', w < 720);
             }
-            function after(n) { return Math.round(Number(n) * (100 - PCT) / 100); }
-            function row(lbl, v) {
-                if (v == null || v === '' || isNaN(Number(v))) return '';
-                return '<div class="op-row"><span class="op-lbl">' + lbl + '</span><s>' + Math.round(Number(v)) + '</s>' +
-                       '<b>' + after(v) + '<i>جنيه</i></b></div>';
+            function row(o) {
+                return '<div class="op-row"><span class="op-lbl">' + o.lbl + '</span><s>' + o.was + '</s>' +
+                       '<b>' + o.price + '<i>جنيه</i></b></div>';
             }
-            function rows(pr) {
-                var men = (pr && pr.men) || {}, women = (pr && pr.women) || {};
+            function rows() {
                 return '<div class="op-head"><span>أسعار بعد الخصم</span><em>جنيه</em></div>' +
-                       row('رجال · شهر', men.month) + row('رجال · شهرين', men.twoMonths) +
-                       row('نساء · شهر', women.month) + row('نساء · شهرين', women.twoMonths);
+                       OFFER.men.map(row).join('') + OFFER.women.map(row).join('');
             }
-            function miniRows(pr) {
-                var men = (pr && pr.men) || {}, women = (pr && pr.women) || {};
-                var out = '';
-                if (men.month) out += '<span>رجال من <b>' + after(men.month) + '</b><small>جنيه</small></span>';
-                if (women.month) out += '<span>نساء من <b>' + after(women.month) + '</b><small>جنيه</small></span>';
-                return out;
+            function miniRows() {
+                return '<span>رجال من <b>' + OFFER.men[0].price + '</b><small>جنيه</small></span>' +
+                       '<span>نساء من <b>' + OFFER.women[0].price + '</b><small>جنيه</small></span>';
             }
-            var FALLBACK = { men: { month: 400, twoMonths: 700 }, women: { month: 300, twoMonths: 500 } };
-            box.innerHTML = rows(FALLBACK);
-            if (mini) mini.innerHTML = miniRows(FALLBACK);
-            if (window.GYM && GYM.onData) {
-                GYM.onData(function (g) {
-                    try {
-                        var b = (g.branches && (g.branches.kurdy || g.branches.elgmalia)) || null;
-                        if (b && b.prices && b.prices.men && b.prices.men.month) {
-                            box.innerHTML = rows(b.prices);
-                            if (mini) mini.innerHTML = miniRows(b.prices);
-                        }
-                    } catch (e) {}
-                });
-            }
+            box.innerHTML = rows();
+            if (mini) mini.innerHTML = miniRows();
             fit();
             window.addEventListener('resize', fit);
             window.addEventListener('load', fit);
